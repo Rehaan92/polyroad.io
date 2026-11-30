@@ -1989,6 +1989,35 @@ const C = {
 const BLD_COLORS = ['#f28b82', '#fbbc04', '#fff475', '#ccff90', '#a7ffeb', '#cbf0f8', '#aecbfa', '#d7aefb', '#fdcfe8', '#e6c9a8', '#ffffff', '#ffd6a5', '#b5ead7', '#c7ceea'].map(col);
 const HOUSE_COLORS = ['#f4e1c1', '#cfe3f0', '#f7d6d0', '#dfe9c8', '#f2efe6', '#e4d4f0', '#fbe7a1', '#c9e4de'].map(col);
 const ROOF_COLORS = ['#7a3b32', '#4b4f5c', '#6b4a3a', '#35506b', '#8a5a44', '#50624a'].map(col);
+/* ---------- Buildings you can go into (38-buildings.js builds the rooms when you open the door) ---------- */
+// kind: shop, office, house or warehouse; side: the wall the door is in (x0, x1, z0 or z1); shell: its collider
+const BLDS = [];
+function addBld(kind, x0, x1, z0, z1, y, top, side, at, w, dh, shell, extra) {
+  const nx = side === 'x0' ? -1 : side === 'x1' ? 1 : 0, nz = side === 'z0' ? -1 : side === 'z1' ? 1 : 0;
+  const dx = nx < 0 ? x0 : nx > 0 ? x1 : at, dz = nz < 0 ? z0 : nz > 0 ? z1 : at;
+  const b = Object.assign({ id: BLDS.length, kind, x0, x1, z0, z1, y, top, side, shell, door: { x: dx, z: dz, nx, nz, w, h: dh, at } }, extra || {});
+  BLDS.push(b); return b;
+}
+// a box with a doorway in one wall: the doorway spans a0..a1 along that wall, from the bottom up to dh
+function boxBufDoor(B, x0, x1, y0, y1, z0, z1, color, tex, uoff, side, a0, a1, dh) {
+  const u = a => tex ? a / 32 + (uoff || 0) : 0.004, v = a => tex ? a / 32 : 0.004;
+  const uv = (s0, s1, ya, yb) => tex ? [[u(s0), v(ya)], [u(s1), v(ya)], [u(s1), v(yb)], [u(s0), v(yb)]] : null;
+  // the walls laid out the same way boxBuf does them (so the windows line up)
+  const F = { z1: [s => s, (s, y) => [s, y, z1], x0, x1, [0, 0, 1]], z0: [s => -s, (s, y) => [s, y, z0], x1, x0, [0, 0, -1]], x1: [s => -s, (s, y) => [x1, y, s], z1, z0, [1, 0, 0]], x0: [s => s, (s, y) => [x0, y, s], z0, z1, [-1, 0, 0]] };
+  for (const k in F) {
+    const [us, p, s0, s1, n] = F[k], piece = (sa, sb, ya, yb) => quad(B, p(sa, ya), p(sb, ya), p(sb, yb), p(sa, yb), n, color, uv(us(sa), us(sb), ya, yb));
+    if (k !== side) { piece(s0, s1, y0, y1); continue; }
+    const lo = Math.min(a0, a1), hi = Math.max(a0, a1), [sa, sb] = s1 > s0 ? [lo, hi] : [hi, lo];
+    piece(s0, sa, y0, y1); piece(sb, s1, y0, y1); if (dh < y1) piece(sa, sb, dh, y1);
+  }
+  quad(B, [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0], color, null);
+}
+// a dark frame round a doorway
+function doorFrame(S, side, x, z, w, dh, y) {
+  const t = 0.12, o = 0.09, fr = col('#2b2d33');
+  if (side === 'z0' || side === 'z1') { const z0 = side === 'z0' ? z - o : z, z1 = side === 'z0' ? z : z + o; boxBuf(S, x - w / 2 - t, x - w / 2, y, y + dh, z0, z1, fr); boxBuf(S, x + w / 2, x + w / 2 + t, y, y + dh, z0, z1, fr); boxBuf(S, x - w / 2 - t, x + w / 2 + t, y + dh, y + dh + t, z0, z1, fr); }
+  else { const x0 = side === 'x0' ? x - o : x, x1 = side === 'x0' ? x : x + o; boxBuf(S, x0, x1, y, y + dh, z - w / 2 - t, z - w / 2, fr); boxBuf(S, x0, x1, y, y + dh, z + w / 2, z + w / 2 + t, fr); boxBuf(S, x0, x1, y + dh, y + dh + t, z - w / 2 - t, z + w / 2 + t, fr); }
+}
 
 /* ---------- Grid roads ---------- */
 function gridRoads(xs, zs, y, crosswalks) {
@@ -2184,7 +2213,14 @@ function cityLots(b, R, hmax, B) { // B null: a dry run that only uses up the sa
     const ins = 1.5 + R() * 2;
     const x0 = a0 + ins, x1 = a1 - ins, z0 = c0 + ins, z1 = c1 - ins;
     const h = Math.round((0.3 + R() * 0.7) * hmax + 6), c = BLD_COLORS[Math.floor(R() * BLD_COLORS.length)], uo = Math.floor(R() * 8) / 8;
-    if (B) { boxBuf(B, x0, x1, -0.5, h, z0, z1, c, true, uo); addCol({ t: 0, x0, x1, z0, z1, top: h }); }
+    if (B) {
+      const dW = x0 - b.x0, dE = b.x1 - x1, dN = z0 - b.z0, dS = b.z1 - z1, m = Math.min(dW, dE, dN, dS);
+      const side = m === dN ? 'z0' : m === dS ? 'z1' : m === dW ? 'x0' : 'x1', at = side[0] === 'z' ? (x0 + x1) / 2 : (z0 + z1) / 2, dw = 2.4, dh = 3.0;
+      boxBufDoor(B, x0, x1, -0.5, h, z0, z1, c, true, uo, side, at - dw / 2, at + dw / 2, dh);
+      const shell = addCol({ t: 0, x0, x1, z0, z1, top: h });
+      addBld('office', x0, x1, z0, z1, 0, h, side, at, dw, dh, shell, { color: c });
+      doorFrame(cb('solid', (x0 + x1) / 2, (z0 + z1) / 2), side, side[0] === 'z' ? at : side === 'x0' ? x0 : x1, side[0] === 'x' ? at : side === 'z0' ? z0 : z1, dw, dh, 0);
+    }
     let top = h;
     if (h > 40 && R() < 0.6) {
       const s = Math.min(x1 - x0, z1 - z0) * 0.2, h2 = Math.round(h * (0.2 + R() * 0.25));
@@ -2228,7 +2264,8 @@ function suburbBlock(b, R) {
     const fz = walk - dir * (8 + R() * 3);
     const z0 = dir < 0 ? fz : fz - hd, z1 = dir < 0 ? fz + hd : fz;
     const wc = HOUSE_COLORS[Math.floor(R() * HOUSE_COLORS.length)], rc = ROOF_COLORS[Math.floor(R() * ROOF_COLORS.length)];
-    boxBuf(S, cx - hw / 2, cx + hw / 2, -0.3, hh, z0, z1, wc);
+    const hside = dir < 0 ? 'z0' : 'z1';
+    boxBufDoor(S, cx - hw / 2, cx + hw / 2, -0.3, hh, z0, z1, wc, false, 0, hside, cx - 0.6, cx + 0.6, 2.3);
     roofBuf(S, cx - hw / 2 - 0.6, cx + hw / 2 + 0.6, hh, 2.4 + R() * 1.2, z0 - 0.6, z1 + 0.6, rc, true);
     // attached garage
     const gx0 = cx + hw / 2, gx1 = gx0 + 5.5;
@@ -2237,9 +2274,10 @@ function suburbBlock(b, R) {
     const gf = dir < 0 ? z0 + 0.48 : z1 - 0.48;
     quad(S, [gx0 + 0.6, 0, gf], [gx1 - 0.6, 0, gf], [gx1 - 0.6, 2.8, gf], [gx0 + 0.6, 2.8, gf], [0, 0, dir], col('#e6e6e6'));
     const ff = dir < 0 ? z0 - 0.02 : z1 + 0.02;
-    quad(S, [cx - 0.8, 0, ff], [cx + 0.8, 0, ff], [cx + 0.8, 2.3, ff], [cx - 0.8, 2.3, ff], [0, 0, dir], C.door);
+    doorFrame(S, hside, cx, dir < 0 ? z0 : z1, 1.2, 2.3, 0);
     for (const wx of [cx - hw / 2 + 2, cx + hw / 2 - 2.2]) quad(Wn, [wx - 0.9, 1.1, ff], [wx + 0.9, 1.1, ff], [wx + 0.9, 2.5, ff], [wx - 0.9, 2.5, ff], [0, 0, dir], C.win);
-    addCol({ t: 0, x0: cx - hw / 2, x1: gx1, z0, z1, top: hh + 3 });
+    const shell = addCol({ t: 0, x0: cx - hw / 2, x1: gx1, z0, z1, top: hh + 3 });
+    addBld('house', cx - hw / 2, gx1, z0, z1, 0, hh, hside, cx, 1.2, 2.3, shell, { color: wc, hx1: cx + hw / 2, gz0: z0 + 0.5, gz1: z1 - 0.5, gh: 3.4 });
     // driveway to the curb
     const dz0 = dir < 0 ? b.z0 : gf, dz1 = dir < 0 ? gf : b.z1;
     quad(P, [gx0 + 0.3, 0.07, dz0], [gx1 - 0.3, 0.07, dz0], [gx1 - 0.3, 0.07, dz1], [gx0 + 0.3, 0.07, dz1], [0, 1, 0], C.drive);
@@ -2253,8 +2291,11 @@ function stripBlock(b, R) {
   const n = 3 + Math.floor(R() * 2), w = (b.x1 - b.x0 - 6) / n;
   for (let k = 0; k < n; k++) {
     const x0 = b.x0 + 3 + k * w + 1, x1 = x0 + w - 2, z0 = b.z0 + 10, z1 = b.z1 - 4, h = 7 + Math.round(R() * 7);
-    boxBuf(B, x0, x1, -0.3, h, z0, z1, BLD_COLORS[Math.floor(R() * BLD_COLORS.length)], true, Math.floor(R() * 8) / 8);
-    addCol({ t: 0, x0, x1, z0, z1, top: h });
+    const c = BLD_COLORS[Math.floor(R() * BLD_COLORS.length)], uo = Math.floor(R() * 8) / 8, at = (x0 + x1) / 2;
+    boxBufDoor(B, x0, x1, -0.3, h, z0, z1, c, true, uo, 'z0', at - 0.9, at + 0.9, 2.6);
+    const shell = addCol({ t: 0, x0, x1, z0, z1, top: h });
+    addBld('shop', x0, x1, z0, z1, 0, h, 'z0', at, 1.8, 2.6, shell, { color: c });
+    doorFrame(cb('solid', b.cx, b.cz), 'z0', at, z0, 1.8, 2.6, 0);
   }
 }
 {
@@ -2309,11 +2350,12 @@ function containerStack(B, x, z, alongX, n, R, y0) {
     if (t < 0.45) {
       const w = 50 + R() * 20, d = 40 + R() * 20, h = 10 + R() * 6, c = pick(['#9aa6b5', '#c7b9a0', '#8fa8a0', '#b88a6a', '#a3a8c4'].map(col));
       const x0 = b.cx - w / 2, x1 = b.cx + w / 2, z0 = b.cz - d / 2, z1 = b.cz + d / 2;
-      boxBuf(B, x0, x1, y - 0.5, y + h, z0, z1, c);
+      boxBufDoor(B, x0, x1, y - 0.5, y + h, z0, z1, c, false, 0, 'z1', x0 + 6, x0 + 13, y + 5.5);
       boxBuf(B, x0 - 0.3, x1 + 0.3, y + h, y + h + 0.6, z0 - 0.3, z1 + 0.3, C.dark);
-      for (let x = x0 + 6; x < x1 - 6; x += 12) quad(B, [x, y, z1 + 0.02], [x + 7, y, z1 + 0.02], [x + 7, y + 5.5, z1 + 0.02], [x, y + 5.5, z1 + 0.02], [0, 0, 1], col('#5b6070'));
+      for (let x = x0 + 18; x < x1 - 6; x += 12) quad(B, [x, y, z1 + 0.02], [x + 7, y, z1 + 0.02], [x + 7, y + 5.5, z1 + 0.02], [x, y + 5.5, z1 + 0.02], [0, 0, 1], col('#5b6070'));
       quad(B, [x0, y + h - 2, z1 + 0.03], [x1, y + h - 2, z1 + 0.03], [x1, y + h - 1, z1 + 0.03], [x0, y + h - 1, z1 + 0.03], [0, 0, 1], col('#ff9a2e'));
-      addCol({ t: 0, x0, x1, z0, z1, top: y + h });
+      const shell = addCol({ t: 0, x0, x1, z0, z1, top: y + h });
+      addBld('warehouse', x0, x1, z0, z1, y, y + h, 'z1', x0 + 9.5, 7, 5.5, shell, { color: c });
       for (let k = 0; k < 4; k++) PROP_REQ.push({ type: 'barrel', x: x0 - 3 - (k % 2) * 1.3, z: z0 + 4 + Math.floor(k / 2) * 1.3 });
     } else if (t < 0.82) {
       for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (R() < 0.8) containerStack(B, b.x0 + 12 + c * 18, b.z0 + 12 + r * 18, true, 1 + Math.floor(R() * 3), R, y);
@@ -5220,7 +5262,7 @@ function updateSky(dt, advance, fx, fy, fz) {
   _c2.copy(SKY.dayBot).lerp(SKY.nightBot, nightF).lerp(SKY.duskBot, dusk * 0.6);
   skyMat.uniforms.top.value.copy(_c1); skyMat.uniforms.bot.value.copy(_c2);
   scene.fog.color.copy(_c2);
-  hemi.intensity = lerp(0.72, 0.34, nightF);
+  hemi.intensity = lerp(0.72, 0.34, nightF) + ROOM_FILL; // (more light indoors: 38-buildings.js)
   hemi.color.set(0xcfe9ff).lerp(_c1.set(0x6f84d0), nightF);
   hemi.groundColor.set(0x6b7a4a).lerp(_c1.set(0x1c2238), nightF);
   if (el > 0) { sun.intensity = 0.8 * smooth(0, 0.18, el); sun.color.set(0xfff4e0).lerp(_c1.set(0xffb27a), dusk); _tv.copy(sunDir); }
@@ -7505,6 +7547,307 @@ $('tuDetail').addEventListener('click', e => {
   }
 });
 $('tuExit').addEventListener('click', closeTune);
+
+/* ---- 38-buildings.js ---- */
+/* =====================================================================
+   Going into buildings. Every ordinary building on the map (the city's
+   office towers, the strip-mall shops, the suburban houses and their
+   garages, and the dock warehouses) has a door: walk up and press E.
+   The rooms inside are only built while you're there, from four
+   templates (shop, office, house with its garage, warehouse), sized to
+   the building and the same every visit, and cleared away again once
+   you've walked off. The bank, jeweller, casino, hideouts, gun shops and
+   the other special places keep their own interiors.
+   The list of buildings (BLDS) and their doorways come with the map
+   (11-world.js). Each room lists what's worth taking (room.loot) for
+   stealing (39-steal.js).
+   ===================================================================== */
+const BLD_NEAR = 2.4, BLD_CLOSE_AT = 10, BLD_DROP_AT = 26;
+const BLD_LABEL = { shop: 'Shop', office: 'Offices', house: 'House', warehouse: 'Warehouse' };
+const BLD = { active: new Set(), grid: new Map() };
+const isNight = () => nightF > 0.5;
+const ROOM_MAT = new THREE.MeshBasicMaterial({ vertexColors: true }); // lit evenly, day or night: the lights are on inside
+for (const b of BLDS) { const k = Math.floor(b.door.x / 48) + ',' + Math.floor(b.door.z / 48); if (!BLD.grid.has(k)) BLD.grid.set(k, []); BLD.grid.get(k).push(b); b.open = 0; b.want = 0; }
+
+/* ---------- Doors: one instanced mesh for every door on the map; swing doors, and roller doors on warehouses ---------- */
+const DOOR_COL = { house: '#6b4a2f', shop: '#9fd0e8', office: '#2f4256', warehouse: '#5b6070' };
+const DOOR_IM = new THREE.InstancedMesh(box(-0.5, 0.5, 0, 1, -0.035, 0.035), new THREE.MeshLambertMaterial({ color: 0xffffff }), Math.max(1, BLDS.length));
+DOOR_IM.castShadow = true; DOOR_IM.frustumCulled = false; scene.add(DOOR_IM);
+const _bdm = new THREE.Matrix4(), _bdq = new THREE.Quaternion(), _bdv = new THREE.Vector3(), _bds = new THREE.Vector3(), _bde = new THREE.Euler();
+function bldDoorPose(b, open) {
+  const d = b.door, yaw = Math.atan2(d.nx, d.nz);
+  if (b.kind === 'warehouse') { _bdq.setFromEuler(_bde.set(0, yaw, 0)); _bdm.compose(_bdv.set(d.x, b.y + d.h * open, d.z), _bdq, _bds.set(d.w, Math.max(0.05, d.h * (1 - open)), 1)); } // rolls up
+  else {
+    // hinged on one side, swinging in
+    const a = yaw + open * 1.65, hx = d.x - Math.cos(yaw) * d.w / 2, hz = d.z + Math.sin(yaw) * d.w / 2;
+    _bdq.setFromEuler(_bde.set(0, a, 0)); _bdm.compose(_bdv.set(hx + Math.cos(a) * d.w / 2, b.y, hz - Math.sin(a) * d.w / 2), _bdq, _bds.set(d.w, d.h, 1));
+  }
+  DOOR_IM.setMatrixAt(b.id, _bdm);
+}
+for (const b of BLDS) { DOOR_IM.setColorAt(b.id, col(DOOR_COL[b.kind])); bldDoorPose(b, 0); }
+if (DOOR_IM.instanceColor) DOOR_IM.instanceColor.needsUpdate = true;
+
+/* ---------- Finding a door, going in ---------- */
+function bldNearDoor(x, z, r) {
+  const i = Math.floor(x / 48), j = Math.floor(z / 48); let best = null, bd = r * r;
+  for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) for (const b of BLD.grid.get((i + di) + ',' + (j + dj)) || []) {
+    const d2 = (b.door.x - x) ** 2 + (b.door.z - z) ** 2; if (d2 < bd) { bd = d2; best = b; }
+  }
+  return best;
+}
+const bldInside = (b, x, z, y) => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && y < b.y + (b.room ? b.room.H : 3) + 0.5;
+// the building you're standing in (with its rooms built), if any
+function bldAt(x, z, y) { for (const b of BLD.active) if (b.room && bldInside(b, x, z, y)) return b; return null; }
+function bldInteraction(px, pz, foot) {
+  if (!foot || player.y > 30) return null;
+  const b = bldNearDoor(px, pz, BLD_NEAR); if (!b || Math.abs(player.y - b.y) > 2) return null;
+  if (b.want) return { key: 'E', main: 'Close the door', sub: BLD_LABEL[b.kind], kind: 'scoreAct', act: () => { b.want = 0; doorSound(b, false); } };
+  const lock = bldLockInfo(b); // (39-steal.js: houses are locked at night)
+  if (lock) return lock;
+  return { key: 'E', main: 'Open the door', sub: BLD_LABEL[b.kind], kind: 'scoreAct', act: () => bldOpen(b) };
+}
+function doorSound(b, open) { if (b.kind === 'warehouse') { noiseBurst(0.5, 600, 0.12); return; } blip(open ? 300 : 220, 0.12, 'triangle', 0.06); setTimeout(() => blip(open ? 380 : 160, 0.1, 'triangle', 0.05), 90); }
+function bldOpen(b) {
+  if (!b.room) bldLoad(b);
+  b.want = 1; doorSound(b, true);
+}
+// the lights inside (the outside walls shut out the sun): it lights you and whoever's in there with you
+const ROOM_LIGHT = new THREE.PointLight(0xfff2dc, 0, 30, 1); scene.add(ROOM_LIGHT);
+let ROOM_FILL = 0; // extra soft light all round while you're inside (20-fx.js adds it to the sky light)
+// every frame: doors swing, buildings you've walked away from are shut and cleared away
+function updateBuildings(dt) {
+  const inB = bldAt(player.x, player.z, player.y);
+  if (inB) { ROOM_LIGHT.position.set((inB.x0 + inB.x1) / 2, inB.y + inB.room.H - 0.4, (inB.z0 + inB.z1) / 2); ROOM_LIGHT.distance = Math.max(14, Math.hypot(inB.x1 - inB.x0, inB.z1 - inB.z0) * 0.75); ROOM_LIGHT.intensity = 1.3; }
+  else ROOM_LIGHT.intensity = 0;
+  ROOM_FILL += ((inB ? 0.75 : 0) - ROOM_FILL) * Math.min(1, dt * 4);
+  if (!BLD.active.size) return;
+  for (const b of [...BLD.active]) {
+    const o = b.open; b.open += clamp(b.want - b.open, -dt * 2.2, dt * 2.2);
+    if (b.open !== o) { bldDoorPose(b, b.open); DOOR_IM.instanceMatrix.needsUpdate = true; }
+    const inside = bldInside(b, player.x, player.z, player.y), dd = Math.hypot(player.x - b.door.x, player.z - b.door.z);
+    if (!inside && b.want && dd > BLD_CLOSE_AT) { b.want = 0; doorSound(b, false); }
+    if (!inside && b.open === 0 && dd > BLD_DROP_AT) bldUnload(b);
+  }
+}
+
+/* ---------- Building the rooms ---------- */
+const _brc = new THREE.Color(), _bwhite = new THREE.Color(1, 1, 1);
+// one face, shaded by which way it faces (the rooms are lit evenly, so the shading's baked in)
+function rq(B, a, b, c, d, n, color) { const f = n[1] > 0.5 ? 1 : n[1] < -0.5 ? 0.86 : Math.abs(n[0]) > 0.5 ? 0.8 : 0.91; _brc.copy(color).multiplyScalar(f); quad(B, a, b, c, d, n, _brc); }
+function bldLoad(b) {
+  // keep at most two buildings built: drop the furthest one you're not in
+  if (BLD.active.size >= 2) { let far = null, fd = -1; for (const o of BLD.active) { if (o === b || bldInside(o, player.x, player.z, player.y)) continue; const d = Math.hypot(player.x - o.door.x, player.z - o.door.z); if (d > fd) { fd = d; far = o; } } if (far) { far.want = 0; far.open = 0; bldDoorPose(far, 0); bldUnload(far); } }
+  const B = newBuf(false), cols = [], loot = [], peds = [], R = mulberry(b.id * 7919 + 17), y = b.y;
+  const C2 = h => col(h), pk = a => a[Math.floor(R() * a.length)]; // (the building's own random numbers: the same rooms every visit)
+  // a box: five faces (no bottom); solid ones also block you, the camera and bullets
+  const fb = (x0, x1, y0, y1, z0, z1, c, solid) => {
+    c = typeof c === 'string' ? C2(c) : c;
+    rq(B, [x0, y + y1, z1], [x1, y + y1, z1], [x1, y + y1, z0], [x0, y + y1, z0], [0, 1, 0], c);
+    rq(B, [x0, y + y0, z1], [x1, y + y0, z1], [x1, y + y1, z1], [x0, y + y1, z1], [0, 0, 1], c);
+    rq(B, [x1, y + y0, z0], [x0, y + y0, z0], [x0, y + y1, z0], [x1, y + y1, z0], [0, 0, -1], c);
+    rq(B, [x1, y + y0, z1], [x1, y + y0, z0], [x1, y + y1, z0], [x1, y + y1, z1], [1, 0, 0], c);
+    rq(B, [x0, y + y0, z0], [x0, y + y0, z1], [x0, y + y1, z1], [x0, y + y1, z0], [-1, 0, 0], c);
+    if (solid) cols.push({ t: 0, x0, x1, z0, z1, top: y + y1, bot: y + y0 - 0.05 });
+  };
+  // a room: floor, ceiling and walls seen from inside, with doorways (gaps: [{ side, a0, a1, h }])
+  const room = (x0, x1, z0, z1, H, wallC, floorC, ceilC, gaps, floorAlt) => {
+    wallC = C2(wallC); ceilC = C2(ceilC);
+    // the floor: tiles in two shades when floorAlt is given
+    const tile = floorAlt ? 2 : Math.max(x1 - x0, z1 - z0) + 1, fa = C2(floorC), fb2 = floorAlt ? C2(floorAlt) : fa;
+    for (let tx = x0, i = 0; tx < x1 - 1e-6; tx += tile, i++) for (let tz = z0, j = 0; tz < z1 - 1e-6; tz += tile, j++) {
+      const ex = Math.min(x1, tx + tile), ez = Math.min(z1, tz + tile);
+      rq(B, [tx, y + 0.02, ez], [ex, y + 0.02, ez], [ex, y + 0.02, tz], [tx, y + 0.02, tz], [0, 1, 0], (i + j) % 2 ? fb2 : fa);
+    }
+    rq(B, [x0, y + H, z0], [x1, y + H, z0], [x1, y + H, z1], [x0, y + H, z1], [0, -1, 0], ceilC);
+    const walls = { z0: [x0, x1, z0, [0, 0, 1]], z1: [x0, x1, z1, [0, 0, -1]], x0: [z0, z1, x0, [1, 0, 0]], x1: [z0, z1, x1, [-1, 0, 0]] };
+    for (const side in walls) {
+      const [s0, s1, at, n] = walls[side], gs = (gaps || []).filter(g => g.side === side).sort((p, q) => p.a0 - q.a0);
+      const seg = (a, c, ya, yb) => { if (c - a < 1e-3 || yb - ya < 1e-3) return; const p = side[0] === 'z' ? (s, yy) => [s, y + yy, at] : (s, yy) => [at, y + yy, s]; rq(B, p(a, ya), p(c, ya), p(c, yb), p(a, yb), n, wallC); };
+      const slab = (a, c) => { if (c - a < 1e-3) return; const t = 0.2, o = n[0] + n[2] > 0 ? -t : 0; cols.push(side[0] === 'z' ? { t: 0, x0: a, x1: c, z0: at + o, z1: at + o + t, top: y + H, bot: y - 1 } : { t: 0, x0: at + o, x1: at + o + t, z0: a, z1: c, top: y + H, bot: y - 1 }); };
+      let s = s0;
+      for (const g of gs) { seg(s, g.a0, 0, H); slab(s, g.a0); seg(g.a0, g.a1, g.h, H); s = g.a1; }
+      seg(s, s1, 0, H); slab(s, s1);
+      // skirting board
+      for (const [a, c] of gs.length ? [[s0, gs[0].a0], ...gs.map((g, k) => [g.a1, k + 1 < gs.length ? gs[k + 1].a0 : s1])] : [[s0, s1]]) {
+        if (c - a < 0.05) continue;
+        const d = 0.04, sk = C2('#e9e6df'), q = side[0] === 'z' ? (ss, yy, o) => [ss, y + yy, at + n[2] * o] : (ss, yy, o) => [at + n[0] * o, y + yy, ss];
+        rq(B, q(a, 0, d), q(c, 0, d), q(c, 0.12, d), q(a, 0.12, d), n, sk);
+      }
+    }
+  };
+  // the doorway through the outside wall: frame it on the inside
+  const d = b.door, inset = 0.25;
+  const jamb = () => {
+    const w = d.w, jc = '#3a3d46';
+    if (d.nz) { const z0 = d.nz < 0 ? b.z0 : b.z1 - inset, z1 = z0 + inset; fb(d.x - w / 2 - 0.08, d.x - w / 2, 0, d.h, z0, z1, jc, false); fb(d.x + w / 2, d.x + w / 2 + 0.08, 0, d.h, z0, z1, jc, false); fb(d.x - w / 2 - 0.08, d.x + w / 2 + 0.08, d.h, d.h + 0.08, z0, z1, jc, false); }
+    else { const x0 = d.nx < 0 ? b.x0 : b.x1 - inset, x1 = x0 + inset; fb(x0, x1, 0, d.h, d.z - w / 2 - 0.08, d.z - w / 2, jc, false); fb(x0, x1, 0, d.h, d.z + w / 2, d.z + w / 2 + 0.08, jc, false); fb(x0, x1, d.h, d.h + 0.08, d.z - w / 2 - 0.08, d.z + w / 2 + 0.08, jc, false); }
+  };
+  const frontGap = (x0, x1, z0, z1) => ({ side: b.side, a0: (d.nz ? d.x : d.z) - d.w / 2, a1: (d.nz ? d.x : d.z) + d.w / 2, h: d.h });
+  // where things go: u along the front wall (0 in its middle), dd in from it
+  const frame = (x0, x1, z0, z1) => {
+    const s = b.side, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    if (s === 'z0') return { W: x1 - x0, D: z1 - z0, du: d.x - cx, p: (u, dd) => [cx + u, z0 + dd] };
+    if (s === 'z1') return { W: x1 - x0, D: z1 - z0, du: cx - d.x, p: (u, dd) => [cx - u, z1 - dd] };
+    if (s === 'x0') return { W: z1 - z0, D: x1 - x0, du: cz - d.z, p: (u, dd) => [x0 + dd, cz - u] };
+    return { W: z1 - z0, D: x1 - x0, du: d.z - cz, p: (u, dd) => [x1 - dd, cz + u] };
+  };
+  const lb = (F, u0, u1, d0, d1, y0, y1, c, solid) => { const [ax, az] = F.p(u0, d0), [bx, bz] = F.p(u1, d1); fb(Math.min(ax, bx), Math.max(ax, bx), y0, y1, Math.min(az, bz), Math.max(az, bz), c, solid); };
+  const lp = (F, u, dd, yy) => { const [x, z] = F.p(u, dd); return { x, y: y + yy, z }; };
+  const addLoot = (pos, name, value, kind, hold) => loot.push(Object.assign(pos, { name, value, kind, hold: hold || (kind === 'cash' ? 1.2 : 0.8), taken: false, id: loot.length }));
+  const person = (pos, yaw, role) => { const p = spawnPed(pos.x, pos.z); if (!p) return; p.state = 'idle'; p.blk = null; p.yaw = yaw; p.y = y; p.home = b.id; p.role = role; peds.push(p); };
+  const faceIn = Math.atan2(-d.nx, -d.nz), faceOut = Math.atan2(d.nx, d.nz);
+  const ix0 = b.x0 + inset, ix1 = b.x1 - inset, iz0 = b.z0 + inset, iz1 = b.z1 - inset, wallC = '#' + col(b.color || '#dddddd').lerp(_bwhite, 0.55).getHexString();
+  let H = 3;
+
+  if (b.kind === 'shop') {
+    H = Math.min(3.8, b.top - y - 0.5);
+    room(ix0, ix1, iz0, iz1, H, wallC, '#dcd7cc', '#f2f2ee', [frontGap()], '#cdc7ba');
+    jamb();
+    const F = frame(ix0, ix1, iz0, iz1), W = F.W, D = F.D, cs = F.du >= 0 ? -1 : 1; // the counter on the far side from the door
+    const cu = cs < 0 ? -W / 2 + 1.6 : W / 2 - 2.3;
+    lb(F, cu, cu + 0.7, 1.5, 5.0, 0, 1.0, '#8a6a4a', true); lb(F, cu - 0.05, cu + 0.75, 1.45, 5.05, 1.0, 1.06, '#e8e2d4', false);
+    lb(F, cu + 0.1, cu + 0.6, 2.6, 3.2, 1.06, 1.36, '#26282f', false); // the till
+    addLoot(lp(F, cu + 0.35, 2.9, 1.2), 'Cash from the till', 60 + Math.round(R() * 140), 'cash', 2);
+    person(lp(F, cs < 0 ? cu - 0.9 : cu + 1.6, 3.3, 0), faceOut, 'clerk');
+    // aisles of shelves running back from the front, goods on both sides
+    const GOODS = ['#e63946', '#ffcf2e', '#2d8cf0', '#5fe07a', '#ff8a1f', '#9b5de5', '#f4f1de', '#ff6fb1'];
+    const ITEMS = [['Snacks', 6, 14], ['Drinks', 4, 12], ['Cereal', 5, 9], ['Batteries', 10, 18], ['Shampoo', 7, 12], ['Candy', 3, 8], ['Phone charger', 18, 30], ['Sunglasses', 20, 45]];
+    const a0 = cs < 0 ? cu + 2.6 : -W / 2 + 1.4, a1 = cs < 0 ? W / 2 - 1.4 : cu - 1.8, back = Math.min(D - 2.4, 30);
+    let n = 0;
+    for (let u = a0; u + 0.8 <= a1 && n < 8 && back > 6.2; u += 2.7, n++) {
+      lb(F, u, u + 0.8, 4.2, back, 0, 1.7, '#c8ccd4', true);
+      for (const yy of [0.35, 0.85, 1.35]) { const g = GOODS[Math.floor(R() * GOODS.length)]; lb(F, u - 0.06, u + 0.86, 4.3, back - 0.1, yy, yy + 0.26, g, false); }
+      for (let k = 0; k < 2; k++) { const it = ITEMS[Math.floor(R() * ITEMS.length)], dd = 5 + R() * (back - 6); addLoot(lp(F, R() < 0.5 ? u - 0.3 : u + 1.1, dd, 1.0), it[0], it[1] + Math.round(R() * (it[2] - it[1])), 'item'); }
+    }
+    // fridges along the back
+    const fu0 = -W / 2 + 0.5, fu1 = W / 2 - 0.5;
+    if (D > 7) { lb(F, fu0, fu1, D - 1.0, D - 0.25, 0, 2.1, '#e8eef2', true); for (let u = fu0 + 0.2; u < fu1 - 1; u += 1.4) lb(F, u, u + 1.2, D - 1.06, D - 1.0, 0.25, 1.95, '#9fd0e8', false); addLoot(lp(F, 0, D - 1.3, 1.1), 'Energy drinks', 8 + Math.round(R() * 10), 'item'); }
+  } else if (b.kind === 'office') {
+    H = Math.min(4.2, b.top - 0.5);
+    room(ix0, ix1, iz0, iz1, H, '#e7e9ee', '#7e8594', '#f4f4f2', [frontGap()], '#747b8a');
+    jamb();
+    const F = frame(ix0, ix1, iz0, iz1), W = F.W, D = F.D;
+    // reception desk facing the door, a receptionist behind it, plants, a sofa
+    lb(F, F.du - 2.2, F.du + 2.2, 3.0, 3.8, 0, 1.1, '#3a3f4d', true); lb(F, F.du - 2.25, F.du + 2.25, 2.95, 3.85, 1.1, 1.16, '#d9dde4', false);
+    addLoot(lp(F, F.du + 1.2, 3.4, 1.2), 'Petty cash', 80 + Math.round(R() * 220), 'cash', 2);
+    person(lp(F, F.du, 4.6, 0), faceOut, 'receptionist');
+    for (const s of [-1, 1]) { lb(F, s * (W / 2 - 1.2) - 0.35, s * (W / 2 - 1.2) + 0.35, 0.6, 1.3, 0, 0.5, '#6b4a3a', true); lb(F, s * (W / 2 - 1.2) - 0.45, s * (W / 2 - 1.2) + 0.45, 0.5, 1.4, 0.5, 1.6, '#3f8f4a', false); }
+    if (W > 12) lb(F, -W / 2 + 0.4, -W / 2 + 1.3, 2.0, 5.0, 0, 0.8, '#2b3a55', true);
+    // lifts on the back wall
+    for (const s of [-1.3, 1.3]) lb(F, s - 0.9, s + 0.9, D - 0.08, D - 0.02, 0, 2.6, '#b9c0cb', false);
+    // desks in rows: a monitor and a chair at each, laptops on some
+    let n = 0;
+    for (let dd = 7.5; dd < D - 3.5 && n < 48; dd += 3.4) for (let u = -W / 2 + 2.2; u < W / 2 - 3.6 && n < 48; u += 3.6) {
+      if (Math.abs(u + 0.8) < 1.6) continue; // the aisle down the middle
+      lb(F, u, u + 1.6, dd, dd + 0.8, 0, 0.76, '#c9b18a', true);
+      lb(F, u + 0.55, u + 1.05, dd + 0.12, dd + 0.18, 0.76, 1.12, '#1c1d22', false);
+      lb(F, u + 0.55, u + 1.05, dd + 1.05, dd + 1.5, 0, 0.9, '#26282f', true);
+      if (R() < 0.3) { lb(F, u + 0.15, u + 0.5, dd + 0.4, dd + 0.65, 0.76, 0.79, '#9aa0ab', false); addLoot(lp(F, u + 0.3, dd + 0.5, 0.8), 'Laptop', 120 + Math.round(R() * 260), 'item', 1.2); }
+      n++;
+    }
+    // the office safe in a back corner
+    lb(F, W / 2 - 1.5, W / 2 - 0.5, D - 1.3, D - 0.4, 0, 1.15, '#4a4f5c', true);
+    addLoot(lp(F, W / 2 - 1.0, D - 1.6, 0.6), 'Office safe', 500 + Math.round(R() * 1500), 'cash', 6);
+    lb(F, -W / 2 + 0.5, -W / 2 + 0.9, 6.0, 6.4, 0, 1.3, '#cfe8f5', true); // water cooler
+  } else if (b.kind === 'house') {
+    H = 3;
+    const hx1 = b.hx1, gate = { a0: (b.gz0 + b.gz1) / 2 - 0.55, a1: (b.gz0 + b.gz1) / 2 + 0.55 };
+    // where the inside door to the garage goes: in the living room half
+    const gz = b.side === 'z0' ? iz0 + (iz1 - iz0) * 0.27 : iz1 - (iz1 - iz0) * 0.27;
+    room(ix0, hx1 - 0.1, iz0, iz1, H, wallC, '#a87b52', '#f4f1ea', [frontGap(), { side: 'x1', a0: gz - 0.55, a1: gz + 0.55, h: 2.2 }], '#9c7049');
+    jamb();
+    const F = frame(ix0, hx1 - 0.1, iz0, iz1), W = F.W, D = F.D, gs = b.side === 'z0' ? 1 : -1; // the garage is on this side (in u)
+    // a wall across the middle (doorways to the kitchen and the bedroom), and one between those two
+    const mid = D * 0.5, wt = 0.12, wc2 = C2(wallC);
+    const partU = (u0, u1) => { if (u1 - u0 > 0.05) lb(F, u0, u1, mid - wt / 2, mid + wt / 2, 0, H, wc2, true); };
+    partU(-W / 2, -W / 2 + 1.0); partU(-W / 2 + 2.0, W / 2 - 2.0); partU(W / 2 - 1.0, W / 2);
+    lb(F, -wt / 2, wt / 2, mid, D, 0, H, wc2, true);
+    // living room (front half): sofa facing the TV, a rug, a coffee table, a lamp, a bookcase
+    const sL = -gs; // the side away from the garage door
+    lb(F, sL * (W / 2 - 0.55) - 0.25, sL * (W / 2 - 0.55) + 0.25, D * 0.12, D * 0.36, 0, 0.6, '#3a2e2a', true);
+    lb(F, sL * (W / 2 - 0.5) - 0.06, sL * (W / 2 - 0.5) + 0.06, D * 0.15, D * 0.33, 0.6, 1.4, '#111318', false);
+    addLoot(lp(F, sL * (W / 2 - 0.9), D * 0.24, 1.0), 'Flat-screen TV', 220 + Math.round(R() * 380), 'item', 2.5);
+    const sofaC = pk(['#5b6c8f', '#8f5b5b', '#5b8f6c', '#8a7a5b', '#4a4f5c']);
+    lb(F, sL * (W / 2 - 3.4) - 0.45, sL * (W / 2 - 3.4) + 0.45, D * 0.1, D * 0.38, 0, 0.45, sofaC, true); lb(F, sL * (W / 2 - 3.4) - sL * 0.45 - 0.15, sL * (W / 2 - 3.4) - sL * 0.45 + 0.15, D * 0.1, D * 0.38, 0.45, 0.9, sofaC, false);
+    lb(F, sL * (W / 2 - 2.0) - 0.4, sL * (W / 2 - 2.0) + 0.4, D * 0.17, D * 0.31, 0, 0.42, '#6b4a2f', true);
+    lb(F, sL * (W / 2 - 2.0) - 1.2, sL * (W / 2 - 2.0) + 1.2, D * 0.08, D * 0.4, 0.02, 0.035, pk(['#a8394a', '#3a5a8a', '#c9a86a', '#4a6a4a']), false);
+    if (R() < 0.6) addLoot(lp(F, sL * (W / 2 - 2.0), D * 0.24, 0.5), pk(['Game console', 'Laptop', 'Tablet']), 120 + Math.round(R() * 200), 'item');
+    lb(F, gs * (W / 2 - 0.5) - 0.2, gs * (W / 2 - 0.5) + 0.2, D * 0.38, D * 0.48, 0, 1.9, '#6b4a3a', true); // bookcase (clear of the garage door)
+    // kitchen (back, away from the garage): counters, fridge, cooker, a table
+    lb(F, sL * W / 2, sL * 0.2, D - 0.65, D, 0, 0.92, '#e8e2d4', true);
+    lb(F, sL * (W / 2 - 0.05) - sL * 0.9, sL * (W / 2 - 0.05), D - 0.75, D - 0.05, 0, 1.9, '#dfe3e8', true);
+    lb(F, sL * (W / 2 - 1.6) - 0.35, sL * (W / 2 - 1.6) + 0.35, D - 0.7, D - 0.05, 0.92, 0.95, '#26282f', false);
+    lb(F, sL * (W / 4) - 0.6, sL * (W / 4) + 0.6, mid + 1.2, mid + 2.2, 0, 0.75, '#8a6a4a', true);
+    if (R() < 0.5) addLoot(lp(F, sL * (W / 2 - 2.6), D - 0.4, 1.0), 'Cash jar', 20 + Math.round(R() * 80), 'cash');
+    // bedroom (back, garage side): a bed, a wardrobe, a dresser with a jewellery box
+    const bedC = pk(['#dbe9ff', '#f7d6d0', '#dfe9c8', '#e4d4f0']);
+    lb(F, gs * 0.5, gs * 2.3, D - 2.3, D - 0.1, 0, 0.45, '#6b4a3a', true); lb(F, gs * 0.55, gs * 2.25, D - 2.25, D - 0.15, 0.45, 0.6, bedC, false); lb(F, gs * 0.7, gs * 2.1, D - 0.6, D - 0.2, 0.6, 0.72, '#ffffff', false);
+    lb(F, gs * (W / 2 - 0.65) - 0.3, gs * (W / 2 - 0.65) + 0.3, mid + 0.4, mid + 1.9, 0, 2.0, '#8a6a4a', true);
+    addLoot(lp(F, gs * (W / 2 - 1.0), mid + 1.1, 1.0), 'Cash in the wardrobe', 50 + Math.round(R() * 350), 'cash', 2);
+    lb(F, gs * 2.6, gs * 3.6, D - 0.55, D - 0.1, 0, 0.85, '#6b4a3a', true); lb(F, gs * 2.9, gs * 3.2, D - 0.45, D - 0.25, 0.85, 1.0, '#c9a86a', false);
+    addLoot(lp(F, gs * 3.05, D - 0.7, 0.9), 'Jewellery box', 300 + Math.round(R() * 1200), 'item', 1.5);
+    if (R() < 0.45 || isNight()) person(lp(F, sL * (W / 2 - 2.6), D * 0.45, 0), faceOut, 'resident');
+    // the garage: through the side door; a workbench, shelves, a toolbox
+    const gx0 = hx1 + 0.05, gx1 = ix1, gz0 = b.gz0 + inset, gz1 = b.gz1 - inset;
+    room(gx0, gx1, gz0, gz1, 2.95, '#d9dcd6', '#8f9399', '#e6e6e2', [{ side: 'x0', a0: gz - 0.55, a1: gz + 0.55, h: 2.2 }]);
+    const gback = b.side === 'z0' ? [gz1 - 0.7, gz1 - 0.05] : [gz0 + 0.05, gz0 + 0.7];
+    fb(gx0 + 0.6, gx1 - 0.3, 0, 0.9, gback[0], gback[1], '#8a6a4a', true);
+    fb(gx1 - 0.5, gx1 - 0.05, 0, 1.9, gz0 + 1.2, gz1 - 1.2, '#7a7f88', true);
+    fb(gx0 + 1.0, gx0 + 1.6, 0.9, 1.15, (gback[0] + gback[1]) / 2 - 0.2, (gback[0] + gback[1]) / 2 + 0.2, '#c43a3a', false);
+    addLoot({ x: gx0 + 1.3, y: y + 1.0, z: b.side === 'z0' ? gz1 - 0.9 : gz0 + 0.9 }, 'Toolbox', 90 + Math.round(R() * 200), 'item', 1.5);
+    // the roller door, seen from inside
+    const gf = b.side === 'z0' ? gz0 : gz1; rq(B, [gx0 + 0.3, y, gf + (b.side === 'z0' ? 0.03 : -0.03)], [gx1 - 0.3, y, gf + (b.side === 'z0' ? 0.03 : -0.03)], [gx1 - 0.3, y + 2.6, gf + (b.side === 'z0' ? 0.03 : -0.03)], [gx0 + 0.3, y + 2.6, gf + (b.side === 'z0' ? 0.03 : -0.03)], [0, 0, b.side === 'z0' ? 1 : -1], C2('#c9ccd2'));
+  } else {
+    // warehouse: racks of crates, a forklift, an office in the corner
+    H = Math.min(8, b.top - y - 0.6);
+    room(ix0, ix1, iz0, iz1, H, '#b9bcc4', '#9a9ea6', '#7d828c', [frontGap()]);
+    jamb();
+    const F = frame(ix0, ix1, iz0, iz1), W = F.W, D = F.D, CR = ['#b88a4a', '#9a7040', '#c9a86a', '#7a8a5a'];
+    let n = 0;
+    for (let u = -W / 2 + 3; u < W / 2 - 3 && n < 7; u += 6.5, n++) {
+      if (Math.abs(u - F.du) < 4.5) continue; // leave a way in from the door
+      // a rack: blue uprights, orange beams, crates on three levels (one collider round the lot)
+      for (let dd = 8; dd <= D - 6 + 1e-6; dd += Math.max(2, (D - 14) / Math.max(1, Math.round((D - 14) / 4)))) for (const uu of [u, u + 1.2]) lb(F, uu, uu + 0.1, dd - 0.05, dd + 0.05, 0, 4.6, '#2e6fb5', false);
+      for (const yy of [0.12, 1.6, 3.1]) { for (const uu of [u, u + 1.2]) lb(F, uu, uu + 0.1, 8, D - 6, yy - 0.1, yy, '#ff9a2e', false); for (let dd = 8.4; dd < D - 7; dd += 1.6) if (R() < 0.75) lb(F, u + 0.1, u + 1.2, dd, dd + 1.3, yy, yy + 1.2, CR[Math.floor(R() * CR.length)], false); }
+      { const [ax, az] = F.p(u, 8), [bx, bz] = F.p(u + 1.3, D - 6); cols.push({ t: 0, x0: Math.min(ax, bx), x1: Math.max(ax, bx), z0: Math.min(az, bz), z1: Math.max(az, bz), top: y + 4.6, bot: y - 1 }); }
+      addLoot(lp(F, u - 0.5, 8 + R() * (D - 16), 0.8), pk(['Crate of electronics', 'Crate of tools', 'Crate of designer clothes', 'Crate of car parts']), 150 + Math.round(R() * 650), 'item', 2.5);
+    }
+    // forklift by the door, and a worker
+    const fu = F.du + (F.du > 0 ? -3.5 : 3.5);
+    lb(F, fu - 0.7, fu + 0.7, 4, 6.2, 0, 1.4, '#ffcf2e', true); lb(F, fu - 0.6, fu + 0.6, 3.7, 3.85, 0, 2.6, '#26282f', false);
+    person(lp(F, fu + (F.du > 0 ? -1.6 : 1.6), 5, 0), faceOut, 'worker');
+    lb(F, W / 2 - 5, W / 2 - 0.2, D - 5, D - 0.2, 0, 2.8, '#d9dcd6', true); // the site office
+    addLoot(lp(F, W / 2 - 2.6, D - 5.4, 1.0), 'Cash box', 100 + Math.round(R() * 400), 'cash', 2);
+  }
+
+  const mesh = new THREE.Mesh(bufGeo(B), ROOM_MAT); scene.add(mesh);
+  // its colliders: made the first time, switched back on after that
+  if (!b.cols) b.cols = cols.map(c => addCol(c)); else b.cols.forEach((c, i) => { c.top = cols[i].top; });
+  b.shellTop = b.shell.top; b.shell.top = -1000; // the outside walls stop blocking you
+  const ir = { id: 'bld' + b.id, x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1, ceil: y + H, floor: y };
+  INTERIORS.push(ir);
+  b.room = { mesh, H, ir, loot: b.lootLeft ? loot.filter(l => !b.lootLeft.includes(l.id)) : loot, peds };
+  stealRoomLoaded(b); // (39-steal.js)
+  BLD.active.add(b);
+}
+function bldUnload(b) {
+  if (!b.room) { BLD.active.delete(b); return; }
+  const R = b.room;
+  scene.remove(R.mesh); R.mesh.geometry.dispose();
+  for (const c of b.cols) c.top = -1000;
+  b.shell.top = b.shellTop;
+  const i = INTERIORS.indexOf(R.ir); if (i >= 0) INTERIORS.splice(i, 1);
+  for (const p of R.peds) if (PEDS.includes(p)) removePed(p);
+  b.room = null; b.want = 0; b.open = 0; bldDoorPose(b, 0); DOOR_IM.instanceMatrix.needsUpdate = true;
+  BLD.active.delete(b);
+}
+
+/* ---- 39-steal.js ---- */
+/* =====================================================================
+   Stealing (feature 3, still to come): hooks the buildings call.
+   ===================================================================== */
+function bldLockInfo(b) { return null; }
+function stealRoomLoaded(b) { }
 
 /* ---- 40-people.js ---- */
 /* =====================================================================
@@ -13954,6 +14297,7 @@ function findInteraction() {
   for (const b of BASES) if (Math.hypot(b.mx - px, b.mz - pz) < (foot ? 4 : 7) && player.mode !== 'plane') return { key: 'E', main: 'Open the mission board', sub: b.name + (OPS.active ? ' · finish your mission first' : ''), kind: 'ops', obj: b };
   for (const s of LOC.safehouses) if (Math.hypot(s.mx - px, s.mz - pz) < (foot ? 4 : 7) && !HEIST.active && !SC.h && !OPS.active && !CAMP.lvl) return { key: 'E', main: 'Open the heist board', sub: s.name, kind: 'board', obj: s };
   if (!run && !HEIST.active) { const ch = nearestChallenge(); if (ch && ch.rally) return { key: 'E', main: 'Start the Sandsea Rally', sub: 'Skydive in, find the buggy in the cave, race to the broken bridge · ' + fmtMoney(ch.reward.c) + (SAVE.best.rally_sand ? ' · Best ' + fmtTime(SAVE.best.rally_sand) : ''), kind: 'challenge', obj: ch }; if (ch) return { key: 'E', main: (ch.type === 'air' ? (player.mode === 'plane' ? 'Start ' : 'Fly a plane here to start ') : player.veh ? 'Start ' : 'Get a car to start ') + ch.name, sub: CH_LABEL[ch.type] + ' · ' + (ch.type === 'drift' ? 'Score ' + fmtNum(ch.target) + ' in ' + ch.time + 's' : ch.type === 'gp' ? GP_LAPS + ' laps vs 5 rivals, top 3 wins, 1st for gold' : ch.type === 'drag' ? 'Beat the rival over ' + DRAG_LEN + ' m' : 'Limit ' + fmtTime(ch.limit) + ', gold under ' + fmtTime(ch.gold)) + ' · ' + fmtMoney(ch.reward.c) + (SAVE.done[ch.id] ? ' (repeat: half)' : '') + (SAVE.best[ch.id] ? ' · Best ' + (ch.type === 'drift' ? fmtNum(SAVE.best[ch.id]) : fmtTime(SAVE.best[ch.id])) : ''), kind: 'challenge', obj: ch }; }
+  { const bi = bldInteraction(px, pz, foot); if (bi) return bi; } // a building's door (38-buildings.js)
   if (foot) { const rp = rideInteraction(); if (rp) return rp; }
   if (foot) { const v = nearestEnterable(); if (v) return { key: 'F', main: v.driver === 'ai' || (v.police && v.crew > 0) ? 'Steal this ' + (v.police ? 'police ' : '') + vehName(v) : (v.st.rider && !v.st.boat || v.st.jetski ? 'Get on the ' : 'Get in the ') + vehName(v), sub: v.owned ? 'Yours · ' + (v.st.boat ? 'W/S throttle, A/D steer' : v.st.bike ? 'leans into turns · crash hard and you fall off' : 'from your collection') : v.personal ? 'Your car' : v.police || v.wasPolice ? 'Stealing police vehicles brings more heat' : v.driver === 'ai' ? 'Pulling the driver out is a crime' : '', kind: 'car' }; }
   return null;
@@ -14999,7 +15343,7 @@ function frame(now) {
     updatePeds(dt, player.x, player.z);
     updateCombat(dt);
     updateProjectiles(dt); updateProps(dt);
-    updateHideouts(dt); updateSites(dt); updateCasino(dt, t);
+    updateHideouts(dt); updateSites(dt); updateBuildings(dt); updateCasino(dt, t);
     updatePolice(dt, t);
     updateIsle(dt, t); updateMilitary(dt, t); updateDev(dt); updateRun(dt); updateRings(dt, t); updateHeist(dt); updateRobbery(dt); updateTrain(dt); updateScore(dt);
     checkGarages(); updateGPS(dt); updateZone(rdt);
