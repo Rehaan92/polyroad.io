@@ -120,6 +120,15 @@ body.touch .mm-hint{display:none;}
 .room-pl{display:grid;grid-template-columns:12px 1fr auto;align-items:center;gap:8px;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04);color:var(--ink);text-align:left;font:700 14px var(--ui);}
 .room-pl i{width:12px;height:12px;border-radius:50%;} .room-pl small{color:var(--ink-dim);font-size:12px;font-weight:600;}
 .room-pl[disabled]{opacity:.85;}
+/* stealing */
+#stealBar{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(320px,calc(100% - 32px));padding:8px 12px;box-sizing:border-box;pointer-events:none;border-left:4px solid #5fe07a;}
+#stealBar[data-risk=mid]{border-left-color:#ffd23f;} #stealBar[data-risk=high]{border-left-color:#ff3b4e;}
+.sb-top{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:6px;} .sb-top span{color:var(--ink-dim);font-weight:700;}
+#stealBar[data-risk=high] .sb-top span{color:#ff8a8a;}
+.sb-bar{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;} .sb-bar i{display:block;height:100%;width:0;background:#5fe07a;border-radius:4px;}
+#invList{display:flex;flex-direction:column;gap:4px;margin:6px 0 12px;max-height:260px;overflow-y:auto;}
+.inv-row{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.04);font-size:14px;} .inv-row span{font-family:var(--mono);color:var(--cash);font-weight:700;}
+body.touch #stealBar{bottom:calc(120px + env(safe-area-inset-bottom,0px));width:min(300px,calc(100% - 440px));min-width:220px;}
 /* parties and co-op heists */
 #ptInv{position:absolute;left:50%;bottom:calc(230px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:10px 12px;border-left:4px solid #3cff8f;pointer-events:auto;max-width:calc(100% - 32px);box-sizing:border-box;animation:nrIn .35s ease-out;}
 .pt-join{background:#3cff8f;}
@@ -603,6 +612,7 @@ body.touch #title .kgroups{display:none;}
   <div id="ptInv" class="panel" hidden><div class="nr-inv-t"><b id="ptInvT"></b><small id="ptInvS"></small></div><button type="button" class="nr-join pt-join" id="ptJoin">JOIN</button><button type="button" class="nr-no" id="ptNo" aria-label="Not now">✕</button></div>
   <div id="coRes" class="panel" hidden><div class="nr-top" id="coResTop">HEIST COMPLETE</div><div class="nr-to" id="coResName"></div><div id="coResList"></div><div class="nr-pay" id="coResPay"></div><button type="button" class="nr-start" id="coResOk">Close</button></div>
   <div id="ptBox" class="panel" hidden></div>
+  <div id="stealBar" class="panel" hidden data-risk="low"><div class="sb-top"><b id="sbName"></b><span id="sbRisk"></span></div><div class="sb-bar"><i id="sbFill"></i></div></div>
   <div id="taxiBox" class="panel" hidden>
     <div class="tx-top" id="txTop">TAXI · ON DUTY</div><div class="tx-main" id="txMain"></div><div id="txStars"></div><div class="tx-sub" id="txSub"></div>
     <div class="c-row tx-row" id="txRow" hidden><div><small id="txTimeL">TIME LEFT</small><span id="txTime">0:00.0</span></div><div><small>FARE</small><span id="txFare">$0</span></div></div>
@@ -732,6 +742,14 @@ body.touch #title .kgroups{display:none;}
 </div>
 
 <div id="plMenu" class="panel" hidden></div>
+<div id="invScr" class="screen" hidden>
+  <div class="card code-card">
+    <div class="pause-title">Stolen goods</div>
+    <p class="code-sub" id="invNow"></p>
+    <div id="invList"></div>
+    <div class="btns"><button class="btn primary" id="invSell">Sell everything</button><button class="btn ghost" id="invClose">Close</button></div>
+  </div>
+</div>
 <div id="roomScr" class="screen" hidden>
   <div class="card code-card">
     <div class="pause-title">Multiplayer rooms</div>
@@ -759,7 +777,7 @@ body.touch #title .kgroups{display:none;}
 <div id="pause" class="screen" hidden>
   <div class="card">
     <div class="pause-title">Paused</div>
-    <div class="btns"><button class="btn primary" id="btnResume">Resume</button><button class="btn ghost" id="btnStats">Stats</button><button class="btn ghost" id="btnTune">My vehicles</button><button class="btn ghost" id="btnLook">Character</button><button class="btn ghost" id="btnRoomsP">Multiplayer rooms</button><button class="btn ghost" id="btnCheats">Cheats</button><button class="btn ghost" id="btnGfx">Graphics: High</button><button class="btn ghost" id="btnSound">Sound: on</button><button class="btn ghost" id="btnTitle">Title screen</button></div>
+    <div class="btns"><button class="btn primary" id="btnResume">Resume</button><button class="btn ghost" id="btnStats">Stats</button><button class="btn ghost" id="btnTune">My vehicles</button><button class="btn ghost" id="btnBag">Stolen goods (V)</button><button class="btn ghost" id="btnLook">Character</button><button class="btn ghost" id="btnRoomsP">Multiplayer rooms</button><button class="btn ghost" id="btnCheats">Cheats</button><button class="btn ghost" id="btnGfx">Graphics: High</button><button class="btn ghost" id="btnSound">Sound: on</button><button class="btn ghost" id="btnTitle">Title screen</button></div>
   </div>
 </div>
 
@@ -1072,7 +1090,7 @@ function freshSave() {
     stats: { dist: 0, jumps: 0, drifts: 0, wins: 0, kills: 0, copsKilled: 0, policeWrecked: 0, heists: 0, earned: 0, maxWanted: 0, deaths: 0, played: 0, stolen: 0, stores: 0 },
     heistCd: {}, storeCd: {}, planes: [], plane: null,
     arms: { tier: {}, mods: [], eq: {} }, gear: { owned: [], eq: {} }, camp: 0,
-    homes: { owned: [], home: null }, fleet: [], scores: {}, jobs: {},
+    homes: { owned: [], home: null }, fleet: [], scores: {}, jobs: {}, inv: [], robbed: {}, house: null,
   };
 }
 // Fill in anything missing from a saved game. Saves also arrive from the cloud and from
@@ -1100,6 +1118,9 @@ function mergeSave(d) {
     up: Object.fromEntries(['eng', 'acc', 'han', 'brk', 'dur'].map(k => [k, Math.max(0, Math.min(4, Math.floor(Number((f.up || {})[k]) || 0)))])), cond: typeof f.cond === 'number' && isFinite(f.cond) ? Math.max(0, Math.min(1, f.cond)) : 1 })) : [];
   // side jobs (83-sidejobs.js): fares done, money made, best tip...
   out.jobs = {}; for (const [k, v] of Object.entries(obj(d.jobs))) if (/^[a-z]{2,12}$/.test(k) && v && typeof v === 'object') out.jobs[k] = Object.fromEntries(Object.entries(v).filter(([, n]) => typeof n === 'number' && isFinite(n)).slice(0, 12).map(([kk, n]) => [kk.slice(0, 16), n]));
+  // stolen goods (39-steal.js) and the places you've cleared out (they restock)
+  out.inv = Array.isArray(d.inv) ? d.inv.filter(i => i && typeof i.k === 'string' && Number.isInteger(i.v) && Number.isInteger(i.n)).slice(0, 40).map(i => ({ k: i.k.slice(0, 32), v: Math.max(0, Math.min(5000, i.v)), n: Math.max(1, Math.min(25, i.n)) })) : [];
+  out.robbed = {}; for (const [k, v] of Object.entries(obj(d.robbed)).slice(0, 600)) if (/^\d{1,4}$/.test(k) && v && isFinite(v.t) && Array.isArray(v.ids)) out.robbed[k] = { t: +v.t, ids: v.ids.filter(Number.isInteger).slice(0, 80) };
   out.planes = Array.isArray(d.planes) ? d.planes.filter(p => typeof p === 'string').slice(0, 20) : []; if (typeof out.plane !== 'string') out.plane = null;
   if (d.money === undefined) out.money = 1500 + (d.coins || 0) * 4; // v1 saves used coins
   delete out.coins;
@@ -7844,10 +7865,244 @@ function bldUnload(b) {
 
 /* ---- 39-steal.js ---- */
 /* =====================================================================
-   Stealing (feature 3, still to come): hooks the buildings call.
+   Stealing, anywhere: shoplift from shelves and tills, burgle houses and
+   offices (locked at night: pick the lock), pickpocket people (from
+   behind), and smash a parked car's window for what's on the seat. Hold E
+   (the action button on a phone); a bar shows how it's going and how
+   risky it is.
+   - Anyone facing you with a clear view can catch you, more so up close,
+     and the busier the street the riskier it is. Shop clerks keep an eye
+     on you; residents and office staff too.
+   - Caught: witnesses shout, run, phone the police (a star once the call
+     goes through) or come after you; burglary is two stars. The wanted
+     level drops once you get away (70-police.js).
+   - What you take goes in your bag (V, or Pause → Stolen goods): sell it
+     at a safe house or at home, or show it off at home (42-home.js).
    ===================================================================== */
-function bldLockInfo(b) { return null; }
-function stealRoomLoaded(b) { }
+const BAG_MAX = 25, ROB_RESTOCK = 30 * 60 * 1000; // places restock half an hour after you've cleared them
+const STEAL = { cur: null, t: 0, sus: 0, risk: 0, losT: 0, shouts: [], busyT: 0, busy: 0 };
+SAVE.inv = Array.isArray(SAVE.inv) ? SAVE.inv : []; SAVE.robbed = SAVE.robbed && typeof SAVE.robbed === 'object' ? SAVE.robbed : {};
+const bagValue = () => SAVE.inv.reduce((s, it) => s + it.v * it.n, 0), bagCount = () => SAVE.inv.reduce((s, it) => s + it.n, 0);
+function bagAdd(name, value) {
+  const it = SAVE.inv.find(i => i.k === name && i.v === value);
+  if (it) it.n++; else SAVE.inv.push({ k: name, v: value, n: 1 });
+  SAVE.stats.stolen = (SAVE.stats.stolen || 0) + 1; queueSave(); hudDirty = true;
+}
+
+/* ---------- Buildings: what's been taken stays taken until they restock; houses and offices lock at night ---------- */
+function stealRoomLoaded(b) {
+  const r = SAVE.robbed[b.id];
+  if (r && Date.now() - r.t > ROB_RESTOCK) delete SAVE.robbed[b.id];
+  else if (r) for (const l of b.room.loot) if (r.ids.includes(l.id)) l.taken = true;
+}
+function bldLockInfo(b) {
+  if (b.unlocked || !isNight() || (b.kind !== 'house' && b.kind !== 'office')) return null;
+  return { key: 'E', main: 'Hold E to pick the lock', sub: BLD_LABEL[b.kind] + ' · locked for the night · ' + riskWord(STEAL.risk), kind: 'steal', st: { type: 'lock', b, hold: 2.6, name: 'Picking the lock' } };
+}
+
+/* ---------- What's in reach to steal ---------- */
+function stealTarget() {
+  const p = player; if (p.mode !== 'foot' || p.dead || p.ride || p.carAnim || p.swim) return null;
+  // in a building: the nearest thing worth taking
+  const b = bldAt(p.x, p.z, p.y);
+  if (b) {
+    let best = null, bd = 1.5 * 1.5;
+    for (const l of b.room.loot) { if (l.taken || Math.abs(l.y - p.y - 1) > 1.4) continue; const d2 = (l.x - p.x) ** 2 + (l.z - p.z) ** 2; if (d2 < bd) { bd = d2; best = l; } }
+    if (best) {
+      const guard = best.kind === 'cash' && b.room.peds.find(q => !q.dead && q.state === 'idle' && q.role === 'clerk' && Math.hypot(q.x - best.x, q.z - best.z) < 2.4);
+      if (guard) return { type: 'blocked', why: 'The clerk is standing right by the till' };
+      return { type: 'loot', b, l: best, hold: best.hold, name: best.name, value: best.value };
+    }
+  }
+  // someone with their back to you: pickpocket them (not while you're running past)
+  let pk = null, pd = player.amp > 0.6 ? 0 : 1.5;
+  for (const q of PEDS) {
+    if (q.dead || q.cop || q.soldier || q.picked || q.fly > 0 || q.state === 'flee' || q.state === 'cower' || q.state === 'chase' || q.state === 'phone' || q.fare) continue;
+    const d = Math.hypot(q.x - p.x, q.z - p.z); if (d > pd || Math.abs(q.y - p.y) > 1) continue;
+    pd = d; pk = q;
+  }
+  if (pk) {
+    const facing = Math.abs(angDiff(pk.yaw, Math.atan2(p.x - pk.x, p.z - pk.z))) < 1.15;
+    if (facing) return player.amp < 0.1 ? { type: 'blocked', why: "They'd see you: get behind them" } : null;
+    return { type: 'pocket', q: pk, hold: 1.3, name: 'Pickpocketing' };
+  }
+  // a parked car with something on the seat
+  for (const v of VEHICLES) {
+    if (v.dead || v.driver || v.owned || v.personal || v.police || v.robbed || v.st.boat || v.st.rider || !(v.parked || (v.ai && v.ai.mode === 'held')) || Math.abs(v.x - p.x) > 6 || Math.abs(v.z - p.z) > 6) continue;
+    if (v.seatLoot === undefined) v.seatLoot = Math.random() < 0.45; // not every car has something worth taking
+    if (!v.seatLoot || vehicleDist(v, p.x, p.z) > 0.9) continue;
+    return { type: 'car', v, hold: 2.0, name: 'Breaking the window' };
+  }
+  return null;
+}
+const riskWord = r => 'Risk: ' + (r < 0.25 ? 'low' : r < 0.6 ? 'medium' : 'high');
+// the prompt for it (90-ui.js findInteraction)
+function stealInteraction() {
+  const s = stealTarget(); if (!s) return null;
+  if (s.type === 'blocked') return { key: 'E', main: s.why, sub: '', kind: 'stealNo' };
+  const rk = riskWord(STEAL.risk);
+  if (s.type === 'loot') return { key: 'E', main: 'Hold E to steal: ' + s.name, sub: fmtMoney(s.value) + ' · ' + rk, kind: 'steal', st: s };
+  if (s.type === 'pocket') return { key: 'E', main: 'Hold E to pickpocket', sub: 'Stay behind them · ' + rk, kind: 'steal', st: s };
+  return { key: 'E', main: 'Hold E to smash the window', sub: 'Something on the seat · F to get in · ' + rk, kind: 'steal', st: s, alsoF: true };
+}
+
+/* ---------- Who can see you ---------- */
+// how much each person nearby is noticing you right now (indoors only the people in there with you)
+function stealWatchers(x, z, y) {
+  const inB = bldAt(x, z, y), out = [];
+  for (const q of PEDS) {
+    if (q.dead || q.fly > 0 || q.state === 'flee' || q.state === 'cower') continue;
+    if (inB ? q.home !== inB.id : q.home !== undefined) continue;
+    const dx = x - q.x, dz = z - q.z, d = Math.hypot(dx, dz), range = inB ? 30 : 22; if (d > range) continue;
+    const ang = Math.abs(angDiff(q.yaw, Math.atan2(dx, dz))), fov = ang < 1.25 ? 1 : ang < 2 ? 0.25 : 0.05;
+    if (!q.stLos || performance.now() - q.stLos > 300) { q.stLos = performance.now(); q.seeLos = hasLOS(q.x, q.y + 1.6, q.z, x, y + 1.2, z); }
+    if (!q.seeLos) continue;
+    let s = (1 - d / range) * fov * (q.role === 'clerk' ? 1.6 : 1) * (q.cop ? 1.5 : 1);
+    if (isNight() && !inB) s *= 0.6; // harder to see in the dark
+    if (s > 0.02) out.push({ q, s, d });
+  }
+  return out;
+}
+function stealRisk(x, z, y) {
+  let r = 0; for (const w of stealWatchers(x, z, y)) r = 1 - (1 - r) * (1 - Math.min(0.9, w.s));
+  return Math.min(1, r + STEAL.busy * 0.04); // a busy street: someone glances over
+}
+
+/* ---------- Every frame ---------- */
+function updateSteal(dt) {
+  for (const s of STEAL.shouts) { s.t -= dt; if (s.q && !s.q.dead) s.sp.position.set(s.q.x, s.q.y + 2.25, s.q.z); s.sp.visible = s.t > 0; }
+  if ((STEAL.busyT -= dt) <= 0) { STEAL.busyT = 0.5; let n = 0; for (const q of PEDS) if (!q.dead && !q.cop && (q.x - player.x) ** 2 + (q.z - player.z) ** 2 < 625) n++; STEAL.busy = n; STEAL.risk = state === 'play' ? stealRisk(player.x, player.z, player.y) : 0; }
+  const it = state === 'play' ? findInteraction() : null, st = it && it.kind === 'steal' ? it.st : null;
+  const holding = st && !player.freeCam && (key('KeyE') || T.act);
+  if (!holding || !STEAL.cur || STEAL.cur.type !== st.type || STEAL.cur.l !== st.l || STEAL.cur.q !== st.q || STEAL.cur.v !== st.v || STEAL.cur.b !== st.b) {
+    if (!holding) { if (STEAL.cur && STEAL.t > 0.15) toast('You stopped.', 1); STEAL.cur = null; STEAL.t = 0; STEAL.sus = 0; $('stealBar').hidden = true; return; }
+    STEAL.cur = st; STEAL.t = 0; STEAL.sus = 0;
+  }
+  // holding E on it: progress, and the chance someone notices
+  const s = STEAL.cur;
+  STEAL.t += dt;
+  const watch = stealWatchers(player.x, player.z, player.y);
+  let rate = STEAL.busy * 0.035 * (isNight() ? 0.5 : 1); for (const w of watch) rate += w.s * 1.1;
+  if (s.type === 'pocket') { const q = s.q, moving = q.amp > 0.1; rate += 0.1 + (moving ? 0.05 : 0) + (player.sprint ? 0.4 : 0); if (Math.hypot(q.x - player.x, q.z - player.z) > 1.8) { toast("They walked off. Stay close.", 2); STEAL.cur = null; $('stealBar').hidden = true; return; } }
+  if (s.type === 'car' && STEAL.t > 0.6 && !s.alarmDone) { s.alarmDone = true; noiseBurst(0.3, 3000, 0.2); if (Math.random() < 0.5) { s.alarm = true; alarm(s.v.x, s.v.z, 35, 'gun'); toast('The car alarm went off!', 2); rate += 3; } }
+  if (s.alarm) { rate += 0.8; if (Math.random() < dt * 3) blip(Math.random() < 0.5 ? 880 : 660, 0.12, 'square', 0.05); }
+  STEAL.sus += rate * dt;
+  $('stealBar').hidden = false; $('sbName').textContent = s.name; $('sbFill').style.width = Math.round(Math.min(1, STEAL.t / s.hold) * 100) + '%';
+  const rk = Math.min(1, STEAL.sus); $('sbRisk').textContent = rk > 0.66 ? 'They\'re onto you!' : rk > 0.33 ? 'Someone\'s looking…' : 'Nobody\'s looking';
+  $('stealBar').dataset.risk = rk > 0.66 ? 'high' : rk > 0.33 ? 'mid' : 'low';
+  if (Math.random() < dt * 5) blip(500 + Math.random() * 200, 0.03, 'sine', 0.02);
+  // pickpocketing: they feel your hand and it's over
+  if (s.type === 'pocket' && STEAL.sus >= 1) { stealCaught(s, [{ q: s.q, s: 1, d: 0 }], true); STEAL.cur = null; $('stealBar').hidden = true; return; }
+  if (STEAL.t < s.hold) return;
+  // done
+  const caught = STEAL.sus >= 1 || (watch.length && Math.random() < Math.min(0.6, STEAL.sus * 0.6));
+  stealDone(s);
+  if (caught) stealCaught(s, watch.length ? watch : [], false);
+  STEAL.cur = null; STEAL.t = 0; STEAL.sus = 0; $('stealBar').hidden = true;
+}
+function stealDone(s) {
+  const full = bagCount() >= BAG_MAX;
+  if (s.type === 'lock') { s.b.unlocked = true; toast('The lock gives. You\'re in.', 2); blip(900, 0.06, 'square', 0.06); bldOpen(s.b); crimeQuiet(s.b.door.x, s.b.door.z); return; }
+  if (full) { toast('Your bag is full (' + BAG_MAX + ' things). Sell it at a safe house, or stash it at home.', 3); return; }
+  if (s.type === 'loot') {
+    s.l.taken = true; const r = SAVE.robbed[s.b.id] || (SAVE.robbed[s.b.id] = { t: Date.now(), ids: [] }); r.t = Date.now(); r.ids.push(s.l.id);
+    if (s.l.kind === 'cash') { award(s.l.value, 5, ''); toast('Took ' + fmtMoney(s.l.value) + ' (' + s.l.name.toLowerCase() + ')', 2.5); }
+    else { bagAdd(s.l.name, s.l.value); toast('Stole: ' + s.l.name + ' (' + fmtMoney(s.l.value) + ') · bag ' + fmtMoney(bagValue()), 2.8); }
+    blip(760, 0.08, 'triangle', 0.08);
+    if (s.b.kind === 'house' || s.b.kind === 'office') crimeQuiet(s.b.door.x, s.b.door.z);
+  } else if (s.type === 'pocket') {
+    s.q.picked = true;
+    const roll = Math.random();
+    if (roll < 0.55) { const c = 10 + Math.round(Math.random() * 140); award(c, 4, ''); toast('Lifted ' + fmtMoney(c) + ' from their pocket', 2.5); }
+    else { const it = mpick([['Phone', 60, 180], ['Wallet', 30, 120], ['Watch', 80, 400], ['Earbuds', 40, 110], ['Keys', 5, 15]]), v = it[1] + Math.round(Math.random() * (it[2] - it[1])); bagAdd(it[0], v); toast('Lifted: ' + it[0] + ' (' + fmtMoney(v) + ')', 2.5); }
+    blip(820, 0.07, 'triangle', 0.07);
+  } else if (s.type === 'car') {
+    s.v.robbed = true; s.v.seatLoot = false; noiseBurst(0.35, 2400, 0.22);
+    for (let k = 0; k < 10; k++) spawnP(s.v.x, s.v.y + 1.2, s.v.z, mrr(-2, 2), mrr(0.5, 2.5), mrr(-2, 2), 0.4, 0.1, 0, [0.85, 0.95, 1], 1, 10);
+    const it = mpick([['Laptop bag', 150, 450], ['Sat nav', 40, 120], ['Sunglasses', 30, 120], ['Handbag', 60, 300], ['Camera', 120, 380], ['Loose change', 0, 0]]);
+    if (it[0] === 'Loose change') { const c = 5 + Math.round(Math.random() * 40); award(c, 3, ''); toast('Just loose change: ' + fmtMoney(c), 2.2); }
+    else { const v = it[1] + Math.round(Math.random() * (it[2] - it[1])); bagAdd(it[0], v); toast('Grabbed: ' + it[0] + ' (' + fmtMoney(v) + ')', 2.5); }
+    crime('vandal', s.v.x, s.v.z);
+  }
+}
+// break-ins leave signs: once in a while a neighbour calls it in anyway
+function crimeQuiet(x, z) { if (Math.random() < 0.08) setTimeout(() => { if (WANTED.level === 0 && state === 'play') { crime('theft', x, z); toast('A neighbour reported a break-in.', 3); } }, 6000 + Math.random() * 8000); }
+// seen: the witnesses react, and the police hear about it
+function stealCaught(s, watch, felt) {
+  const burg = s.type === 'loot' && (s.b.kind === 'house' || s.b.kind === 'office') || s.type === 'lock';
+  const ws = watch.slice().sort((a, b) => b.s - a.s).slice(0, 3);
+  alarm(player.x, player.z, 18, 'shout'); // people nearby scatter (first, so the witnesses' own reactions below stick)
+  if (!ws.length) { crime(burg ? 'burglary' : 'theft', player.x, player.z); toast('Someone saw you!', 2.5); return; }
+  let called = false;
+  ws.forEach((w, k) => {
+    const q = w.q; if (q.cop) { crime(burg ? 'burglary' : 'theft', player.x, player.z); return; }
+    q.startT = 0.7; const r = Math.random(), staff = q.role === 'clerk' || q.role === 'receptionist' || q.role === 'worker' || q.role === 'resident';
+    if (felt && k === 0 && r < 0.5) { stealShout(q, 'Hey! My wallet!'); stealChase(q); }
+    else if (!called && (staff ? r < 0.6 : r < 0.35)) { called = true; stealShout(q, staff ? 'I\'m calling the police!' : 'Police! Thief!'); q.state = 'phone'; q.phoneT = 2.5; q.burg = burg; q.amp = 0; }
+    else if (r < (staff ? 0.85 : 0.6) && Math.random() < 0.6) { stealShout(q, 'Come back here!'); stealChase(q); }
+    else { stealShout(q, mpick(['Thief!', 'Help!', 'Hey!'])); q.state = 'flee'; q.fleeT = mrr(5, 9); q.fx = player.x; q.fz = player.z; q.speed = 6; }
+  });
+  if (!called) crime(burg ? 'burglary' : 'theft', player.x, player.z);
+  toast(felt ? 'They felt it! You\'ve been spotted.' : 'You were seen!', 2.5);
+}
+function stealChase(q) { q.state = 'chase'; q.chaseT = 0; q.speed = 5.2; q.fireT = 0; }
+// people who saw you: phoning it in, or chasing you down
+function stealPedUpdate(p, dt) {
+  const d = Math.hypot(player.x - p.x, player.z - p.z);
+  if (p.state === 'phone') {
+    p.phone = true; p.amp = 0; p.yaw += angDiff(p.yaw, Math.atan2(player.x - p.x, player.z - p.z)) * Math.min(1, dt * 6);
+    if ((p.phoneT -= dt) <= 0) { p.phone = false; crime(p.burg ? 'burglary' : 'theft', player.x, player.z); toast('Someone called the police on you.', 2.5); p.state = 'flee'; p.fleeT = 6; p.fx = player.x; p.fz = player.z; p.speed = 5; }
+    return;
+  }
+  p.chaseT = (p.chaseT || 0) + dt;
+  if (player.dead || d > 40 || p.chaseT > 14 || player.mode !== 'foot') { p.state = 'return'; p.speed = mrr(1.1, 1.6); return; }
+  if (d > 1.1) { moveToward(p, player.x, player.z, p.speed, dt); p.amp = 0.9; p.phase += dt * 16; }
+  else { p.amp = 0; p.yaw += angDiff(p.yaw, Math.atan2(player.x - p.x, player.z - p.z)) * Math.min(1, dt * 10); p.fireT -= dt; if (p.fireT <= 0) { p.fireT = 0.9; p.punchT = 0.25; p.punchSide = Math.random() < 0.5 ? 0 : 1; damagePlayer(4, 'assault'); thud(0.15); } }
+  pedCollide(p, 0.35); p.y = groundAt(p.x, p.z);
+}
+// a word bubble over someone's head
+function stealShout(q, text) {
+  let s = STEAL.shouts.find(o => o.t <= 0);
+  if (!s) { if (STEAL.shouts.length >= 4) s = STEAL.shouts[0]; else { s = { sp: new THREE.Sprite(new THREE.SpriteMaterial({ depthTest: false, transparent: true })), t: 0 }; s.sp.renderOrder = 998; s.sp.scale.set(3.2, 0.6, 1); scene.add(s.sp); STEAL.shouts.push(s); } }
+  if (s.sp.material.map) s.sp.material.map.dispose();
+  s.sp.material.map = canvasTex(320, 60, (g, W2, H2) => { g.fillStyle = 'rgba(255,255,255,0.94)'; g.beginPath(); g.roundRect ? g.roundRect(3, 3, W2 - 6, H2 - 6, 14) : g.rect(3, 3, W2 - 6, H2 - 6); g.fill(); g.fillStyle = '#c4122e'; g.font = '900 30px Overpass, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, W2 / 2, H2 / 2 + 1, W2 - 20); });
+  s.sp.material.needsUpdate = true; s.q = q; s.t = 2.6;
+}
+
+/* ---------- Your bag ---------- */
+// where you can sell: a safe house, or your home (42-home.js)
+function stealSellSpot() {
+  for (const s of LOC.safehouses) if (Math.hypot(s.mx - player.x, s.mz - player.z) < 40) return s.name;
+  return homeSellSpot();
+}
+function openInv() {
+  if (state !== 'play' || player.dead) return;
+  state = 'inv'; $('invScr').hidden = false; renderInv(); audioQuiet();
+  if (document.exitPointerLock && MOUSE.locked) document.exitPointerLock();
+}
+function closeInv() { $('invScr').hidden = true; if (state === 'inv') state = 'play'; hudDirty = true; }
+function renderInv() {
+  const list = $('invList'); list.textContent = '';
+  const spot = stealSellSpot();
+  $('invNow').textContent = SAVE.inv.length ? bagCount() + ' of ' + BAG_MAX + ' things, worth ' + fmtMoney(bagValue()) + '. ' + (spot ? 'You can sell here (' + spot + ').' : 'Sell them at any safe house or at home (or put them on show at home).') : 'Nothing yet. Hold E to steal: from shop shelves and tills, inside houses and offices, from parked cars, and from people\'s pockets (get behind them).';
+  for (const it of SAVE.inv) {
+    const r = document.createElement('div'); r.className = 'inv-row';
+    const n = document.createElement('b'); n.textContent = it.k + (it.n > 1 ? ' ×' + it.n : ''); r.appendChild(n);
+    const v = document.createElement('span'); v.textContent = fmtMoney(it.v * it.n); r.appendChild(v);
+    list.appendChild(r);
+  }
+  $('invSell').disabled = !spot || !SAVE.inv.length; $('invSell').textContent = SAVE.inv.length ? 'Sell everything (' + fmtMoney(bagValue()) + ')' : 'Sell everything';
+}
+function sellBag() {
+  if (!stealSellSpot() || !SAVE.inv.length) return;
+  const v = bagValue(), n = bagCount(); SAVE.inv = [];
+  award(v, Math.min(300, n * 6), ''); toast('Sold ' + n + ' thing' + (n > 1 ? 's' : '') + ' for ' + fmtMoney(v), 3); blip(880, 0.1, 'triangle', 0.1);
+  writeSave(); renderInv();
+}
+{
+  $('invClose').addEventListener('click', closeInv);
+  $('invSell').addEventListener('click', sellBag);
+}
 
 /* ---- 40-people.js ---- */
 /* =====================================================================
@@ -8050,6 +8305,7 @@ function poseHuman(h) {
   else if (crouch) { uaL -= crouch * 0.5; uaR -= crouch * 0.5; }
   if (startle) { uaL += (-2.1 - uaL) * startle; uaR += (-2.1 - uaR) * startle; elL += (-1.8 - elL) * startle; elR += (-1.8 - elR) * startle; zL += 0.3 * startle; zR -= 0.3 * startle; }
   if (h.sit) { uaL = uaR = h.sit[1]; elL = elR = -0.5; zL = -0.07; zR = 0.07; }
+  if (h.phone) { uaR = -2.0; elR = -2.4; zR = 0.3; } // on the phone (to the police: 39-steal.js)
   for (let side = 0; side < 2; side++) {
     const sx = side ? 1 : -1, i = s * 2 + side;
     jnt(_J[6], _J[3], sx * HB.shX * bd, HB.shY, 0, side ? uaR : uaL, 0, side ? zR : zL);
@@ -8179,6 +8435,7 @@ function updatePed(p, dt, px, pz) {
   if (!p.cop && !p.soldier) pedNearMiss(p);
   if (p.soldier) soldierUpdate(p, dt);
   else if (p.cop) { copUpdate(p, dt); }
+  else if (p.state === 'chase' || p.state === 'phone') { stealPedUpdate(p, dt); return; } // saw you steal (39-steal.js)
   else if (p.state === 'walk' && p.blk) {
     const b = p.blk;
     const prevU = p.u;
@@ -8237,6 +8494,10 @@ function updatePeds(dt, px, pz) {
   }
   for (const p of PEDS) { updatePed(p, dt, px, pz); poseHuman(p); }
 }
+
+/* ---- 42-home.js ---- */
+/* Your own house (feature 4, still to come): the hook stealing uses. */
+function homeSellSpot() { return null; }
 
 /* ---- 50-player.js ---- */
 /* =====================================================================
@@ -9662,7 +9923,7 @@ function chaseBegins(before) { if (before === 0 && WANTED.level > 0) { WANTED.ch
 const CRIMES = {
   steal: [1, 0.8, true], stealParked: [0, 0.6, true], stealCop: [2, 1, false], hitCop: [1, 0.5, false], crash: [0, 0.12, true], vandal: [0, 0.04, true],
   shoot: [1, 0.5, true], shootCop: [2, 0.4, false], gunfire: [1, 0.12, true], assault: [1, 0.5, true], assaultCop: [2, 0.8, false],
-  kill: [2, 0.9, true], killCop: [3, 1, false], explosion: [1, 0.5, true], policeWreck: [3, 1.2, false], rob: [2, 0, false], heist: [3, 0, false],
+  kill: [2, 0.9, true], killCop: [3, 1, false], explosion: [1, 0.5, true], policeWreck: [3, 1.2, false], rob: [2, 0, false], heist: [3, 0, false], theft: [1, 0.6, false], burglary: [2, 0.8, false],
 };
 function witnessed(x, z) {
   for (const p of PEDS) if (!p.dead && dist2(p.x, p.z, x, z) < 60 * 60) return true;
@@ -14215,6 +14476,7 @@ function onPress(code) {
   if (state === 'hangar') { if (code === 'Escape' || code === 'KeyE') closeHangar(); return; }
   if (state === 'estate') { if (code === 'Escape' || code === 'KeyE') closeEstate(); return; }
   if (state === 'tune') { if (code === 'Escape' || code === 'KeyU') closeTune(); return; }
+  if (state === 'inv') { if (code === 'Escape' || code === 'KeyV') closeInv(); return; }
   if (state === 'scoreRes') { if (code === 'Escape' || code === 'KeyE' || code === 'Enter') closeScoreRes(); return; }
   if (state === 'ops') { if (code === 'Escape' || code === 'KeyE') closeOpsBoard(); return; }
   if (state === 'board') { if (code === 'Escape' || code === 'KeyE') closeBoard(); return; }
@@ -14261,7 +14523,8 @@ function onPress(code) {
   }
   else if (code === 'KeyE') interact();
   else if (code === 'KeyZ') { if (player.mode === 'foot') startSlide(player); }
-  else if (code === 'KeyY') { if (!partyKey()) raceKey(); } // yes to a party invite (85-party.js); else join a player race you're invited to, or start the one you host (85-race.js)
+  else if (code === 'KeyY') { if (!partyKey()) raceKey(); }
+  else if (code === 'KeyV' && player.mode === 'foot') openInv(); // your bag of stolen goods (39-steal.js) // yes to a party invite (85-party.js); else join a player race you're invited to, or start the one you host (85-race.js)
   else if (code === 'KeyQ' && NRACE.role && !run && !SC.h && !OPS.active && !CAMP.lvl) raceQuit();
   else if (code === 'KeyQ') { if (SC.h) scoreFail('You called it off'); else if (run) endChallenge(false, 'You quit the challenge'); else if (OPS.active) opsEnd(false, 'You called off the mission'); else if (CAMP.lvl) campEnd(false, 'You called it off.'); else if (HEIST.active && HEIST.stage === 'goto') heistFail('You called it off'); }
   else if (/^Digit[1-9]$/.test(code)) { const w = WEAPONS[+code.slice(5) - 1]; if (w && ownedWeapon(w.id)) equipWeapon(w.id); }
@@ -14298,6 +14561,7 @@ function findInteraction() {
   for (const s of LOC.safehouses) if (Math.hypot(s.mx - px, s.mz - pz) < (foot ? 4 : 7) && !HEIST.active && !SC.h && !OPS.active && !CAMP.lvl) return { key: 'E', main: 'Open the heist board', sub: s.name, kind: 'board', obj: s };
   if (!run && !HEIST.active) { const ch = nearestChallenge(); if (ch && ch.rally) return { key: 'E', main: 'Start the Sandsea Rally', sub: 'Skydive in, find the buggy in the cave, race to the broken bridge · ' + fmtMoney(ch.reward.c) + (SAVE.best.rally_sand ? ' · Best ' + fmtTime(SAVE.best.rally_sand) : ''), kind: 'challenge', obj: ch }; if (ch) return { key: 'E', main: (ch.type === 'air' ? (player.mode === 'plane' ? 'Start ' : 'Fly a plane here to start ') : player.veh ? 'Start ' : 'Get a car to start ') + ch.name, sub: CH_LABEL[ch.type] + ' · ' + (ch.type === 'drift' ? 'Score ' + fmtNum(ch.target) + ' in ' + ch.time + 's' : ch.type === 'gp' ? GP_LAPS + ' laps vs 5 rivals, top 3 wins, 1st for gold' : ch.type === 'drag' ? 'Beat the rival over ' + DRAG_LEN + ' m' : 'Limit ' + fmtTime(ch.limit) + ', gold under ' + fmtTime(ch.gold)) + ' · ' + fmtMoney(ch.reward.c) + (SAVE.done[ch.id] ? ' (repeat: half)' : '') + (SAVE.best[ch.id] ? ' · Best ' + (ch.type === 'drift' ? fmtNum(SAVE.best[ch.id]) : fmtTime(SAVE.best[ch.id])) : ''), kind: 'challenge', obj: ch }; }
   { const bi = bldInteraction(px, pz, foot); if (bi) return bi; } // a building's door (38-buildings.js)
+  { const si = stealInteraction(); if (si) return si; } // something to steal (39-steal.js)
   if (foot) { const rp = rideInteraction(); if (rp) return rp; }
   if (foot) { const v = nearestEnterable(); if (v) return { key: 'F', main: v.driver === 'ai' || (v.police && v.crew > 0) ? 'Steal this ' + (v.police ? 'police ' : '') + vehName(v) : (v.st.rider && !v.st.boat || v.st.jetski ? 'Get on the ' : 'Get in the ') + vehName(v), sub: v.owned ? 'Yours · ' + (v.st.boat ? 'W/S throttle, A/D steer' : v.st.bike ? 'leans into turns · crash hard and you fall off' : 'from your collection') : v.personal ? 'Your car' : v.police || v.wasPolice ? 'Stealing police vehicles brings more heat' : v.driver === 'ai' ? 'Pulling the driver out is a crime' : '', kind: 'car' }; }
   return null;
@@ -14322,7 +14586,7 @@ function interact() {
   else if (it.kind === 'ladderDown') grabLadder(it.obj, true);
   else if (it.kind === 'ladderUp') grabLadder(it.obj, false);
 }
-let promptKey = '';
+let promptKey = '', promptIt = null;
 function updatePrompt() {
   const p = $('prompt');
   if (state !== 'play' || player.dead || player.freeCam || (run && run.phase !== 'go' && run.phase)) { p.hidden = true; return; }
@@ -14330,6 +14594,7 @@ function updatePrompt() {
   if (!it) { p.hidden = true; return; }
   const k = it.key + it.main + it.sub;
   p.hidden = false;
+  promptIt = it;
   if (k !== promptKey) { promptKey = k; $('pKey').textContent = IS_TOUCH ? (it.key === 'F' ? 'ENTER' : 'ACT') : it.key; $('pMain').textContent = it.main; $('pSub').textContent = it.sub; }
 }
 
@@ -14740,6 +15005,7 @@ function closeStats() { $('statsScr').hidden = true; if (statsFrom === 'paused')
 $('btnStatsClose').addEventListener('click', closeStats);
 $('btnStats').addEventListener('click', openStats);
 $('btnTune').addEventListener('click', () => { resumeGame(); openTune(); });
+$('btnBag').addEventListener('click', () => { resumeGame(); openInv(); });
 $('btnGfx').addEventListener('click', cycleGfx);
 function showTitle() {
   state = 'title';
@@ -14891,7 +15157,7 @@ function mobPress(k, down, el) {
   if (k === 'fire' && down) T.fireDown = true;
   if (k === 'exit' && down) onPress('KeyF');
   if (k === 'reset' && down) onPress('KeyR');
-  if (k === 'act') { if (down) { if (MOB.actKey === 'F') onPress('KeyF'); else { T.act = true; onPress('KeyE'); } } else T.act = false; }
+  if (k === 'act') { if (down) { MOB.actAt = performance.now(); MOB.actF = !!(promptIt && promptIt.alsoF); if (MOB.actKey === 'F') onPress('KeyF'); else { T.act = true; onPress('KeyE'); } } else { T.act = false; if (MOB.actF && performance.now() - MOB.actAt < 260) onPress('KeyF'); MOB.actF = false; } }
   if (k === 'weap') { if (down) MOB.weapT = performance.now(); else if (performance.now() - MOB.weapT > 450) startReload(); else cycleWeapon(1); }
 }
 for (const k in CTL) {
@@ -15114,7 +15380,7 @@ function mPauseOpen() {
     ['resume', '▶', 'Resume', 'primary'], ['cam', '🎥', 'Camera'], ['horn', '📯', 'Horn'], ['lights', '💡', 'Lights: ' + HEADLIGHTS],
     ['map', '🗺️', 'Map'], ['settings', '⚙️', 'Settings'], ['restart', '↺', inRace ? 'Restart race' : 'Reset car'], ['quit', '✖', inJob ? 'Quit job' : 'Quit to title'],
     ['tune', '🔧', 'My vehicles'], ['taxi', '🚕', JOB === TAXI_JOB ? 'Taxi: off duty' : 'Taxi job'], ['stats', '📊', 'Stats'], ['look', '👕', 'Character'],
-    ['rooms', '🌐', 'Players & rooms'], ['race', '🏁', raceButtonLabel() === 'Race' ? 'Race players' : raceButtonLabel()], ['lock', DOORS_LOCKED ? '🔒' : '🔓', DOORS_LOCKED ? 'Doors: locked' : 'Doors: open'], ['party', '◆', PARTY.id ? 'Party (' + PARTY.m.length + ')' : 'Party'], ['chat', '💬', 'Chat'], ['cheats', '⌨️', 'Cheats'], ['sound', AUD.on ? '🔊' : '🔈', 'Sound: ' + (AUD.on ? 'on' : 'off')],
+    ['rooms', '🌐', 'Players & rooms'], ['race', '🏁', raceButtonLabel() === 'Race' ? 'Race players' : raceButtonLabel()], ['lock', DOORS_LOCKED ? '🔒' : '🔓', DOORS_LOCKED ? 'Doors: locked' : 'Doors: open'], ['party', '◆', PARTY.id ? 'Party (' + PARTY.m.length + ')' : 'Party'], ['bag', '👜', 'Stolen goods'], ['chat', '💬', 'Chat'], ['cheats', '⌨️', 'Cheats'], ['sound', AUD.on ? '🔊' : '🔈', 'Sound: ' + (AUD.on ? 'on' : 'off')],
   ];
   const dis = { restart: !inRace && player.mode !== 'car', horn: player.mode !== 'car', cam: !!player.freeCam, race: !NRACE.role && !NET.remotes.size, lock: !NET.room, party: !NET.room };
   $('mPauseGrid').innerHTML = tiles.map(([a, i, l, c]) => '<button class="m-tile' + (c ? ' ' + c : '') + '" data-m="' + a + '"' + (dis[a] ? ' disabled' : '') + '><i>' + i + '</i>' + l + '</button>').join('');
@@ -15146,6 +15412,7 @@ $('mPauseGrid').addEventListener('click', e => {
   else if (a === 'rooms') { mPauseClose(); $('btnRoomsP').click(); }
   else if (a === 'chat') { back(); netOpenChat(); }
   else if (a === 'cheats') { back(); setTimeout(openCheats, 0); }
+  else if (a === 'bag') { back(); openInv(); }
   else if (a === 'sound') { setSound(!AUD.on); mPauseOpen(); }
 });
 
@@ -15343,7 +15610,7 @@ function frame(now) {
     updatePeds(dt, player.x, player.z);
     updateCombat(dt);
     updateProjectiles(dt); updateProps(dt);
-    updateHideouts(dt); updateSites(dt); updateBuildings(dt); updateCasino(dt, t);
+    updateHideouts(dt); updateSites(dt); updateBuildings(dt); updateSteal(dt); updateCasino(dt, t);
     updatePolice(dt, t);
     updateIsle(dt, t); updateMilitary(dt, t); updateDev(dt); updateRun(dt); updateRings(dt, t); updateHeist(dt); updateRobbery(dt); updateTrain(dt); updateScore(dt);
     checkGarages(); updateGPS(dt); updateZone(rdt);
