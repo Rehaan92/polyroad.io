@@ -7508,114 +7508,220 @@ $('tuExit').addEventListener('click', closeTune);
 
 /* ---- 40-people.js ---- */
 /* =====================================================================
-   Humans (instanced: every pedestrian and officer in a few draw calls)
+   Humans: everyone on foot (pedestrians, police, guards, soldiers and
+   other online players), instanced, so the whole crowd is a few draw calls.
+   - A jointed body: hips, chest, neck and head (with a face), upper and
+     lower arms with hands, thighs and shins with feet. Each person has
+     their own height (o.ht) and build (o.bd), skin, hair (8 styles),
+     beard, glasses, hat and clothes.
+   - Animation is worked out per person every frame: idle (breathing,
+     shifting weight, glancing about), walking and running (knees and
+     elbows bend, the hips sway, the body leans in), startled (a flinch,
+     hands up), cowering, crouching to get in and out of cars, sitting,
+     aiming and fighting. Heads turn to look at you when you're close.
+   - Further than HUMAN_LOD from the camera a person is three plain blocks.
    ===================================================================== */
 // 96 bodies: the last NET_HUMANS are kept for other online players (85-net.js), so a street full of
 // pedestrians and police can never leave a friend on foot without a body
-const HMAX = 96, NET_HUMANS = 12;
-// Layered low-poly clothing: skin-toned limbs with sleeves and trousers scaled to the outfit's length
-const HGEO = {
-  torso: box(-0.25, 0.25, 0, 0.66, -0.14, 0.14),
-  vest: box(-0.275, 0.275, 0.06, 0.6, -0.165, 0.165),
-  bag: box(-0.18, 0.18, 0.1, 0.52, -0.3, -0.14),
-  skirt: frustum([-0.34, 0.34, -0.22, 0.22], [-0.26, 0.26, -0.155, 0.155], 0.42, 0.92),
-  head: box(-0.14, 0.14, 0, 0.3, -0.14, 0.14),
-  hairTop: box(-0.152, 0.152, 0.2, 0.345, -0.155, 0.155),
-  hairBack: box(-0.152, 0.152, -0.24, 0.3, -0.162, -0.08),
-  hat: mergeColored([{ geo: box(-0.165, 0.165, 0.24, 0.38, -0.165, 0.165), color: '#ffffff' }, { geo: box(-0.165, 0.165, 0.24, 0.29, 0.1, 0.3), color: '#ffffff' }]),
-  leg: box(-0.08, 0.08, -0.85, 0, -0.09, 0.09),
-  pants: box(-0.095, 0.095, -0.85, 0, -0.105, 0.105),
-  shoe: box(-0.1, 0.1, -0.9, -0.78, -0.12, 0.19),
-  arm: box(-0.062, 0.062, -0.68, 0, -0.072, 0.072),
-  sleeve: box(-0.08, 0.08, -0.68, 0.02, -0.09, 0.09),
-  gun: box(-0.045, 0.045, -0.1, 0.06, -0.05, 0.4),
-};
-const PART_GEO = { torso: 'torso', vest: 'vest', bag: 'bag', skirt: 'skirt', head: 'head', hairTop: 'hairTop', hairBack: 'hairBack', hat: 'hat', legL: 'leg', legR: 'leg', pantsL: 'pants', pantsR: 'pants', shoeL: 'shoe', shoeR: 'shoe', armL: 'arm', armR: 'arm', sleeveL: 'sleeve', sleeveR: 'sleeve', gun: 'gun' };
+const HMAX = 96, NET_HUMANS = 12, HUMAN_LOD = IS_TOUCH ? 45 : 70; // (phones switch to the simple far-away bodies sooner)
+// a 1.78 m adult: joint positions (each person is scaled by their height; chest and hips by their build)
+const HB = { hipY: 0.93, hipX: 0.095, thigh: 0.44, waistY: 0.07, shY: 0.43, shX: 0.215, upper: 0.29, neckY: 0.45, headY: 0.07 };
+const sphereCap = (r, part) => new THREE.SphereGeometry(r, 8, 5, 0, TAU, 0, Math.PI * part);
+// shapes, each around its own joint (legs and arms hang down from the hip, knee, shoulder and elbow)
+const HGEO = (() => {
+  const m = parts => mergeColored(parts.map(geo => ({ geo, color: '#ffffff' })));
+  const head = new THREE.SphereGeometry(0.1, 8, 6).scale(0.95, 1.12, 1.05).translate(0, 0.11, 0);
+  const crown = (r, sy) => sphereCap(r, 0.36).scale(0.98, sy, 1.06).translate(0, 0.11, -0.004);
+  const back = m([box(-0.093, 0.093, 0.02, 0.15, -0.108, -0.03), box(-0.101, -0.086, 0.1, 0.16, -0.07, 0.05), box(0.086, 0.101, 0.1, 0.16, -0.07, 0.05)]);
+  const cap = (r, sy) => m([crown(r, sy), back]);
+  const longBack = m([box(-0.1, 0.1, -0.13, 0.12, -0.115, -0.035), box(-0.108, -0.088, -0.02, 0.12, -0.06, 0.03), box(0.088, 0.108, -0.02, 0.12, -0.06, 0.03)]);
+  return {
+    pelvis: box(-0.16, 0.16, -0.08, 0.1, -0.105, 0.105),
+    skirt: frustum([-0.24, 0.24, -0.18, 0.18], [-0.165, 0.165, -0.112, 0.112], -0.5, 0.1),
+    torso: frustum([-0.145, 0.145, -0.1, 0.1], [-0.2, 0.2, -0.115, 0.115], 0, 0.47),
+    vest: frustum([-0.157, 0.157, -0.112, 0.112], [-0.212, 0.212, -0.128, 0.128], -0.02, 0.45),
+    bag: box(-0.13, 0.13, 0.1, 0.42, -0.25, -0.112),
+    neck: box(-0.048, 0.048, -0.05, 0.08, -0.05, 0.045),
+    head: m([head, box(-0.013, 0.013, 0.078, 0.112, 0.093, 0.122), box(-0.11, -0.086, 0.07, 0.125, -0.02, 0.02), box(0.086, 0.11, 0.07, 0.125, -0.02, 0.02)]),
+    face: m([box(-0.049, -0.031, 0.118, 0.132, 0.098, 0.108), box(0.031, 0.049, 0.118, 0.132, 0.098, 0.108), box(-0.056, -0.026, 0.146, 0.152, 0.096, 0.106), box(0.026, 0.056, 0.146, 0.152, 0.096, 0.106), box(-0.022, 0.022, 0.05, 0.056, 0.088, 0.098)]),
+    hShort: cap(0.108, 1.08),
+    hBuzz: m([crown(0.104, 1.03), box(-0.09, 0.09, 0.04, 0.14, -0.104, -0.04)]),
+    hLong: m([cap(0.108, 1.08), longBack]),
+    hPony: m([cap(0.108, 1.08), box(-0.028, 0.028, -0.08, 0.1, -0.16, -0.1)]),
+    hBun: m([cap(0.108, 1.08), new THREE.SphereGeometry(0.052, 7, 5).translate(0, 0.205, -0.075)]),
+    hCurly: m([sphereCap(0.13, 0.4).translate(0, 0.12, -0.012), box(-0.112, 0.112, 0.0, 0.17, -0.13, -0.035), box(-0.118, -0.09, 0.08, 0.17, -0.08, 0.05), box(0.09, 0.118, 0.08, 0.17, -0.08, 0.05)]),
+    hMohawk: box(-0.02, 0.02, 0.16, 0.27, -0.115, 0.075),
+    beard: m([box(-0.087, 0.087, 0.0, 0.07, 0.02, 0.098), box(-0.05, 0.05, -0.014, 0.03, 0.045, 0.104)]),
+    glasses: m([box(-0.068, -0.016, 0.112, 0.142, 0.104, 0.116), box(0.016, 0.068, 0.112, 0.142, 0.104, 0.116), box(-0.016, 0.016, 0.13, 0.14, 0.107, 0.115)]),
+    cap: m([sphereCap(0.113, 0.5).scale(0.98, 0.95, 1.06).rotateX(-0.25).translate(0, 0.125, -0.006), box(-0.085, 0.085, 0.145, 0.16, 0.07, 0.195)]),
+    beanie: m([sphereCap(0.116, 0.55).scale(0.98, 1.18, 1.06).rotateX(-0.25).translate(0, 0.11, -0.006), box(-0.113, 0.113, 0.1, 0.14, -0.113, 0.11)]),
+    tophat: m([new THREE.CylinderGeometry(0.085, 0.085, 0.2, 10).translate(0, 0.31, -0.005), new THREE.CylinderGeometry(0.15, 0.15, 0.02, 12).translate(0, 0.21, -0.005)]),
+    thigh: frustum([-0.062, 0.062, -0.068, 0.068], [-0.088, 0.088, -0.098, 0.098], -0.44, 0.03),
+    shin: frustum([-0.047, 0.047, -0.05, 0.05], [-0.064, 0.064, -0.07, 0.07], -0.43, 0),
+    foot: box(-0.056, 0.056, -0.495, -0.42, -0.07, 0.165),
+    uarm: frustum([-0.044, 0.044, -0.047, 0.047], [-0.058, 0.058, -0.062, 0.062], -0.29, 0.03),
+    farm: frustum([-0.034, 0.034, -0.037, 0.037], [-0.045, 0.045, -0.047, 0.047], -0.25, 0),
+    hand: box(-0.032, 0.032, -0.335, -0.245, -0.022, 0.042),
+    gun: box(-0.045, 0.045, -0.1, 0.06, -0.05, 0.4),
+    // far away: three plain blocks
+    lodUpper: m([box(-0.19, 0.19, 0.93, 1.47, -0.11, 0.11), box(-0.27, -0.19, 0.95, 1.45, -0.06, 0.06), box(0.19, 0.27, 0.95, 1.45, -0.06, 0.06)]),
+    lodLower: m([box(-0.16, -0.02, 0, 0.95, -0.08, 0.08), box(0.02, 0.16, 0, 0.95, -0.08, 0.08)]),
+    lodHead: box(-0.1, 0.1, 1.5, 1.76, -0.1, 0.1),
+    // the player's own: the long part of long hair (the top is hShort), and short sleeves over the upper arm
+    longBack, sleeve: frustum([-0.054, 0.054, -0.057, 0.057], [-0.066, 0.066, -0.07, 0.07], -0.15, 0.035),
+  };
+})();
+// limbs come in pairs: left at slot*2, right at slot*2+1
+const H_PAIR = new Set(['thigh', 'shin', 'foot', 'uarm', 'farm', 'hand']);
+const H_FAR = ['lodUpper', 'lodLower', 'lodHead'];
+const H_NEAR = ['pelvis', 'skirt', 'torso', 'vest', 'bag', 'neck', 'head', 'face', 'hShort', 'hBuzz', 'hLong', 'hPony', 'hBun', 'hCurly', 'hMohawk', 'beard', 'glasses', 'cap', 'beanie', 'tophat', 'gun', 'thigh', 'shin', 'foot', 'uarm', 'farm', 'hand'];
+const H_OPT = ['skirt', 'vest', 'bag', 'hShort', 'hBuzz', 'hLong', 'hPony', 'hBun', 'hCurly', 'hMohawk', 'beard', 'glasses', 'cap', 'beanie', 'tophat'];
+const H_HAIR = { short: 'hShort', buzz: 'hBuzz', long: 'hLong', ponytail: 'hPony', bun: 'hBun', curly: 'hCurly', mohawk: 'hMohawk', bald: null };
+const H_HATS = { cap: 'cap', beanie: 'beanie', tophat: 'tophat' };
 const HM = {};
-for (const k in PART_GEO) {
-  const im = new THREE.InstancedMesh(HGEO[PART_GEO[k]], new THREE.MeshLambertMaterial({ color: 0xffffff }), HMAX);
+for (const k of [...H_NEAR, ...H_FAR]) {
+  const n = H_PAIR.has(k) ? HMAX * 2 : HMAX;
+  const im = new THREE.InstancedMesh(HGEO[k], new THREE.MeshLambertMaterial({ color: 0xffffff }), n);
   // colors first: three.js sizes the color buffer from the instance count at the first setColorAt
-  for (let i = 0; i < HMAX; i++) im.setColorAt(i, col('#ffffff'));
-  im.frustumCulled = false; im.castShadow = true; im.count = 0;
+  for (let i = 0; i < n; i++) im.setColorAt(i, col('#ffffff'));
+  im.frustumCulled = false; im.castShadow = !H_FAR.includes(k) && k !== 'face' && k !== 'glasses'; im.count = 0;
   scene.add(im); HM[k] = im;
 }
 const PEDS = [];
 const SLOTS = []; for (let i = HMAX - NET_HUMANS - 1; i >= 0; i--) SLOTS.push(i);
 const NET_SLOTS = []; for (let i = HMAX - 1; i >= HMAX - NET_HUMANS; i--) NET_SLOTS.push(i);
-const SKIN = ['#f1c7a3', '#e0ac85', '#c68b62', '#8d5a3b', '#5c3a24', '#f6d6bd'];
+const SKIN = ['#f1c7a3', '#e0ac85', '#c68b62', '#8d5a3b', '#5c3a24', '#f6d6bd', '#d9a47a', '#a8714d', '#7a4a2e', '#3f2718'];
 const HAIR = ['#1b1410', '#2e1d12', '#4a2e1a', '#6b4a2f', '#a8743a', '#d9b36a', '#8a3b1c', '#9aa0a8', '#dcdcdc'];
 const SHOES = ['#1c1d22', '#f4f4f4', '#6b4a2f', '#c43a3a', '#2d5bb5', '#3a3d46'];
 const TOPS = ['#e63946', '#2d8cf0', '#ffcf2e', '#2a9d8f', '#f4f1de', '#8e6bbf', '#ff8a1f', '#5fe07a', '#ff6fb1', '#26282f', '#c9ada7', '#7fd1ff', '#b5ead7', '#f4a261', '#264653', '#e9c46a', '#ffffff', '#9b5de5'];
 const JEANS = ['#1d3557', '#274c77', '#4a6fa5', '#2b2d42'], SHORTS = ['#c9b18a', '#6b5b45', '#4a6fa5', '#2a9d8f', '#e63946', '#26282f'];
 const POLICE_BLUE = '#1f3f99', POLICE_WHITE = '#f4f6fa';
 function makeOutfit(kind, zone) {
-  const o = { skin: mpick(SKIN), hair: mpick(HAIR), hairOn: Math.random() > 0.08, longHair: Math.random() < 0.35, hat: null, vest: null, bag: null, skirt: null, shoes: mpick(SHOES), sleeveLen: 0.4, pantsLen: 1 };
-  if (kind === 'cop') return Object.assign(o, { shirt: POLICE_WHITE, sleeve: POLICE_WHITE, sleeveLen: 0.42, pants: POLICE_BLUE, hat: POLICE_BLUE, shoes: '#15171c', hairOn: true, longHair: false });
-  if (kind === 'swat') return Object.assign(o, { shirt: POLICE_WHITE, sleeve: POLICE_WHITE, sleeveLen: 1, pants: POLICE_BLUE, vest: POLICE_BLUE, hat: POLICE_BLUE, shoes: '#15171c', longHair: false });
+  const o = { skin: mpick(SKIN), hair: mpick(HAIR), hairOn: Math.random() > 0.08, longHair: Math.random() < 0.35, hat: null, vest: null, bag: null, skirt: null, shoes: mpick(SHOES), sleeveLen: 0.4, pantsLen: 1,
+    ht: mrr(0.92, 1.07), bd: mpick([0.88, 0.94, 1, 1, 1, 1.06, 1.14, 1.24]), beard: Math.random() < 0.16, glasses: Math.random() < 0.12, hatK: 'cap' };
+  if (kind === 'cop') return Object.assign(o, { shirt: POLICE_WHITE, sleeve: POLICE_WHITE, sleeveLen: 0.42, pants: POLICE_BLUE, hat: POLICE_BLUE, shoes: '#15171c', hairOn: true, longHair: false, glasses: false });
+  if (kind === 'swat') return Object.assign(o, { shirt: POLICE_WHITE, sleeve: POLICE_WHITE, sleeveLen: 1, pants: POLICE_BLUE, vest: POLICE_BLUE, hat: POLICE_BLUE, shoes: '#15171c', longHair: false, glasses: false });
   if (kind === 'guard') return Object.assign(o, { shirt: '#5b6170', sleeve: '#5b6170', sleeveLen: 1, pants: '#2e3240', vest: '#3a3f4d', hat: '#2e3240', shoes: '#15171c', longHair: false });
   let style = mpick(['casual', 'casual', 'casual', 'summer', 'business', 'dress', 'hoodie', 'hoodie']);
   if (zone === 'docks' && Math.random() < 0.6) style = 'worker';
   if ((zone === 'beach' || zone === 'desert') && Math.random() < 0.6) style = 'summer';
   if (zone === 'city' && Math.random() < 0.25) style = 'business';
   const top = mpick(TOPS);
-  if (style === 'casual') Object.assign(o, { shirt: top, sleeve: top, sleeveLen: 0.4, pants: mpick(JEANS) });
+  if (style === 'casual') Object.assign(o, { shirt: top, sleeve: top, sleeveLen: Math.random() < 0.3 ? 1 : 0.4, pants: mpick(JEANS) });
   else if (style === 'summer') Object.assign(o, { shirt: top, sleeve: top, sleeveLen: Math.random() < 0.5 ? 0.001 : 0.35, pants: mpick(SHORTS), pantsLen: 0.42, shoes: Math.random() < 0.5 ? o.skin : mpick(SHOES) });
   else if (style === 'business') { const suit = mpick(['#26282f', '#2b3a55', '#4a4f5c', '#5a4636']); Object.assign(o, { shirt: mpick(['#ffffff', '#dbe9ff', '#f4f1de']), sleeve: suit, sleeveLen: 1, vest: suit, pants: suit, shoes: mpick(['#1c1d22', '#4a2e1a']), longHair: Math.random() < 0.2 }); }
-  else if (style === 'dress') Object.assign(o, { shirt: top, sleeve: top, sleeveLen: Math.random() < 0.5 ? 0.001 : 0.3, skirt: top, pants: top, pantsLen: 0.001, longHair: Math.random() < 0.8 });
-  else if (style === 'hoodie') Object.assign(o, { shirt: top, sleeve: top, sleeveLen: 1, pants: mpick(['#3d3f4a', '#26282f', '#8a8f99', '#1d3557']), hat: Math.random() < 0.3 ? mpick(TOPS) : null });
-  else { const shirt = mpick(['#4a6fa5', '#6b5b45', '#3d3f4a']); Object.assign(o, { shirt, sleeve: shirt, sleeveLen: 1, vest: mpick(['#ff9a2e', '#d7ff3a']), pants: mpick(JEANS), hat: mpick(['#ffd23f', '#f4f4f4', '#ff9a2e']), shoes: '#6b4a2f' }); }
-  if (!o.hat && Math.random() < 0.12) o.hat = mpick(TOPS);
+  else if (style === 'dress') Object.assign(o, { shirt: top, sleeve: top, sleeveLen: Math.random() < 0.5 ? 0.001 : 0.3, skirt: top, pants: top, pantsLen: 0.001, longHair: Math.random() < 0.8, beard: false });
+  else if (style === 'hoodie') Object.assign(o, { shirt: top, sleeve: top, sleeveLen: 1, pants: mpick(['#3d3f4a', '#26282f', '#8a8f99', '#1d3557']), hat: Math.random() < 0.3 ? mpick(TOPS) : null, hatK: 'beanie' });
+  else { const shirt = mpick(['#4a6fa5', '#6b5b45', '#3d3f4a']); Object.assign(o, { shirt, sleeve: shirt, sleeveLen: 1, vest: mpick(['#ff9a2e', '#d7ff3a']), pants: mpick(JEANS), hat: mpick(['#ffd23f', '#f4f4f4', '#ff9a2e']), hatK: 'beanie', shoes: '#6b4a2f' }); }
+  if (!o.hat && Math.random() < 0.12) { o.hat = mpick(TOPS); o.hatK = Math.random() < 0.6 ? 'cap' : 'beanie'; }
   if (style !== 'business' && Math.random() < 0.18) o.bag = mpick(['#26282f', '#c43a3a', '#2d5bb5', '#6b4a2f', '#2a9d8f']);
+  o.hs = !o.hairOn ? 'bald' : o.longHair ? mpick(['long', 'long', 'ponytail', 'bun', 'curly']) : Math.random() < 0.05 ? 'mohawk' : mpick(['short', 'short', 'short', 'buzz', 'buzz', 'curly']);
+  if (o.longHair) o.beard = false;
   return o;
 }
-const _m = new THREE.Matrix4(), _mb = new THREE.Matrix4(), _mp = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _v3 = new THREE.Vector3(), _s1 = new THREE.Vector3(1, 1, 1), _sc = new THREE.Vector3(1, 1, 1), _hide = new THREE.Matrix4().makeScale(0, 0, 0);
-function setPart(name, slot, base, px, py, pz, rx, rz, sy) {
-  _e.set(rx || 0, 0, rz || 0); _q.setFromEuler(_e); _sc.set(1, sy || 1, 1); _mp.compose(_v3.set(px, py, pz), _q, _sc);
-  _m.multiplyMatrices(base, _mp); HM[name].setMatrixAt(slot, _m);
+const _m = new THREE.Matrix4(), _mb = new THREE.Matrix4(), _mp = new THREE.Matrix4(), _ms = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _v3 = new THREE.Vector3(), _s1 = new THREE.Vector3(1, 1, 1), _sc = new THREE.Vector3(1, 1, 1), _hide = new THREE.Matrix4().makeScale(0, 0, 0);
+const _J = Array.from({ length: 8 }, () => new THREE.Matrix4());
+// out = parent · (move to the joint, then turn)
+function jnt(out, parent, px, py, pz, rx, ry, rz) { _e.set(rx, ry, rz); _q.setFromEuler(_e); _mp.compose(_v3.set(px, py, pz), _q, _s1); return out.multiplyMatrices(parent, _mp); }
+const put = (k, i, m) => HM[k].setMatrixAt(i, m);
+function putS(k, i, m, sx, sy, sz) { _ms.makeScale(sx, sy, sz); _m.multiplyMatrices(m, _ms); HM[k].setMatrixAt(i, _m); }
+function hidePartsOf(slot, keys) { for (const k of keys) { if (H_PAIR.has(k)) { HM[k].setMatrixAt(slot * 2, _hide); HM[k].setMatrixAt(slot * 2 + 1, _hide); } else HM[k].setMatrixAt(slot, _hide); } }
+// which optional pieces someone wears (hair under a hat: only long hair shows)
+function humanLook(h) {
+  const o = h.o, hs = o.hs || (o.hairOn === false ? 'bald' : o.longHair ? 'long' : 'short'), hat = o.hat ? H_HATS[o.hatK] || 'cap' : null;
+  const longish = hs === 'long' || hs === 'ponytail';
+  return { hair: hat && hat !== 'tophat' ? (longish ? 'hLong' : null) : H_HAIR[hs] || null, hat, vest: !!o.vest, bag: !!o.bag, skirt: !!o.skirt, beard: !!o.beard, glasses: !!o.glasses };
 }
-const hidePart = (name, slot) => HM[name].setMatrixAt(slot, _hide);
 function humanColors(h) {
-  const s = h.slot, o = h.o, set = (k, c) => HM[k].setColorAt(s, col(c));
-  set('torso', o.shirt); set('vest', o.vest || o.shirt); set('bag', o.bag || '#000000'); set('skirt', o.skirt || o.shirt);
-  set('head', o.skin); set('hairTop', o.hair); set('hairBack', o.hair); set('hat', o.hat || '#000000');
-  set('legL', o.skin); set('legR', o.skin); set('pantsL', o.pants); set('pantsR', o.pants); set('shoeL', o.shoes); set('shoeR', o.shoes);
-  set('armL', o.skin); set('armR', o.skin); set('sleeveL', o.sleeve || o.shirt); set('sleeveR', o.sleeve || o.shirt); set('gun', '#1c1d22');
+  const s = h.slot, o = h.o, sk = o.skin, set = (k, c) => { if (H_PAIR.has(k)) { HM[k].setColorAt(s * 2, col(c)); HM[k].setColorAt(s * 2 + 1, col(c)); } else HM[k].setColorAt(s, col(c)); };
+  const sleeve = o.sleeve || o.shirt;
+  set('pelvis', o.pants); set('torso', o.shirt); set('vest', o.vest || o.shirt); set('bag', o.bag || '#000000'); set('skirt', o.skirt || o.shirt);
+  set('neck', sk); set('head', sk); set('face', '#2a1c16'); set('beard', o.hair); set('glasses', '#16181d');
+  for (const k of ['hShort', 'hBuzz', 'hLong', 'hPony', 'hBun', 'hCurly', 'hMohawk']) set(k, o.hair);
+  for (const k of ['cap', 'beanie', 'tophat']) set(k, o.hat || '#000000');
+  set('thigh', o.pantsLen >= 0.3 ? o.pants : sk); set('shin', o.pantsLen >= 0.9 ? o.pants : sk); set('foot', o.shoes);
+  set('uarm', o.sleeveLen >= 0.25 ? sleeve : sk); set('farm', o.sleeveLen >= 0.9 ? sleeve : sk); set('hand', sk); set('gun', '#1c1d22');
+  set('lodUpper', o.vest || o.shirt); set('lodLower', o.pantsLen >= 0.3 ? o.pants : sk); set('lodHead', sk);
   for (const k in HM) HM[k].instanceColor.needsUpdate = true;
+  h.lk = humanLook(h); hidePartsOf(s, H_OPT); h.far = undefined;
 }
-// pose: walk phase and amplitude, aim (right arm forward), punch, kick, lying, cowering
+// pose: walk phase and amplitude (over 0.6 it's a run), aim (right arm forward), punch, kick, lying, cowering,
+// crouch (0-1: getting in and out of cars), sit ([leg angle, arm angle]), startT (just got a fright)
 function poseHuman(h) {
-  const s = h.slot, o = h.o;
+  const s = h.slot, o = h.o, L = h.lk || (h.lk = humanLook(h)), ht = o.ht || 1, bd = o.bd || 1, lt = 0.9 + 0.1 * bd;
+  const cam = camera.position, dc = Math.hypot(cam.x - h.x, cam.z - h.z), far = dc > HUMAN_LOD;
+  if (far !== h.far) { h.far = far; hidePartsOf(s, far ? H_NEAR : H_FAR); }
+  const amp = h.amp || 0, ph = h.phase || 0, sp = Math.sin(ph), cp = Math.cos(ph), run = clamp((amp - 0.6) / 0.3, 0, 1);
+  const crouch = h.cower ? 0.75 : clamp(h.crouch || 0, 0, 1);
+  const bob = h.lie ? 0 : (Math.abs(cp) - 0.6) * 0.045 * amp * (1 + run);
   _e.set(h.rx || 0, h.yaw, 0); _q.setFromEuler(_e);
-  _mb.compose(_v3.set(h.x, h.y + (h.lie || 0) * 0.2, h.z), _q, _s1);
-  const sw = Math.sin(h.phase || 0) * (h.amp || 0);
+  _mb.compose(_v3.set(h.x, h.y + (h.lie || 0) * 0.2 + (bob - crouch * 0.37) * ht, h.z), _q, _sc.set(ht, ht, ht));
+  if (far) { put('lodLower', s, _mb); put('lodUpper', s, _mb); put('lodHead', s, _mb); return; }
+  const t = performance.now() * 0.001, seed = h.seed || (h.seed = 1 + Math.random() * 99), idle = 1 - clamp(amp * 4, 0, 1);
+  const startle = h.startT > 0 ? Math.min(1, (0.7 - h.startT) / 0.12) * Math.min(1, h.startT / 0.35) : 0;
+  const sw = sp * amp * (1 + run * 0.3);
   const kick = h.kickT > 0 ? Math.sin((1 - h.kickT / 0.35) * Math.PI) * 1.6 : 0;
   const punch = h.punchT > 0 ? Math.sin((1 - h.punchT / 0.25) * Math.PI) * 1.5 : 0;
-  setPart('torso', s, _mb, 0, 0.85, 0);
-  if (o.vest) setPart('vest', s, _mb, 0, 0.85, 0); else hidePart('vest', s);
-  if (o.bag) setPart('bag', s, _mb, 0, 0.85, 0); else hidePart('bag', s);
-  if (o.skirt) setPart('skirt', s, _mb, 0, 0, 0); else hidePart('skirt', s);
-  setPart('head', s, _mb, 0, 1.52, 0);
-  if (o.hairOn && !o.hat) setPart('hairTop', s, _mb, 0, 1.52, 0); else hidePart('hairTop', s);
-  if (o.hairOn && o.longHair) setPart('hairBack', s, _mb, 0, 1.52, 0); else hidePart('hairBack', s);
-  if (o.hat) setPart('hat', s, _mb, 0, 1.52, 0); else hidePart('hat', s);
-  const lL = h.sit ? h.sit[0] : sw, lR = h.sit ? h.sit[0] : -sw - kick; // (h.sit: [legs, arms] for someone sitting on a vehicle)
-  setPart('legL', s, _mb, -0.13, 0.85, 0, lL); setPart('pantsL', s, _mb, -0.13, 0.85, 0, lL, 0, o.pantsLen); setPart('shoeL', s, _mb, -0.13, 0.85, 0, lL);
-  setPart('legR', s, _mb, 0.13, 0.85, 0, lR); setPart('pantsR', s, _mb, 0.13, 0.85, 0, lR, 0, o.pantsLen); setPart('shoeR', s, _mb, 0.13, 0.85, 0, lR);
-  const aL = h.sit ? h.sit[1] : h.cower ? -2.6 : -sw * 0.8 - (h.punchSide === 1 ? punch : 0), zL = h.cower ? 0.3 : 0;
-  const rA = h.sit ? h.sit[1] : h.aim ? -Math.PI / 2 + (h.aimPitch || 0) : (h.cower ? -2.6 : sw * 0.8 - (h.punchSide === 0 ? punch : 0)), zR = h.cower ? -0.3 : 0;
-  setPart('armL', s, _mb, -0.33, 1.48, 0, aL, zL); setPart('sleeveL', s, _mb, -0.33, 1.48, 0, aL, zL, o.sleeveLen);
-  setPart('armR', s, _mb, 0.33, 1.48, 0, rA, zR); setPart('sleeveR', s, _mb, 0.33, 1.48, 0, rA, zR, o.sleeveLen);
-  if (h.gun) {
-    _e.set(rA, 0, 0); _q.setFromEuler(_e); _mp.compose(_v3.set(0.33, 1.48, 0), _q, _s1);
-    _m.multiplyMatrices(_mb, _mp); _mp.makeTranslation(0, -0.62, 0.02); _m.multiply(_mp); _mp.makeRotationX(Math.PI / 2); _m.multiply(_mp);
-    HM.gun.setMatrixAt(s, _m);
-  } else hidePart('gun', s);
+  // legs: the thighs swing (negative is forward) and the knee bends as each leg swings through, more when running
+  let thL = sw * 0.85, thR = -sw * 0.85 - kick;
+  let knL = amp * (0.45 + run * 1.1) * Math.max(0, -cp) + amp * 0.1, knR = amp * (0.45 + run * 1.1) * Math.max(0, cp) + amp * 0.1 + kick * 0.2;
+  if (crouch) { thL -= crouch * 1.1; thR -= crouch * 1.1; knL += crouch * 1.9; knR += crouch * 1.9; }
+  if (h.sit) { thL = thR = h.sit[0]; knL = knR = h.sit[0] < -1.4 ? 0.15 : -h.sit[0]; }
+  // hips sway with the stride; standing about, people shift their weight from foot to foot
+  const shift = idle * Math.sin(t * 0.55 + seed), tilt = shift * 0.035;
+  jnt(_J[0], _mb, shift * 0.018, HB.hipY + bob, 0, 0, sp * 0.1 * amp, tilt + sp * 0.04 * amp);
+  putS('pelvis', s, _J[0], bd, 1, bd);
+  if (L.skirt) putS('skirt', s, _J[0], bd, 1, bd);
+  for (let side = 0; side < 2; side++) {
+    const sx = side ? 1 : -1, i = s * 2 + side;
+    jnt(_J[1], _J[0], sx * HB.hipX * bd, 0, 0, side ? thR : thL, 0, sx * 0.03);
+    putS('thigh', i, _J[1], lt, 1, lt);
+    jnt(_J[2], _J[1], 0, -HB.thigh, 0, side ? knR : knL, 0, 0);
+    putS('shin', i, _J[2], lt, 1, lt); put('foot', i, _J[2]);
+  }
+  // the body leans into a run (and back from a fright), twists against the stride and breathes
+  const lean = run * 0.2 + crouch * 0.45 - startle * 0.22, breath = 1 + Math.sin(t * 2.3 + seed) * 0.012 * (0.4 + idle);
+  jnt(_J[3], _J[0], 0, HB.waistY, 0, lean, -sp * 0.12 * amp, -tilt * 0.6);
+  putS('torso', s, _J[3], bd, breath, bd);
+  if (L.vest) putS('vest', s, _J[3], bd, breath, bd);
+  if (L.bag) putS('bag', s, _J[3], bd, 1, bd);
+  // the head: looks at you when you're close, glances about when standing around, jerks back in a fright
+  let ty = idle * Math.sin(t * 0.31 + seed * 3) * 0.45, tp = 0;
+  if (h.ped && !player.dead && dc < 40) {
+    const dx = player.x - h.x, dz = player.z - h.z;
+    if (dx * dx + dz * dz < 196) { const a = angDiff(h.yaw, Math.atan2(dx, dz)); if (Math.abs(a) < 2.1) { ty = clamp(a, -1.1, 1.1); tp = clamp((h.y - player.y) * 0.08, -0.3, 0.3); } }
+  }
+  h.hy = (h.hy || 0) + (ty - (h.hy || 0)) * 0.12; h.hpi = (h.hpi || 0) + (tp - startle * 0.3 - (h.hpi || 0)) * 0.15;
+  jnt(_J[4], _J[3], 0, HB.neckY * breath, 0, h.hpi * 0.3 - lean * 0.4, h.hy * 0.3, 0); put('neck', s, _J[4]);
+  jnt(_J[5], _J[4], 0, HB.headY, 0, h.hpi * 0.7 - lean * 0.4, h.hy * 0.7, 0);
+  put('head', s, _J[5]); put('face', s, _J[5]);
+  if (L.hair) put(L.hair, s, _J[5]); if (L.hat) put(L.hat, s, _J[5]); if (L.beard) put('beard', s, _J[5]); if (L.glasses) put('glasses', s, _J[5]);
+  // arms: swing against the legs with the elbows bent (pumping when running); or aim, punch, cower, flinch, sit
+  let uaL = -sw * 0.8, uaR = sw * 0.8, zL = -0.07, zR = 0.07, elL = -(0.18 + run * 1.15 + amp * 0.2), elR = elL;
+  elL -= Math.max(0, -uaL) * 0.35; elR -= Math.max(0, -uaR) * 0.35;
+  if (idle) { const a = Math.sin(t * 2.3 + seed) * 0.02 * idle; uaL += a; uaR -= a; }
+  if (punch) { if (h.punchSide === 1) { uaL -= punch; elL *= 1 - punch / 1.5; } else { uaR -= punch; elR *= 1 - punch / 1.5; } }
+  if (h.gun && !h.aim) { uaR = -0.35; elR = -0.7; }
+  if (h.aim) { uaR = -Math.PI / 2 + (h.aimPitch || 0); elR = 0; zR = 0; uaL = -1.2 + (h.aimPitch || 0); zL = 0.5; elL = -0.6; }
+  if (h.cower) { uaL = uaR = -2.6; elL = elR = -1.7; zL = 0.3; zR = -0.3; }
+  else if (crouch) { uaL -= crouch * 0.5; uaR -= crouch * 0.5; }
+  if (startle) { uaL += (-2.1 - uaL) * startle; uaR += (-2.1 - uaR) * startle; elL += (-1.8 - elL) * startle; elR += (-1.8 - elR) * startle; zL += 0.3 * startle; zR -= 0.3 * startle; }
+  if (h.sit) { uaL = uaR = h.sit[1]; elL = elR = -0.5; zL = -0.07; zR = 0.07; }
+  for (let side = 0; side < 2; side++) {
+    const sx = side ? 1 : -1, i = s * 2 + side;
+    jnt(_J[6], _J[3], sx * HB.shX * bd, HB.shY, 0, side ? uaR : uaL, 0, side ? zR : zL);
+    putS('uarm', i, _J[6], lt, 1, lt);
+    jnt(_J[7], _J[6], 0, -HB.upper, 0, side ? elR : elL, 0, 0);
+    putS('farm', i, _J[7], lt, 1, lt); put('hand', i, _J[7]);
+    if (side && h.gun) { _mp.makeTranslation(0, -0.3, 0.02); _m.multiplyMatrices(_J[7], _mp); _ms.makeRotationX(Math.PI / 2); _m.multiply(_ms); HM.gun.setMatrixAt(s, _m); }
+  }
+  if (!h.gun) HM.gun.setMatrixAt(s, _hide);
 }
-function hideHuman(slot) { for (const k in HM) HM[k].setMatrixAt(slot, _hide); }
+function hideHuman(slot) { hidePartsOf(slot, H_NEAR); hidePartsOf(slot, H_FAR); }
 function flushHumans() {
   let mx = 0; for (const p of PEDS) mx = Math.max(mx, p.slot + 1); if (player.slot !== undefined) mx = Math.max(mx, player.slot + 1);
   for (const r of NET.remotes.values()) if (r.h) mx = Math.max(mx, r.h.slot + 1); // other online players
-  for (const k in HM) { HM[k].count = mx; HM[k].instanceMatrix.needsUpdate = true; }
+  for (const k in HM) { HM[k].count = H_PAIR.has(k) ? mx * 2 : mx; HM[k].instanceMatrix.needsUpdate = true; }
 }
 
 /* =====================================================================
@@ -7640,6 +7746,7 @@ function spawnPed(x, z, opts) {
   const p = { slot: SLOTS.pop(), x, z, y: groundAt(x, z), yaw: opts.yaw || 0, vx: 0, vy: 0, vz: 0, hp: opts.hp || 35, dead: false, deadT: 0, fly: 0, rx: 0, lie: 0,
     state: 'walk', speed: mrr(1.1, 1.6), phase: Math.random() * TAU, amp: 0, cop: !!opts.cop, gun: !!opts.gun, weapon: opts.weapon || null,
     o: opts.outfit || makeOutfit('civ', zoneAt(x, z)), fleeT: 0, punchT: 0, kickT: 0, fireT: mrr(0.5, 1.5), hitT: 0 };
+  p.ped = true; p.speed *= p.o.ht || 1;
   humanColors(p); PEDS.push(p); return p;
 }
 function removePed(p) { const i = PEDS.indexOf(p); if (i >= 0) PEDS.splice(i, 1); hideHuman(p.slot); SLOTS.push(p.slot); }
@@ -7656,6 +7763,7 @@ function alarm(x, z, radius, kind) {
   for (const p of PEDS) {
     if (p.dead || p.cop || p.fly > 0) continue;
     const d = Math.hypot(p.x - x, p.z - z); if (d > radius) continue;
+    if (p.state !== 'flee' && p.state !== 'cower') p.startT = 0.7;
     p.state = 'flee'; p.fleeT = mrr(6, 10); p.fx = x; p.fz = z; p.speed = mrr(5, 6.5); p.cower = false;
     if (kind === 'gun' && d < 12 && Math.random() < 0.3) { p.state = 'cower'; p.fleeT = mrr(3, 5); }
   }
@@ -7680,7 +7788,7 @@ function hitPed(p, dmg, vx, vz, src, cause) {
     p.fly = 1; p.vx = vx * 0.7; p.vz = vz * 0.7; p.vy = 3 + sp * 0.18; p.spin = mrr(4, 9);
   } else if (!p.dead) { p.vx += vx * 0.02; p.vz += vz * 0.02; }
   if (p.hp <= 0 && !wasDead) { p.dead = true; p.deadT = 0; p.amp = 0; p.aim = false; p.cower = false; onPedKilled(p, src); }
-  else if (!p.dead && !p.cop) { p.state = 'flee'; p.fleeT = 8; p.fx = p.x - vx; p.fz = p.z - vz; p.speed = 6; }
+  else if (!p.dead && !p.cop) { if (p.state !== 'flee') p.startT = 0.7; p.state = 'flee'; p.fleeT = 8; p.fx = p.x - vx; p.fz = p.z - vz; p.speed = 6; }
   if (p.cop && !p.dead && src === 'player') p.angry = 30;
 }
 const _pc = [];
@@ -7709,6 +7817,8 @@ function moveToward(p, tx, tz, spd, dt) {
 }
 function updatePed(p, dt, px, pz) {
   p.punchT -= dt; p.kickT -= dt; p.hitT -= dt;
+  if (p.startT > 0) p.startT -= dt;
+  if (p.exitT > 0) { p.exitT -= dt; p.crouch = Math.max(0, p.exitT) / 0.5; } else if (!p.boardT) p.crouch = 0; // climbing out of a car: crouched, then standing up
   if (p.fly > 0) {
     p.vy -= 20 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.rx -= p.spin * dt;
     const g = groundAt(p.x, p.z);
@@ -7723,6 +7833,7 @@ function updatePed(p, dt, px, pz) {
   }
   if (p.getUpT > 0) { p.getUpT -= dt; if (p.getUpT <= 0) { p.rx = 0; p.lie = 0; p.state = 'flee'; p.fleeT = 8; p.fx = px; p.fz = pz; p.speed = 6; } return; }
   if (p.puppet) { coopPuppetPed(p, dt); return; } // a co-op guard moved by the leader's game (87-coop.js)
+  if (!p.cop && !p.soldier) pedNearMiss(p);
   if (p.soldier) soldierUpdate(p, dt);
   else if (p.cop) { copUpdate(p, dt); }
   else if (p.state === 'walk' && p.blk) {
@@ -7763,6 +7874,14 @@ function updatePed(p, dt, px, pz) {
   p.y = groundAt(p.x, p.z);
   if (p.y < WATER - 0.6 && terrainAt(p.x, p.z) < WATER - 0.3) { p.hp = 0; p.dead = true; }
 }
+// your car coming at someone fast: they jump out of the way
+function pedNearMiss(p) {
+  const v = player.mode === 'car' ? player.veh : null;
+  if (!v || p.dead || p.fly > 0 || p.state === 'flee' || p.state === 'cower' || Math.abs(v.x - p.x) > 7 || Math.abs(v.z - p.z) > 7) return;
+  const sp = vspeed(v); if (sp < 11) return;
+  const dx = p.x - v.x, dz = p.z - v.z, ahead = (dx * v.vx + dz * v.vz) / sp;
+  if (ahead > -1 && Math.hypot(dx, dz) < 6) { p.startT = 0.7; p.state = 'flee'; p.fleeT = mrr(2, 4); p.fx = v.x; p.fz = v.z; p.speed = 6.5; }
+}
 let pedSpawnT = 0;
 function updatePeds(dt, px, pz) {
   pedSpawnT -= dt;
@@ -7789,32 +7908,31 @@ const player = {
   zoom: 1, freeCam: false, fc: { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 },
 };
 /* ---------- Model ---------- */
+// the same jointed body as everyone else (40-people.js), as real meshes so the wardrobe can dress it
 const PM = (() => {
   const root = new THREE.Group();
   // materials the wardrobe recolours
-  const M = { skin: lam(0xe0ac85), top: lam(0x2e9e8a), shirt: lam(0xf4f1de), pants: lam(0x2a2d3a), shoe: lam(0x1b1c20), hair: lam(0x2b1d14), hat: lam(0x2d5bb5), shades: lam(0x111318) };
-  const skin = M.skin, jacket = M.top, shirt = M.shirt, pants = M.pants, shoe = M.shoe, hair = M.hair;
-  const add = (geo, m, parent) => { const me = new THREE.Mesh(geo, m); me.castShadow = true; (parent || root).add(me); return me; };
-  const group = () => { const g = new THREE.Group(); root.add(g); return g; };
+  const M = { skin: lam(0xe0ac85), top: lam(0x2e9e8a), shirt: lam(0xf4f1de), pants: lam(0x2a2d3a), shoe: lam(0x1b1c20), hair: lam(0x2b1d14), hat: lam(0x2d5bb5), shades: lam(0x111318), face: lam(0x2a1c16) };
+  const add = (geo, m, parent) => { const me = new THREE.Mesh(geo, m); me.castShadow = true; parent.add(me); return me; };
+  const joint = (parent, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
   const X = {}; // optional pieces the wardrobe switches on and off
-  add(box(-0.26, 0.26, 0.85, 1.5, -0.15, 0.15), jacket);
-  X.shirt = add(box(-0.1, 0.1, 1.2, 1.48, 0.12, 0.16), shirt);
-  add(box(-0.14, 0.14, 1.52, 1.82, -0.14, 0.14), skin);
-  X.hairShort = add(box(-0.15, 0.15, 1.72, 1.86, -0.16, 0.12), hair);
-  X.hairBuzz = add(box(-0.145, 0.145, 1.76, 1.835, -0.145, 0.125), hair);
-  X.hairLong = add(box(-0.155, 0.155, 1.4, 1.84, -0.175, -0.07), hair);
-  X.hairMohawk = add(box(-0.035, 0.035, 1.78, 2.0, -0.17, 0.13), hair);
-  X.cap = group(); add(box(-0.155, 0.155, 1.78, 1.9, -0.155, 0.14), M.hat, X.cap); add(box(-0.14, 0.14, 1.78, 1.81, 0.14, 0.33), M.hat, X.cap);
-  X.beanie = add(box(-0.165, 0.165, 1.73, 1.96, -0.165, 0.15), M.hat);
-  X.tophat = group(); add(new THREE.CylinderGeometry(0.13, 0.13, 0.34, 12).translate(0, 2.02, 0), M.hat, X.tophat); add(new THREE.CylinderGeometry(0.24, 0.24, 0.03, 14).translate(0, 1.86, 0), M.hat, X.tophat);
-  X.shades = add(box(-0.13, 0.13, 1.66, 1.71, 0.14, 0.17), M.shades);
-  X.hood = add(box(-0.2, 0.2, 1.42, 1.64, -0.25, -0.1), jacket);
-  const limb = (x, y, len, w, m, footM) => { const g = new THREE.Group(); g.position.set(x, y, 0); root.add(g); g.userData.mesh = add(box(-w, w, -len, 0, -w - 0.01, w + 0.01), m, g); if (footM) add(box(-w - 0.01, w + 0.01, -len - 0.02, -len + 0.1, -w - 0.02, w + 0.14), footM, g); return g; };
-  const legL = limb(-0.13, 0.85, 0.83, 0.095, pants, shoe), legR = limb(0.13, 0.85, 0.83, 0.095, pants, shoe);
-  const armL = limb(-0.34, 1.48, 0.62, 0.075, jacket), armR = limb(0.34, 1.48, 0.62, 0.075, jacket);
-  add(box(-0.06, 0.06, -0.72, -0.6, -0.06, 0.06), skin, armL); add(box(-0.06, 0.06, -0.72, -0.6, -0.06, 0.06), skin, armR);
-  X.sleeveL = add(box(-0.087, 0.087, -0.26, 0.01, -0.097, 0.097), jacket, armL); X.sleeveR = add(box(-0.087, 0.087, -0.26, 0.01, -0.097, 0.097), jacket, armR);
-  const holder = new THREE.Group(); holder.position.set(0, -0.68, 0.02); holder.rotation.x = Math.PI / 2; armR.add(holder);
+  const hips = joint(root, 0, HB.hipY, 0); add(HGEO.pelvis, M.pants, hips);
+  const waist = joint(hips, 0, HB.waistY, 0); add(HGEO.torso, M.top, waist);
+  X.shirt = add(box(-0.075, 0.075, 0.12, 0.44, 0.1, 0.122), M.shirt, waist); // the shirt showing under an open jacket
+  X.hood = add(box(-0.15, 0.15, 0.36, 0.5, -0.17, -0.06), M.top, waist);
+  const neck = joint(waist, 0, HB.neckY, 0); add(HGEO.neck, M.skin, neck);
+  const head = joint(neck, 0, HB.headY, 0); add(HGEO.head, M.skin, head); add(HGEO.face, M.face, head);
+  X.hairShort = add(HGEO.hShort, M.hair, head); X.hairBuzz = add(HGEO.hBuzz, M.hair, head); X.hairLong = add(HGEO.longBack, M.hair, head);
+  X.hairMohawk = add(HGEO.hMohawk, M.hair, head); X.hairPony = add(HGEO.hPony, M.hair, head); X.hairBun = add(HGEO.hBun, M.hair, head); X.hairCurly = add(HGEO.hCurly, M.hair, head);
+  X.beard = add(HGEO.beard, M.hair, head);
+  X.cap = add(HGEO.cap, M.hat, head); X.beanie = add(HGEO.beanie, M.hat, head); X.tophat = add(HGEO.tophat, M.hat, head);
+  X.shades = add(HGEO.glasses, M.shades, head);
+  const leg = sx => { const hip = joint(hips, sx * HB.hipX, 0, 0); add(HGEO.thigh, M.pants, hip); const knee = joint(hip, 0, -HB.thigh, 0); add(HGEO.shin, M.pants, knee); add(HGEO.foot, M.shoe, knee); return [hip, knee]; };
+  const arm = sx => { const sh = joint(waist, sx * HB.shX, HB.shY, 0); sh.userData.mesh = add(HGEO.uarm, M.top, sh); const el = joint(sh, 0, -HB.upper, 0); sh.userData.fore = add(HGEO.farm, M.top, el); add(HGEO.hand, M.skin, el); return [sh, el]; };
+  const [legL, shinL] = leg(-1), [legR, shinR] = leg(1), [armL, foreL] = arm(-1), [armR, foreR] = arm(1);
+  X.sleeveL = add(HGEO.sleeve, M.top, armL); X.sleeveR = add(HGEO.sleeve, M.top, armR);
+  // weapons sit in the right hand
+  const holder = new THREE.Group(); holder.position.set(0, -0.3, 0.02); holder.rotation.x = Math.PI / 2; foreR.add(holder);
   const gm = lam(0x1c1d22), gm2 = lam(0x5b4a3f), gm3 = lam(0x3e4a2a);
   const W3 = {};
   const wg = (id, parts) => { const g = new THREE.Group(); for (const [geo, m] of parts) add(geo, m, g); g.visible = false; holder.add(g); W3[id] = g; };
@@ -7827,7 +7945,7 @@ const PM = (() => {
   wg('grenade', [[new THREE.SphereGeometry(0.08, 8, 6).translate(0, 0, 0.05), gm3]]);
   wg('remote', [[box(-0.045, 0.045, -0.03, 0.03, -0.05, 0.16), gm], [box(-0.02, 0.02, 0.03, 0.05, 0.08, 0.12), lam(0xff3b4e)], [box(-0.008, 0.008, 0, 0.012, 0.16, 0.32), lam(0x9aa0ab)]]);
   scene.add(root);
-  return { root, legL, legR, armL, armR, W3, M, X };
+  return { root, hips, waist, head, legL, legR, shinL, shinR, armL, armR, foreL, foreR, W3, M, X };
 })();
 const headL = new THREE.SpotLight(0xfff0d0, 0, 80, 0.5, 0.55, 1.1); headL.position.set(0, 0.8, 2.2);
 const headT = new THREE.Object3D(); headT.position.set(0, -1.5, 18); headL.target = headT;
@@ -7848,10 +7966,12 @@ function poseRider(v) {
   const bike = R.sit === 'bike', boat = R.sit === 'boat';
   PM.legL.rotation.set(boat ? -1.5 : -1.15, 0, bike ? 0.25 : 0.12); PM.legR.rotation.set(boat ? -1.5 : -1.15, 0, bike ? -0.25 : -0.12);
   PM.armL.rotation.set(boat ? -1.0 : -1.25, 0, 0.18); PM.armR.rotation.set(boat ? -1.0 : -1.25, 0, -0.18);
+  PM.shinL.rotation.x = PM.shinR.rotation.x = boat ? 0.25 : 1.15; PM.foreL.rotation.x = PM.foreR.rotation.x = -0.3;
   for (const id in PM.W3) PM.W3[id].visible = false;
 }
 function poseplayer(dt) {
   const r = PM.root;
+  PM.shinL.rotation.x = PM.shinR.rotation.x = PM.foreL.rotation.x = PM.foreR.rotation.x = 0; PM.head.rotation.set(0, 0, 0); PM.waist.rotation.x = 0; PM.waist.scale.y = 1; PM.hips.position.y = HB.hipY;
   if (player.mode === 'car' && player.veh && player.veh.st.rider && !player.dead) { poseRider(player.veh); return; }
   if (player.ride && !player.dead) { poseRidePlayer(); return; } // in someone else's vehicle (85-ride.js)
   r.quaternion.identity();
@@ -7898,6 +8018,26 @@ function poseplayer(dt) {
   else if (player.climb) { const c = Math.sin(player.phase * 1.5) * 0.3; PM.armL.rotation.set(-2.95 + c, 0, 0.15); PM.armR.rotation.set(-2.95 - c, 0, -0.15); PM.legL.rotation.x = 0.15 + c; PM.legR.rotation.x = -0.1 - c; for (const id in PM.W3) PM.W3[id].visible = false; }
   if (player.zip) { PM.armL.rotation.set(-Math.PI + 0.15, 0, 0.12); PM.armR.rotation.set(-Math.PI + 0.15, 0, -0.12); PM.legL.rotation.x = 0.35; PM.legR.rotation.x = 0.15; for (const id in PM.W3) PM.W3[id].visible = false; }
   else if (player.ladder || player.mantle) { const c = Math.sin(player.phase * 1.5); PM.armL.rotation.set(-2.4 + c * 0.5, 0, 0); PM.armR.rotation.set(-2.4 - c * 0.5, 0, 0); PM.legL.rotation.x = -0.5 - c * 0.4; PM.legR.rotation.x = -0.5 + c * 0.4; for (const id in PM.W3) PM.W3[id].visible = false; }
+  // knees, elbows, head and breathing, on top of the hips and shoulders set above (40-people.js moves everyone else the same way)
+  if (player.dead || player.slideT > 0 || player.vault || player.climb || player.zip || player.ladder || player.mantle || player.wallRun) return;
+  const amp = player.amp, cp = Math.cos(player.phase), run = clamp((amp - 0.6) / 0.3, 0, 1), idle = amp < 0.05 ? 1 : 0;
+  PM.shinL.rotation.x = amp * (0.45 + run * 1.1) * Math.max(0, -cp) + amp * 0.1;
+  PM.shinR.rotation.x = amp * (0.45 + run * 1.1) * Math.max(0, cp) + amp * 0.1 + kick * 0.2;
+  if (!holding) { const el = -(0.18 + run * 1.1 + amp * 0.2); PM.foreL.rotation.x = el - Math.max(0, -PM.armL.rotation.x) * 0.3; PM.foreR.rotation.x = el - Math.max(0, -PM.armR.rotation.x) * 0.3; }
+  else if (!player.aiming) PM.foreR.rotation.x = -0.45;
+  if (punch) { if (player.comboN % 2 === 0) PM.foreL.rotation.x *= 1 - punch / 1.55; else PM.foreR.rotation.x *= 1 - punch / 1.55; }
+  PM.waist.rotation.x = run * 0.18; PM.waist.scale.y = 1 + Math.sin(performance.now() * 0.0023) * 0.012 * idle;
+  PM.hips.position.y = HB.hipY + (Math.abs(cp) - 0.6) * 0.045 * amp * (1 + run);
+  if (!player.aiming) PM.head.rotation.set(clamp(player.camPitch * 0.35, -0.3, 0.35) - run * 0.15, clamp(angDiff(player.yaw, player.camYaw), -1, 1) * 0.6, 0); // you look where the camera looks
+  // getting in or out of a car: crouch down into the door, or climb out and straighten up
+  const ca = player.carAnim;
+  if (ca) {
+    const k = Math.min(1, ca.t / ca.dur), c = (ca.kind === 'in' ? Math.max(0, (k - 0.45) / 0.55) : 1 - k * k * (3 - 2 * k)) * (ca.rider ? 0.35 : 1);
+    PM.legL.rotation.x -= c * 1.1; PM.legR.rotation.x -= c * 1.1; PM.shinL.rotation.x += c * 1.9; PM.shinR.rotation.x += c * 1.9;
+    PM.waist.rotation.x += c * 0.45; r.position.y -= c * 0.37;
+    if (ca.kind === 'in') { PM.armL.rotation.x = -1.3 * Math.min(1, k / 0.45); PM.foreL.rotation.x = -0.2; } // reaching for the door
+    if (ca.rider && ca.kind === 'in') PM.legR.rotation.set(-1.4 * Math.max(0, (k - 0.3) / 0.7), 0, -0.35); // swinging a leg over
+  }
 }
 
 /* ---------- Parkour ---------- */
@@ -7998,20 +8138,24 @@ function nearestEnterable() {
   for (const v of VEHICLES) { if (v.dead || Math.abs(v.y - player.y) > (v.st.boat ? 4 : 2.5)) continue; /* you can step down into a boat from a high pier */ const d = vehicleDist(v, player.x, player.z); if (d < bd) { bd = d; best = v; } }
   return best;
 }
-function enterVehicle(v) {
+// whoever's inside is pulled out (police jump out angry); taking someone's car is a crime
+function vehicleTakeover(v) {
   const left = [Math.cos(v.yaw), -Math.sin(v.yaw)];
   if (v.kin) toDynamic(v, 'player');
   if (v.driver === 'ai' || (v.police && v.crew > 0) || (v.kind === 'tank' && v.crew > 0)) {
     const n = v.police || v.kind === 'tank' ? Math.max(1, v.crew || 1) : 1;
     for (let k = 0; k < n; k++) {
       const ex = v.x + left[0] * (v.halfW + 1.2) - Math.sin(v.yaw) * k * 1.2, ez = v.z + left[1] * (v.halfW + 1.2) - Math.cos(v.yaw) * k * 1.2;
-      if (v.police || v.kind === 'tank') { const c = spawnCop(ex, ez, v.kind === 'van' ? 'rifle' : 'pistol', null); if (c) c.angry = 30; }
-      else { const p = spawnPed(ex, ez); if (p) { p.state = 'flee'; p.fleeT = 10; p.fx = player.x; p.fz = player.z; p.speed = 6; } }
+      if (v.police || v.kind === 'tank') { const c = spawnCop(ex, ez, v.kind === 'van' ? 'rifle' : 'pistol', null); if (c) { c.angry = 30; c.exitT = 0.5; } }
+      else { const p = spawnPed(ex, ez); if (p) { p.state = 'flee'; p.fleeT = 10; p.fx = player.x; p.fz = player.z; p.speed = 6; p.startT = 0.7; p.fly = 1; p.vx = left[0] * 3; p.vz = left[1] * 3; p.vy = 2.6; p.spin = 2.5; } } // dragged out: they stumble to the ground, get up and run
     }
     crime(v.police || v.kind === 'tank' ? 'stealCop' : 'steal', v.x, v.z);
     SAVE.stats.stolen++;
-    v.crew = 0;
+    v.crew = 0; v.driver = null; v.parkedOk = true;
   } else if (!v.personal && !v.parkedOk) { crime('stealParked', v.x, v.z); v.parkedOk = true; }
+}
+function enterVehicle(v) {
+  vehicleTakeover(v);
   v.driver = 'player'; v.ai = { mode: 'player' }; v.parked = false; v.siren = false; v.parkBrake = false;
   if (v.police) { v.police = false; v.wasPolice = true; }
   if (v.heist) v.heist = false;
@@ -8034,11 +8178,48 @@ function exitVehicle(force) {
   if (v.dead) v.ai = { mode: 'dead' }; else { parkVehicle(v); stored = fleetParked(v); }
   detachCarExtras();
   player.mode = 'foot'; player.veh = null;
-  player.x = ex; player.z = ez; player.y = Math.max(groundAt(ex, ez), v.st.boat ? WATER - 1.25 : -1e9) + 0.1; // off a boat you drop into the water player.vx = 0; player.vz = 0; player.vy = 0;
+  player.x = ex; player.z = ez; player.y = Math.max(groundAt(ex, ez), v.st.boat ? WATER - 1.25 : -1e9) + 0.1; // off a boat you drop into the water
+  player.vx = 0; player.vz = 0; player.vy = 0;
   player.yaw = v.yaw; player.camYaw = v.yaw; player.camPitch = 0.15;
+  // climbing out: from the seat to beside the door, standing up (not when you bail out at speed, or off a boat)
+  if (!force && sp < 4 && !v.st.boat && !v.dead) { const sx = v.x + (ex - v.x) * 0.3, sz = v.z + (ez - v.z) * 0.3; player.carAnim = { kind: 'out', t: 0, dur: v.st.rider ? 0.3 : 0.45, sx, sz, ex, ez }; player.x = sx; player.z = sz; }
   if (sp > 4 && !force && !v.dead && !stored) toast('Car parked.', 1.5);
   bankDrift(); hudDirty = true; snapCam = true;
   audioQuiet();
+}
+/* ---------- Getting in and out: a short animation (F again skips it) ---------- */
+function startCarEnter(v) {
+  if (player.carAnim) { finishCarAnim(); return; }
+  if (v.st.boat || player.swim || vspeed(v) > 3) { enterVehicle(v); return; } // a boat you step aboard; a moving car you dive into
+  vehicleTakeover(v); parkVehicle(v);
+  const rider = !!v.st.rider, left = [Math.cos(v.yaw), -Math.sin(v.yaw)], fw = [Math.sin(v.yaw), Math.cos(v.yaw)], off = rider ? 0.6 : v.halfW + 0.35, fwd = rider ? -0.1 : 0.25, seat = rider ? 0 : v.halfW * 0.3;
+  player.carAnim = { kind: 'in', v, t: 0, dur: rider ? 0.4 : 0.6, rider, x0: player.x, z0: player.z, vx: v.x, vz: v.z,
+    dx: v.x + left[0] * off + fw[0] * fwd, dz: v.z + left[1] * off + fw[1] * fwd, sx: v.x + left[0] * seat, sz: v.z + left[1] * seat };
+  player.vx = player.vz = 0; player.aiming = false; player.sprint = false;
+}
+function updateCarAnim(dt) {
+  const p = player, A = p.carAnim;
+  if (p.mode !== 'foot') { p.carAnim = null; return; }
+  A.t += dt; const k = Math.min(1, A.t / A.dur);
+  if (A.kind === 'in') {
+    const v = A.v;
+    if (!VEHICLES.includes(v) || v.dead || Math.hypot(v.x - A.vx, v.z - A.vz) > 2.5) { p.carAnim = null; return; } // it was driven off, or blew up
+    const walk = Math.min(1, k / 0.45), climb = Math.max(0, (k - 0.45) / 0.55);
+    const ty = walk < 1 ? Math.atan2(A.dx - A.x0, A.dz - A.z0) : A.rider ? v.yaw : Math.atan2(A.sx - A.dx, A.sz - A.dz);
+    if (walk >= 1 || Math.hypot(A.dx - A.x0, A.dz - A.z0) > 0.05) p.yaw += angDiff(p.yaw, ty) * Math.min(1, dt * 14);
+    p.x = lerp(A.x0, A.dx, walk) + (A.sx - A.dx) * climb * 0.6; p.z = lerp(A.z0, A.dz, walk) + (A.sz - A.dz) * climb * 0.6;
+    p.amp = walk < 1 ? 0.55 : 0; p.phase += dt * 9;
+    if (k >= 1) finishCarAnim();
+  } else {
+    const e = k * k * (3 - 2 * k);
+    p.x = lerp(A.sx, A.ex, e); p.z = lerp(A.sz, A.ez, e); p.amp = 0;
+    if (k >= 1) p.carAnim = null;
+  }
+}
+function finishCarAnim() {
+  const A = player.carAnim; player.carAnim = null; if (!A) return;
+  if (A.kind === 'out') { player.x = A.ex; player.z = A.ez; return; }
+  if (VEHICLES.includes(A.v) && !A.v.dead && player.mode === 'foot' && !player.dead) enterVehicle(A.v);
 }
 
 /* ---------- On foot ---------- */
@@ -8046,7 +8227,8 @@ function updateFoot(dt) {
   const p = player;
   p.punchT -= dt; p.kickT -= dt; p.comboT -= dt; p.hitT -= dt;
   if (p.comboT <= 0) p.comboN = 0;
-  if (p.dead) { p.deadT += dt; p.amp = 0; return; }
+  if (p.dead) { p.carAnim = null; p.deadT += dt; p.amp = 0; return; }
+  if (p.carAnim) { updateCarAnim(dt); return; } // getting in or out of a car
   const live = !p.freeCam;
   const fwd = live ? (key('KeyW') || key('ArrowUp') || T.gas ? 1 : 0) - (key('KeyS') || key('ArrowDown') || T.brake ? 1 : 0) : 0;
   let side = live ? (key('KeyD') || key('ArrowRight') ? 1 : 0) - (key('KeyA') || key('ArrowLeft') ? 1 : 0) : 0;
@@ -9005,9 +9187,9 @@ function fitClip(id) { const w = wstat(id); if (!w || w.melee) return; const c =
 function gearLook() {
   const X = PM.X;
   if (!PM.gear) {
-    const helm = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 6, 0, TAU, 0, Math.PI / 2).scale(1, 0.85, 1.05).translate(0, 1.74, -0.01), lam(0xffffff));
-    const vest = new THREE.Mesh(box(-0.25, 0.25, 0.98, 1.44, -0.16, 0.15), lam(0xffffff));
-    helm.castShadow = vest.castShadow = true; PM.root.add(helm); PM.root.add(vest); PM.gear = { helm, vest };
+    const helm = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 6, 0, TAU, 0, Math.PI / 2).scale(1, 0.95, 1.08).translate(0, 0.1, -0.005), lam(0xffffff));
+    const vest = new THREE.Mesh(frustum([-0.162, 0.162, -0.118, 0.118], [-0.218, 0.218, -0.133, 0.133], 0.02, 0.43), lam(0xffffff));
+    helm.castShadow = vest.castShadow = true; PM.head.add(helm); PM.waist.add(vest); PM.gear = { helm, vest }; // they move with your head and body
   }
   const h = GEAR_BY_ID[SAVE.gear.eq.head], b = GEAR_BY_ID[SAVE.gear.eq.body];
   PM.gear.helm.visible = !!(h && SAVE.gear.owned.includes(h.id)); PM.gear.vest.visible = !!(b && SAVE.gear.owned.includes(b.id));
@@ -9278,7 +9460,7 @@ function copUpdate(p, dt) {
   if (!hostile || (unit && d > 75 && !p.roadblock)) {
     if (unit && !p.roadblock) {
       const dd = moveToward(p, unit.x, unit.z, 5, dt); p.amp = 0.8; p.phase += dt * 17;
-      if (dd < unit.halfW + 1.6) { unit.crew = (unit.crew || 0) + 1; p.boarded = true; removePed(p); }
+      if (dd < unit.halfW + 1.6) { p.amp = 0; p.boardT = (p.boardT || 0) + dt; p.crouch = Math.min(1, p.boardT / 0.35); if (p.boardT > 0.4) { unit.crew = (unit.crew || 0) + 1; p.boarded = true; removePed(p); } } // ducking in
     } else { p.idleT = (p.idleT || 0) + dt; if (p.idleT > 40 && d > 120) removePed(p); }
     return;
   }
@@ -9444,7 +9626,7 @@ function updatePolice(dt, t) {
     if (!a.deployed && !a.leave && lvl > 0 && v.crew > 0 && v.kind !== 'tank' && d < 28 && vspeed(v) < 6 && (player.mode === 'foot' || vspeed(player.veh) < 5)) {
       a.deployed = true;
       const n = v.crew; v.crew = 0;
-      for (let k = 0; k < n; k++) { const side = k % 2 ? 1 : -1; spawnCop(v.x + Math.cos(v.yaw) * side * (v.halfW + 1.2) - Math.sin(v.yaw) * (k >> 1) * 1.4, v.z - Math.sin(v.yaw) * side * (v.halfW + 1.2) - Math.cos(v.yaw) * (k >> 1) * 1.4, v.kind === 'van' ? 'rifle' : (lvl >= 3 ? 'smg' : 'pistol'), v); }
+      for (let k = 0; k < n; k++) { const side = k % 2 ? 1 : -1; spawnCop(v.x + Math.cos(v.yaw) * side * (v.halfW + 1.2) - Math.sin(v.yaw) * (k >> 1) * 1.4, v.z - Math.sin(v.yaw) * side * (v.halfW + 1.2) - Math.cos(v.yaw) * (k >> 1) * 1.4, v.kind === 'van' ? 'rifle' : (lvl >= 3 ? 'smg' : 'pistol'), v); if (PEDS.length && PEDS[PEDS.length - 1].unit === v) PEDS[PEDS.length - 1].exitT = 0.5; }
     }
     if (a.deployed && !a.roadblock) {
       let out = 0; for (const p of PEDS) if (p.unit === v && !p.dead) out++;
@@ -11244,7 +11426,7 @@ function netClean(pr) {
     if (st.k === 'personal' && pr.look && typeof pr.look === 'object') { st.carLook = {}; for (const k of NET_LOOK) st.carLook[k] = partOf(k, typeof pr.look[k] === 'string' ? pr.look[k] : '').id; }
   }
   if (pr.lk && typeof pr.lk === 'object') {
-    const l = cleanLook({ skin: pr.lk.s, hair: pr.lk.h, hairColor: pr.lk.hc, top: pr.lk.t, topColor: pr.lk.tc, shirtColor: pr.lk.sc, pants: pr.lk.p, shoes: pr.lk.sh, hat: pr.lk.ht, hatColor: pr.lk.hk, glasses: pr.lk.g === 1 });
+    const l = cleanLook({ skin: pr.lk.s, hair: pr.lk.h, hairColor: pr.lk.hc, top: pr.lk.t, topColor: pr.lk.tc, shirtColor: pr.lk.sc, pants: pr.lk.p, shoes: pr.lk.sh, hat: pr.lk.ht, hatColor: pr.lk.hk, glasses: pr.lk.g === 1, beard: pr.lk.b === 1 });
     st.look = l; st.lookKey = JSON.stringify(l);
   }
   if (pr.say && Number.isInteger(pr.say.i) && typeof pr.say.t === 'string') st.say = { i: pr.say.i, t: pr.say.t.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 120) };
@@ -11364,7 +11546,7 @@ function netBoomFx(x, y, z, r) {
 function netOutfit(color, seed, lk) {
   if (lk) {
     // the player's own wardrobe choices, mapped onto the shared low-poly body
-    return { skin: lk.skin, hair: lk.hairColor, hairOn: lk.hair !== 'bald', longHair: lk.hair === 'long', hat: lk.hat !== 'none' ? lk.hatColor : null,
+    return { skin: lk.skin, hair: lk.hairColor, hairOn: lk.hair !== 'bald', longHair: lk.hair === 'long', hs: lk.hair, hatK: lk.hat, glasses: !!lk.glasses, beard: !!lk.beard, hat: lk.hat !== 'none' ? lk.hatColor : null,
       vest: lk.top === 'jacket' || lk.top === 'hoodie' ? lk.topColor : null, bag: null, skirt: null, shoes: lk.shoes,
       sleeveLen: lk.top === 'tee' ? 0.4 : lk.top === 'tank' ? 0.001 : 1, pantsLen: 1, shirt: lk.top === 'jacket' ? lk.shirtColor : lk.topColor, sleeve: lk.topColor, pants: lk.pants };
   }
@@ -12401,7 +12583,7 @@ function poseRidePlayer() {
   if (!S || !S.open) { r.visible = false; return; }
   const sit = rideSit(S.kind);
   r.visible = true; r.position.set(S.x, S.y - 0.85, S.z); r.quaternion.copy(S.root.quaternion);
-  PM.legL.rotation.set(sit[0], 0, 0.12); PM.legR.rotation.set(sit[0], 0, -0.12); PM.armL.rotation.set(sit[1], 0, 0.2); PM.armR.rotation.set(sit[1], 0, -0.2);
+  PM.legL.rotation.set(sit[0], 0, 0.12); PM.legR.rotation.set(sit[0], 0, -0.12); PM.shinL.rotation.x = PM.shinR.rotation.x = sit[0] < -1.4 ? 0.15 : -sit[0]; PM.armL.rotation.set(sit[1], 0, 0.2); PM.armR.rotation.set(sit[1], 0, -0.2);
   for (const id in PM.W3) PM.W3[id].visible = false;
 }
 // the interaction prompt: get out, or get in with the nearest player (when they're nearer than any car of our own)
@@ -13019,9 +13201,9 @@ function coopClean(pr, st) {
    Changes show on your character straight away, are saved, and other
    players online see them too.
    ===================================================================== */
-const LOOK_DEFAULT = { skin: '#e0ac85', hair: 'short', hairColor: '#2b1d14', top: 'jacket', topColor: '#2e9e8a', shirtColor: '#f4f1de', pants: '#2a2d3a', shoes: '#1b1c20', hat: 'none', hatColor: '#2d5bb5', glasses: false };
+const LOOK_DEFAULT = { skin: '#e0ac85', hair: 'short', hairColor: '#2b1d14', top: 'jacket', topColor: '#2e9e8a', shirtColor: '#f4f1de', pants: '#2a2d3a', shoes: '#1b1c20', hat: 'none', hatColor: '#2d5bb5', glasses: false, beard: false };
 const LOOK_STYLES = {
-  hair: [['short', 'Short'], ['long', 'Long'], ['buzz', 'Buzz cut'], ['mohawk', 'Mohawk'], ['bald', 'Bald']],
+  hair: [['short', 'Short'], ['long', 'Long'], ['ponytail', 'Ponytail'], ['bun', 'Bun'], ['curly', 'Curly'], ['buzz', 'Buzz cut'], ['mohawk', 'Mohawk'], ['bald', 'Bald']],
   top: [['jacket', 'Jacket'], ['tee', 'T-shirt'], ['hoodie', 'Hoodie'], ['tank', 'Tank top']],
   hat: [['none', 'None'], ['cap', 'Cap'], ['beanie', 'Beanie'], ['tophat', 'Top hat']],
 };
@@ -13038,7 +13220,7 @@ function cleanLook(src) {
   if (!src || typeof src !== 'object') return out;
   for (const k of ['skin', 'hairColor', 'topColor', 'shirtColor', 'pants', 'shoes', 'hatColor']) if (isHex(src[k])) out[k] = src[k].toLowerCase();
   for (const k of ['hair', 'top', 'hat']) if (LOOK_STYLES[k].some(s => s[0] === src[k])) out[k] = src[k];
-  out.glasses = src.glasses === true;
+  out.glasses = src.glasses === true; out.beard = src.beard === true;
   return out;
 }
 SAVE.look = cleanLook(SAVE.look);
@@ -13052,19 +13234,21 @@ function wearLook(lk) {
   X.hairShort.visible = bare && (lk.hair === 'short' || lk.hair === 'long');
   X.hairBuzz.visible = bare && lk.hair === 'buzz';
   X.hairMohawk.visible = bare && lk.hair === 'mohawk';
-  X.hairLong.visible = lk.hair === 'long';
+  X.hairPony.visible = bare && lk.hair === 'ponytail'; X.hairBun.visible = bare && lk.hair === 'bun'; X.hairCurly.visible = bare && lk.hair === 'curly';
+  X.hairLong.visible = lk.hair === 'long' || (!bare && lk.hair === 'ponytail');
+  X.beard.visible = !!lk.beard;
   X.cap.visible = lk.hat === 'cap'; X.beanie.visible = lk.hat === 'beanie'; X.tophat.visible = lk.hat === 'tophat';
   if (SAVE.gear) gearLook(); // a helmet goes over any hat
   X.shades.visible = !!lk.glasses;
   X.hood.visible = lk.top === 'hoodie';
   X.shirt.visible = lk.top === 'jacket';
   const longSleeves = lk.top === 'jacket' || lk.top === 'hoodie';
-  for (const arm of [PM.armL, PM.armR]) arm.userData.mesh.material = longSleeves ? M.top : M.skin;
+  for (const arm of [PM.armL, PM.armR]) arm.userData.mesh.material = arm.userData.fore.material = longSleeves ? M.top : M.skin;
   X.sleeveL.visible = X.sleeveR.visible = lk.top === 'tee';
 }
 wearLook(SAVE.look);
 // compact form shared with other players online
-function lookForNet() { const l = SAVE.look; return { s: l.skin, h: l.hair, hc: l.hairColor, t: l.top, tc: l.topColor, sc: l.shirtColor, p: l.pants, sh: l.shoes, ht: l.hat, hk: l.hatColor, g: l.glasses ? 1 : 0 }; }
+function lookForNet() { const l = SAVE.look; return { s: l.skin, h: l.hair, hc: l.hairColor, t: l.top, tc: l.topColor, sc: l.shirtColor, p: l.pants, sh: l.shoes, ht: l.hat, hk: l.hatColor, g: l.glasses ? 1 : 0, b: l.beard ? 1 : 0 }; }
 
 /* ---------- The wardrobe screen ---------- */
 let wardrobeT = 0;
@@ -13091,7 +13275,7 @@ function randomLook() {
   const pick = a => a[Math.floor(Math.random() * a.length)];
   SAVE.look = cleanLook({
     skin: pick(LOOK_COLORS.skin), hair: pick(LOOK_STYLES.hair)[0], hairColor: pick(LOOK_COLORS.hair), top: pick(LOOK_STYLES.top)[0], topColor: pick(LOOK_COLORS.cloth),
-    shirtColor: pick(LOOK_COLORS.cloth), pants: pick(LOOK_COLORS.pants), shoes: pick(LOOK_COLORS.shoes), hat: Math.random() < 0.6 ? 'none' : pick(LOOK_STYLES.hat)[0], hatColor: pick(LOOK_COLORS.cloth), glasses: Math.random() < 0.25,
+    shirtColor: pick(LOOK_COLORS.cloth), pants: pick(LOOK_COLORS.pants), shoes: pick(LOOK_COLORS.shoes), hat: Math.random() < 0.6 ? 'none' : pick(LOOK_STYLES.hat)[0], hatColor: pick(LOOK_COLORS.cloth), glasses: Math.random() < 0.25, beard: Math.random() < 0.25,
   });
   wearLook(SAVE.look); renderWardrobe();
 }
@@ -13126,6 +13310,11 @@ function renderWardrobe() {
   for (const [v, name] of [[false, 'None'], [true, 'Sunglasses']]) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'w-chip' + (lk.glasses === v ? ' on' : ''); b.textContent = name;
     b.addEventListener('click', () => setLook('glasses', v)); gr.appendChild(b);
+  }
+  const br = row(section('BEARD'));
+  for (const [v, name] of [[false, 'None'], [true, 'Beard']]) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'w-chip' + (lk.beard === v ? ' on' : ''); b.textContent = name;
+    b.addEventListener('click', () => setLook('beard', v)); br.appendChild(b);
   }
 }
 // the camera circles slowly in front of you, leaving room for the panel
@@ -13703,13 +13892,14 @@ function onPress(code) {
   else if (code === 'KeyG') { if (ownedWeapon('remote')) pressRemote(); }
   else if (code === 'KeyF' && DEV.god) toast('Land first: press the remote (G).', 2);
   else if (code === 'KeyF') {
-    if (player.ride) rideExit();
+    if (player.carAnim) finishCarAnim(); // F again: skip getting in or out
+    else if (player.ride) rideExit();
     else if (player.mode === 'heli') exitHeli();
     else if (player.mode === 'plane') exitPlane();
     else if (player.mode === 'car') exitVehicle(false);
     else if (planeNear()) enterPlane();
     else if (heliNear()) enterHeli();
-    else if (!rideKeyF()) { const v = nearestEnterable(); if (v) enterVehicle(v); } // (or get in with another player: 85-ride.js)
+    else if (!rideKeyF()) { const v = nearestEnterable(); if (v) startCarEnter(v); } // (or get in with another player: 85-ride.js)
   }
   else if (code === 'KeyR') {
     if (run && run.ch.desert) sandRespawn('Back to your last checkpoint.');
