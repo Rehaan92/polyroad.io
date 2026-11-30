@@ -24,8 +24,7 @@ A free-to-play open-world driving and action game that runs in your browser. No 
 | F | Get in or out (also gets you into a friend's car) |
 | E | Use, grab loot, open boards |
 | T | Chat (`/p message` talks to just your party) |
-| J | Join a party you were invited to |
-| Y | Join or start a player race |
+| Y | Accept a party invite, or join / start a player race |
 | U | Your vehicles and upgrades |
 | M | Map |
 | Esc | Pause |

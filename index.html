@@ -11118,7 +11118,10 @@ function netStartP2P() {
   let code = '';
   const m = /room=([A-Za-z0-9]{4,12})/.exec(location.hash || '');
   if (m) code = m[1]; else { try { code = localStorage.getItem('polyroad-room') || ''; } catch (e) { code = ''; } }
-  if (cleanRoomCode(code)) netEnterRoom(code, true).then(ok => { if (ok && m) toast('Joined your friend\'s room ' + cleanRoomCode(code), 4); });
+  if (cleanRoomCode(code)) netEnterRoom(code, true).then(ok => {
+    if (ok && m) toast('Joined your friend\'s room ' + cleanRoomCode(code), 4);
+    else if (!ok && m) { toast("Couldn't connect to room " + cleanRoomCode(code) + '. Try again from Players & rooms, or another network (some Wi-Fi and phone data block this).', 7); netRenderTitle(); }
+  });
 }
 // pasting a different invite link into the same tab moves you to that room
 addEventListener('hashchange', () => { if (!NET.p2p) return; const m = /room=([A-Za-z0-9]{4,12})/.exec(location.hash || ''), code = m && cleanRoomCode(m[1]); if (code && code !== NET.roomCode) netEnterRoom(code, true).then(ok => { if (ok) toast('Joined room ' + code, 3); }); });
@@ -11163,7 +11166,7 @@ async function netEnterRoom(raw, quiet) {
   const code = cleanRoomCode(raw);
   if (!NET.lobby || !code) return false;
   if (code === NET.roomCode) return true;
-  NET.joining = true; netRenderRooms();
+  NET.joining = true; netRenderRooms(); netRenderTitle();
   const ticket = NET.joinTicket = (NET.joinTicket || 0) + 1; // only the latest choice counts (a slow rejoin of last time's room must not win over the room you just picked)
   let ch = null, why = '';
   try { ch = await NET.lobby.join('pr-' + code.toLowerCase()); } catch (e) { why = e && e.code; }
@@ -11574,7 +11577,7 @@ function netTogglePvp() { NET.pvp = !NET.pvp; netSaveProfile(); toast(NET.pvp ? 
 function netRenderTitle() {
   const el = $('netTitleStatus'); if (!el) return;
   const here = NET.remotes.size ? ' ' + NET.remotes.size + ' already here.' : '';
-  el.textContent = NET.p2p ? (netIsle(NET.roomCode) ? (NET.connected ? 'You are on the public island.' + here : 'Connecting to the public island…') : NET.roomCode ? (NET.connected ? 'Room ' + NET.roomCode + ': friends with the code or invite link can join.' + here : 'Connecting to room ' + NET.roomCode + '…') : 'Play online: press Play with friends to join the public island, or create a room and send friends the invite link.')
+  el.textContent = NET.p2p ? (netIsle(NET.roomCode) ? (NET.connected ? 'You are on the public island.' + here : 'Connecting to the public island…') : NET.roomCode ? (NET.connected ? 'Room ' + NET.roomCode + ': friends with the code or invite link can join.' + here : 'Connecting to room ' + NET.roomCode + '…') : NET.joining ? 'Joining the room…' : 'Play online: press Play with friends to join the public island, or create a room and send friends the invite link.')
     : !NET.avail ? 'Single-player here: online play needs you signed in to claude.ai and invited to this game by its owner (a public link only plays solo).'
     : !NET.connected ? 'Connecting to the online room…'
     : NET.roomCode ? 'Private room ' + NET.roomCode + ': only friends with this code can join.' + here
@@ -11861,12 +11864,12 @@ function updateParty(dt) {
 function partyInvShow(r, iv) {
   PARTY.inv = { peer: r.peer, id: iv.id, t: 0 };
   $('ptInvT').textContent = r.st.name + ' invited you to their party';
-  $('ptInvS').textContent = (IS_TOUCH ? 'Tap JOIN' : 'Press J or click JOIN') + (PARTY.id ? ' (you leave your party)' : '') + ' · code ' + iv.id;
+  $('ptInvS').textContent = (IS_TOUCH ? 'Tap JOIN' : 'Press Y or click JOIN') + (PARTY.id ? ' (you leave your party)' : '') + ' · code ' + iv.id;
   $('ptInv').hidden = false; blip(760, 0.12, 'triangle', 0.1); setTimeout(() => blip(1020, 0.14, 'triangle', 0.1), 130); haptic(20);
 }
 function partyInvHide() { PARTY.inv = null; const el = $('ptInv'); if (el) el.hidden = true; }
 function partyInvAccept() { const iv = PARTY.inv; partyInvHide(); if (iv) partyJoin(iv.id); }
-// J: join the party you were invited to
+// Y: join the party you were invited to (J/L/I/K turn the camera)
 function partyKey() { if (PARTY.inv) { partyInvAccept(); return true; } return false; }
 
 /* ---------- Name tags ---------- */
@@ -13725,8 +13728,7 @@ function onPress(code) {
   }
   else if (code === 'KeyE') interact();
   else if (code === 'KeyZ') { if (player.mode === 'foot') startSlide(player); }
-  else if (code === 'KeyJ') partyKey(); // join a party you were invited to (85-party.js)
-  else if (code === 'KeyY') raceKey(); // join a player race you're invited to, or start the one you host (85-race.js)
+  else if (code === 'KeyY') { if (!partyKey()) raceKey(); } // yes to a party invite (85-party.js); else join a player race you're invited to, or start the one you host (85-race.js)
   else if (code === 'KeyQ' && NRACE.role && !run && !SC.h && !OPS.active && !CAMP.lvl) raceQuit();
   else if (code === 'KeyQ') { if (SC.h) scoreFail('You called it off'); else if (run) endChallenge(false, 'You quit the challenge'); else if (OPS.active) opsEnd(false, 'You called off the mission'); else if (CAMP.lvl) campEnd(false, 'You called it off.'); else if (HEIST.active && HEIST.stage === 'goto') heistFail('You called it off'); }
   else if (/^Digit[1-9]$/.test(code)) { const w = WEAPONS[+code.slice(5) - 1]; if (w && ownedWeapon(w.id)) equipWeapon(w.id); }
