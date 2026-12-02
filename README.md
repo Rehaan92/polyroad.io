@@ -11,6 +11,9 @@ A free-to-play open-world driving and action game that runs in your browser. No 
 - Races, time trials, a Grand Prix, drag races, air races and a desert rally
 - Heists and big scores with guards, alarms, vaults and police chases
 - Side jobs like the taxi, plus a campaign
+- Walk into any building: shops, offices, houses and warehouses all have insides
+- Steal from shops, houses, parked cars and people's pockets, but witnesses will call the police
+- Your own house to decorate, with furniture to buy, bigger houses for sale, and a garage for your cars
 - Online play: a public island, private rooms with a code, player races, riding in your friends' cars, parties of up to 4, and co-op heists
 
 ## Controls (keyboard)
@@ -22,10 +25,12 @@ A free-to-play open-world driving and action game that runs in your browser. No 
 | Space | Handbrake / jump |
 | Shift | Nitro / sprint |
 | F | Get in or out (also gets you into a friend's car) |
-| E | Use, grab loot, open boards |
+| E | Use, open doors, steal (hold), grab loot, open boards |
 | T | Chat (`/p message` talks to just your party) |
 | Y | Accept a party invite, or join / start a player race |
 | U | Your vehicles and upgrades |
+| V | Your bag of stolen goods (sell it at a safe house or at home) |
+| H | Decorate your house (when you are in it) |
 | M | Map |
 | Esc | Pause |
 
