@@ -4235,13 +4235,16 @@ function isleChallenge(ch) {
 // Velocity Ring: a three-lap Grand Prix against five rivals, and a one-lap hot lap
 {
   const cps = []; for (let k = 1; k <= GP_LAPS * 8; k++) { const p = trackAt(RING, RING_S0 + k * RING.len / 8); cps.push({ x: p.x, z: p.z }); }
-  isleChallenge({ id: 'gp_ring', type: 'gp', name: 'Velocity Ring GP', x: 463, z: 1490, yaw: Math.PI, grid: gridSlot(RING, RING_S0, 3), cps, pace: [19, 30], reward: { c: 6500, xp: 650 }, rivals: 5, laps: GP_LAPS, track: RING, s0: RING_S0, dist: GP_LAPS * RING.len, need: 3 });
+  isleChallenge({ id: 'gp_ring', type: 'gp', name: 'Velocity Ring GP', x: 463, z: 1490, yaw: Math.PI, grid: gridSlot(RING, RING_S0, 3), cps, pace: [19, 30], reward: { c: 6500, xp: 650 }, rivals: 5, laps: GP_LAPS, track: RING, s0: RING_S0, dist: GP_LAPS * RING.len, need: 3,
+    // tuned 2026-12 with test laps: a good drive in a sports car wins by about a second, using nitro well gets a podium
+    skills: [0.95, 0.92, 0.88, 0.86, 0.84] });
   const lap = []; for (let k = 1; k <= 8; k++) { const p = trackAt(RING, RING_S0 + k * RING.len / 8); lap.push({ x: p.x, z: p.z }); }
   const g = trackAt(RING, RING_S0 - 30);
   isleChallenge({ id: 't_ring', type: 'trial', name: 'Velocity Ring Hot Lap', x: 455, z: 1538, yaw: Math.PI, grid: { x: g.x, z: g.z, yaw: Math.atan2(g.tx, g.tz) }, cps: lap, pace: [24, 33], reward: { c: 2200, xp: 300 } });
 }
-// the drag strip: one rival in the next lane, first to the line wins
-for (const [id, name, x, rival, reward] of [['drag_rookie', 'Rookie Drag', 93, { acc: 7.2, top: 46 }, { c: 1500, xp: 220 }], ['drag_pro', 'Pro Drag', 147, { acc: 10, top: 62 }, { c: 5000, xp: 500 }]]) {
+// the drag strip: one rival in the next lane, first to the line wins.
+// Rookie (about 10.7 s): any stock car wins with nitro, not without. Pro (about 7.2 s): takes a sports car and a quick launch
+for (const [id, name, x, rival, reward] of [['drag_rookie', 'Rookie Drag', 93, { acc: 8, top: 46 }, { c: 1500, xp: 220 }], ['drag_pro', 'Pro Drag', 147, { acc: 17, top: 72 }, { c: 5000, xp: 500 }]]) {
   const p = trackAt(DRAG_TR, DRAG_S0 - 3), fin = trackAt(DRAG_TR, DRAG_S0 + DRAG_LEN);
   isleChallenge({ id, type: 'drag', name, x, z: 1606, yaw: 0, grid: { x: p.x - p.tz * 4, z: p.z + p.tx * 4, yaw: Math.atan2(p.tx, p.tz), s: -3 }, cps: [{ x: fin.x, z: fin.z }], pace: [12, 20], reward, rivals: 1, rival, track: DRAG_TR, s0: DRAG_S0, dist: DRAG_LEN, need: 1 });
 }
@@ -4271,7 +4274,7 @@ for (const A of [
     rings: [[200, 2230, 30], [560, 2150, 45], [860, 1950, 55], [820, 1600, 50], [560, 1710, 30], [330, 1430, 45], [322, 1150, 22], [300, 950, 40], [0, 1300, 50], [-250, 1700, 55], [-320, 2000, 50], [-150, 2230, 30], [250, 2230, 20]] },
   { id: 'a_sky', name: 'Skyline Sprint', x: 150, start: { x: 300, z: 2000, agl: 80, yaw: Math.PI }, pace: [28, 46], reward: { c: 6000, xp: 650 },
     rings: [[320, 1400, 60], [310, 1000, 40], [0, 700, 50], [-320, 300, 35], [-560, -100, 45], [-650, -450, 30], [-830, -740, 30], [-560, -1000, 30], [-320, -920, 25], [-60, -1290, 35], [380, -1330, 60]] },
-  { id: 'a_tour', name: 'Grand Tour', x: 240, start: { x: 450, z: 2200, agl: 80, yaw: Math.PI }, pace: [30, 55], reward: { c: 15000, xp: 1500 },
+  { id: 'a_tour', name: 'Grand Tour', x: 240, start: { x: 450, z: 2200, agl: 80, yaw: Math.PI }, pace: [30, 52], reward: { c: 15000, xp: 1500 }, // (gold: a good Barnstormer run, not only the warbird)
     rings: [[600, 1500, 60], [900, 900, 60], [1300, 300, 70], [1350, -600, 60], [1200, -1300, 70], [600, -1480, 60], [0, -1300, 60], [-700, -1400, 60], [-1450, -900, 60], [-1400, 0, 60], [-1200, 700, 50], [-700, 950, 40], [-300, 1300, 50], [-300, 1800, 50], [100, 2230, 25]] },
 ]) isleChallenge({ id: A.id, type: 'air', name: A.name, x: A.x, z: 2158, yaw: 0, start: A.start, cps: airCourse(A.start, A.rings), pace: A.pace, reward: A.reward });
 
@@ -12405,7 +12408,14 @@ const NET = {
   lobby: null, room: null, roomCode: '', unsub: [], joining: false, avail: false, connected: false, me: null, remotes: new Map(),
   sendT: 0, seq: 0, say: null, shot: null, boom: null, hits: [],
   name: '', color: 0, pvp: true, chatOpen: false, follow: null, listT: 0, lastHitOn: new Map(),
+  uid: '', away: new Map(),
 };
+// who we are for this visit: unlike the peer id, it stays the same when our link drops and comes back (or we take over hosting the room)
+{ const b = new Uint8Array(8); crypto.getRandomValues(b); NET.uid = Array.from(b, n => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join(''); }
+const NET_UID_RE = /^[a-z0-9]{6,16}$/, NET_AWAY_MS = 20000; // how long a dropped player has to reconnect before they count as gone
+// the player with this session id (or, for an older copy of the game that sends none, this peer id)
+const netKeyOf = r => r.st.uid || r.peer;
+function netByKey(key) { if (!key) return null; for (const r of NET.remotes.values()) if (netKeyOf(r) === key) return r; return null; }
 const NET_COLORS = ['#ff5a6e', '#2ee6c4', '#ffc93c', '#5b8cff', '#ff9a2e', '#b26bff', '#5fe07a', '#ff6fb1'];
 const NET_LOOK = ['body', 'paint', 'wheels', 'spoiler', 'kit', 'glow', 'decal'];
 
@@ -12455,7 +12465,7 @@ function netSetHash(code) { try { history.replaceState(null, '', code ? '#room='
 /* ---------- Rooms: the public island everyone shares, or a private room with a code ---------- */
 // Each named room is separate: players there only see each other. Codes skip look-alike characters (0/O, 1/I/L).
 const ROOM_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const NET_KEYS = ['v', 'n', 'c', 'pv', 'm', 'w', 'dv', 'x', 'y', 'z', 'r', 'pi', 'ro', 'vx', 'vz', 'k', 'vc', 'look', 'wp', 'aim', 'pt', 'lk', 'say', 'shot', 'boom', 'hit', 'rd', 'dl', 'pt', 'pj', 'pi', 'pc', 'co', 'cm'];
+const NET_KEYS = ['v', 'n', 'c', 'pv', 'm', 'w', 'dv', 'x', 'y', 'z', 'r', 'pi', 'ro', 'vx', 'vz', 'k', 'vc', 'look', 'wp', 'aim', 'pt', 'lk', 'say', 'shot', 'boom', 'hit', 'rd', 'dl', 'pt', 'pj', 'pi', 'pc', 'co', 'cm', 'u', 'race', 'rr'];
 function cleanRoomCode(c) { const t = String(c == null ? '' : c).toUpperCase().replace(/[^A-Z0-9]/g, ''); return /^[A-Z0-9]{4,12}$/.test(t) ? t : ''; }
 function newRoomCode() { const b = new Uint8Array(6); crypto.getRandomValues(b); return Array.from(b, n => ROOM_ABC[n % ROOM_ABC.length]).join(''); }
 // listen to one room (the lobby or a private one) and forget everyone from the last
@@ -12463,7 +12473,7 @@ function netUseChannel(ch, code) {
   for (const u of NET.unsub) { try { u(); } catch (e) { /* already gone */ } }
   NET.unsub = [];
   for (const r of NET.remotes.values()) netDropRemote(r);
-  NET.remotes.clear(); NET.follow = null;
+  NET.remotes.clear(); NET.follow = null; NET.away.clear();
   NET.room = ch; NET.roomCode = code; NET.connected = ch.connected ? ch.connected() : false; NET.sendT = 0;
   NET.unsub.push(ch.onConnection(on => { NET.connected = on; if (on) NET.sendT = 0; netRenderList(); netRenderTitle(); netRenderRooms(); }, err => {
     if (ch !== NET.room) return;
@@ -12525,7 +12535,7 @@ function netLeaveRoom() {
 const netR2 = n => Math.round(n * 100) / 100, netR3 = n => Math.round(n * 1000) / 1000;
 function netState() {
   const p = player, v = p.mode === 'car' ? p.veh : null;
-  const s = { v: 1, n: NET.name, c: NET.color, pv: NET.pvp ? 1 : 0, m: p.dead ? 'd' : v ? 'c' : p.mode === 'plane' ? 'p' : p.mode === 'heli' ? 'h' : p.swim ? 's' : 'f', w: WANTED.level };
+  const s = { v: 1, u: NET.uid, n: NET.name, c: NET.color, pv: NET.pvp ? 1 : 0, m: p.dead ? 'd' : v ? 'c' : p.mode === 'plane' ? 'p' : p.mode === 'heli' ? 'h' : p.swim ? 's' : 'f', w: WANTED.level };
   if (s.m === 'h') {
     const H = PHELI;
     Object.assign(s, { x: netR2(H.x), y: netR2(H.y), z: netR2(H.z), r: netR3(H.yaw), pi: netR3(H.pitch || 0), ro: netR3(H.roll || 0), vx: netR2(H.vx || 0), vz: netR2(H.vz || 0) });
@@ -12556,6 +12566,7 @@ function netVec(a) { return Array.isArray(a) && a.length === 3 && a.every(n => t
 function netClean(pr) {
   if (!pr || pr.v !== 1) return null;
   const st = {
+    uid: typeof pr.u === 'string' && NET_UID_RE.test(pr.u) ? pr.u : '',
     name: cleanNetName(pr.n) || 'Driver', color: NET_COLORS[netNum(pr.c, 0, NET_COLORS.length - 1, 0) | 0], pvp: pr.pv !== 0,
     m: ['f', 'c', 's', 'd', 'p', 'h', 'r'].includes(pr.m) ? pr.m : 'f', pk: typeof pr.pk === 'string' && PLANE_BY_ID[pr.pk] ? pr.pk : 'hopper',
     x: netNum(pr.x, -2000, 2000, 0), y: netNum(pr.y, -60, 1000, 0), z: netNum(pr.z, -2000, MAP_Z1 + 200, 0), r: netNum(pr.r, -1e4, 1e4, 0),
@@ -12591,17 +12602,27 @@ function netPeers(peers) {
     if (!st) continue;
     alive.add(p.peer);
     let r = NET.remotes.get(p.peer);
+    if (r && r.st.uid && st.uid && r.st.uid !== st.uid) { netGone(r); r = null; } // someone else has this peer id now (the room host's id passes to whoever hosts next)
     if (!r) {
       r = { peer: p.peer, by: p.by || null, st, at: performance.now(), x: st.x, y: st.y, z: st.z, yaw: st.r, pitch: st.pi, roll: st.ro, h: null, hKey: '', car: null, tag: null, tagKey: '', bubble: null, bubbleT: 0, bumpT: 0,
         sayI: st.say ? st.say.i : -1, shotI: st.shot ? st.shot.i : -1, boomI: st.boom ? st.boom.i : -1, hitSeen: new Set((st.hits || []).map(h => h.i)), lastM: st.m };
       NET.remotes.set(p.peer, r);
-      netChatLine(null, st.name + ' is here', st.color);
+      // back after a dropped link: no "is here" again, and the GPS keeps following them
+      const back = st.uid && NET.away.get(st.uid);
+      if (back) { NET.away.delete(st.uid); if (back.f && !NET.follow) NET.follow = p.peer; }
+      else netChatLine(null, st.name + ' is here', st.color);
     }
     r.by = p.by || null; r.mine = !!p.isMe;
     netReceive(r, st);
   }
-  for (const [peer, r] of NET.remotes) if (!alive.has(peer)) { netChatLine(null, r.st.name + ' left', r.st.color); netDropRemote(r); NET.remotes.delete(peer); if (NET.follow === peer) NET.follow = null; }
+  for (const [peer, r] of NET.remotes) if (!alive.has(peer)) netGone(r);
   netRenderList(); netRenderRooms();
+}
+// someone dropped out of the room. With a session id they may just be reconnecting, so "left" waits a few seconds (updateNet)
+function netGone(r) {
+  if (r.st.uid) NET.away.set(r.st.uid, { name: r.st.name, color: r.st.color, at: performance.now(), f: NET.follow === r.peer });
+  else netChatLine(null, r.st.name + ' left', r.st.color);
+  netDropRemote(r); NET.remotes.delete(r.peer); if (NET.follow === r.peer) NET.follow = null;
 }
 function netReceive(r, st) {
   const now = performance.now();
@@ -12823,6 +12844,7 @@ function updateNet(dt) {
     try { NET.room.presence(netState()).catch(() => {}); } catch (e) { /* the room went away: stay single-player */ }
   }
   const now = performance.now();
+  for (const [u, a] of NET.away) if (now - a.at > NET_AWAY_MS) { NET.away.delete(u); netChatLine(null, a.name + ' left', a.color); }
   for (const r of NET.remotes.values()) netAnimate(r, dt, now);
   netCollide(dt);
   updateNetRace(dt); // player races (85-race.js)
@@ -13322,7 +13344,7 @@ function partyRenderRooms() {
    ===================================================================== */
 const NRACE = { role: '', id: '', host: '', st: '', fin: null, grid: null, to: '', d0: 0, cnt: 0, slots: [], slot: -1, placed: '', frozen: false,
   cd: -1, t: 0, go: false, d: 0, ft: 0, dnf: false, openT: 0, firstFin: 0, res: null, seen: new Set(), inv: null, pos: 1, of: 1, hostGone: 0 };
-const RACE_OPEN_MAX = 45, RACE_FIN_R = 16, RACE_GRACE = 60;
+const RACE_OPEN_MAX = 45, RACE_FIN_R = 16, RACE_GRACE = 60, RACE_AWAY = 20; // RACE_AWAY: seconds a dropped racer (or host) has to reconnect
 const raceRandId = () => { const b = new Uint8Array(5); crypto.getRandomValues(b); return Array.from(b, n => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join(''); };
 const raceDist = m => m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m / 10) * 10 + ' m';
 const NR_GATE = makeGate(0xffd23f, 1.25); // the finish: a gold ring with a tall beam
@@ -13339,9 +13361,9 @@ function raceClean(pr, st) {
     const me = R.me && typeof R.me === 'object' ? R.me : {};
     st.race = { id: R.id, st: R.st, f: [netNum(R.f[0], -2000, 2000, 0), netNum(R.f[1], -2000, MAP_Z1 + 200, 0)], g: [netNum(R.g[0], -2000, 2000, 0), netNum(R.g[1], -2000, MAP_Z1 + 200, 0), netNum(R.g[2], -10, 10, 0)],
       to: typeof R.to === 'string' ? R.to.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 40) : '', d0: netNum(R.d0, 0, 6000, 0), cnt: netNum(R.cnt, 0, 1e6, 0) | 0,
-      sl: Array.isArray(R.sl) ? R.sl.slice(0, 15).filter(a => Array.isArray(a) && typeof a[0] === 'string' && a[0].length < 80 && Number.isInteger(a[1])).map(a => [a[0], clamp(a[1], 1, 15)]) : [],
+      sl: Array.isArray(R.sl) ? R.sl.slice(0, 15).filter(a => Array.isArray(a) && typeof a[0] === 'string' && a[0].length < 80 && Number.isInteger(a[1])).map(a => [a[0], clamp(a[1], 1, 15), typeof a[2] === 'string' ? a[2].slice(0, 80) : '']) : [],
       me: { d: netNum(me.d, 0, 6000, 0), ft: netNum(me.ft, 0, 3600, 0), dnf: !!me.dnf },
-      res: Array.isArray(R.res) ? R.res.slice(0, 16).filter(a => Array.isArray(a)).map(a => [cleanNetName(a[0]) || 'Driver', netNum(a[1], -1, 3600, -1), typeof a[2] === 'string' ? a[2].slice(0, 80) : '']) : null };
+      res: Array.isArray(R.res) ? R.res.slice(0, 16).filter(a => Array.isArray(a)).map(a => [cleanNetName(a[0]) || 'Driver', netNum(a[1], -1, 3600, -1), typeof a[2] === 'string' ? a[2].slice(0, 80) : '', typeof a[3] === 'string' ? a[3].slice(0, 80) : '']) : null };
   }
   const Q = pr.rr;
   if (Q && typeof Q === 'object' && okId(Q.id)) st.rr = { id: Q.id, d: netNum(Q.d, 0, 6000, 0), ft: netNum(Q.ft, 0, 3600, 0), dnf: !!Q.dnf };
@@ -13393,7 +13415,7 @@ function raceHost() {
     fin = [p.x, p.z]; to = ZONE_NAMES[zoneAt(p.x, p.z)] || 'the finish';
   }
   if (!fin) { toast('Could not find a finish from here: set a GPS waypoint on the map first.', 3.5); return; }
-  Object.assign(NRACE, { role: 'host', id: raceRandId(), host: NET.me, st: 'open', fin, grid: [v.x, v.z, v.yaw], to: to.slice(0, 40), d0: Math.hypot(fin[0] - v.x, fin[1] - v.z), cnt: 0, slots: [], slot: 0, placed: '', frozen: true, cd: -1, t: 0, go: false, d: 0, ft: 0, dnf: false, openT: 0, firstFin: 0, res: null, inv: null, hostGone: 0 });
+  Object.assign(NRACE, { role: 'host', id: raceRandId(), host: NET.me, st: 'open', fin, grid: [v.x, v.z, v.yaw], to: to.slice(0, 40), d0: Math.hypot(fin[0] - v.x, fin[1] - v.z), cnt: 0, slots: [], slot: 0, placed: '', frozen: true, cd: -1, t: 0, go: false, d: 0, ft: 0, dnf: false, openT: 0, firstFin: 0, res: null, inv: null, hostGone: 0, last: {}, names: {} });
   NRACE.d = NRACE.d0; racePlace(v, 0);
   if (JOB) stopSideJob('Taxi duty paused for the race.');
   NET.sendT = 0; raceShowFinish(); raceInvite(null); raceHud(true); netRenderList();
@@ -13406,7 +13428,7 @@ function raceJoin(r) {
   const busy = raceBusy(); if (busy) { toast(busy, 2.5); return; }
   if (player.dead) return;
   if (NRACE.role) { toast('You are already in a race.', 2); return; }
-  Object.assign(NRACE, { role: 'racer', id: R.id, host: r.peer, st: 'open', fin: R.f.slice(), grid: R.g.slice(), to: R.to, d0: R.d0, cnt: R.cnt, slots: [], slot: -1, placed: '', frozen: true, cd: -1, t: 0, go: false, d: R.d0, ft: 0, dnf: false, openT: 0, firstFin: 0, res: null, inv: null, hostGone: 0 });
+  Object.assign(NRACE, { role: 'racer', id: R.id, host: r.peer, st: 'open', fin: R.f.slice(), grid: R.g.slice(), to: R.to, d0: R.d0, cnt: R.cnt, slots: [], slot: -1, placed: '', frozen: true, cd: -1, t: 0, go: false, d: R.d0, ft: 0, dnf: false, openT: 0, firstFin: 0, res: null, inv: null, hostGone: 0, hostU: r.st.uid || '', hostLast: null, hostName: r.st.name, last: {}, names: {} });
   const p = racePose(1); if (!raceCar(p.x, p.z, p.yaw)) { NRACE.role = ''; return; }
   if (JOB) stopSideJob('Taxi duty paused for the race.');
   raceInvite(null); NET.sendT = 0; raceShowFinish(); raceHud(true);
@@ -13437,16 +13459,43 @@ function racersNow() {
   const meRow = { name: NET.name, color: NET_COLORS[NET.color], me: true, d: R.d, ft: R.ft, dnf: R.dnf };
   if (R.role === 'host') {
     list.push(meRow);
-    for (const r of NET.remotes.values()) if (r.st.rr && r.st.rr.id === R.id) list.push({ name: r.st.name, color: r.st.color, peer: r.peer, d: r.st.rr.d, ft: r.st.rr.ft, dnf: r.st.rr.dnf });
-    for (const [peer] of R.slots) if (!list.some(x => x.peer === peer)) list.push({ name: R.names && R.names[peer] || 'Driver', peer, d: 1e9, ft: 0, dnf: true, gone: true });
+    const here = raceSyncSlots(), now = performance.now();
+    for (const [r, key] of here) list.push({ name: r.st.name, color: r.st.color, peer: r.peer, uid: key, d: r.st.rr.d, ft: r.st.rr.ft, dnf: r.st.rr.dnf });
+    for (const a of R.slots) {
+      if (here.some(h => h[1] === a[2])) continue;
+      // not here right now: they left the race (still in the room), or their link dropped (gone from the room: give them RACE_AWAY to come back)
+      const L = R.last[a[2]] || {}, out = !!netByKey(a[2]) || now - (L.at || 0) > RACE_AWAY * 1000;
+      list.push({ name: L.name || R.names[a[2]] || 'Driver', color: L.color, peer: a[0], uid: a[2], d: L.d != null ? L.d : 1e9, ft: L.ft || 0, dnf: !L.ft && (out || !!L.dnf), gone: true });
+    }
   } else {
-    const h = NET.remotes.get(R.host), hr = h && h.st.race && h.st.race.id === R.id ? h.st.race : null;
-    if (h && hr) list.push({ name: h.st.name, color: h.st.color, peer: h.peer, d: hr.me.d, ft: hr.me.ft, dnf: hr.me.dnf });
-    else list.push({ name: R.hostName || 'Host', d: 1e9, ft: 0, dnf: true, gone: true });
+    const h = raceHostRemote(), hr = h ? h.st.race : null, L = R.hostLast;
+    if (hr) list.push({ name: h.st.name, color: h.st.color, peer: h.peer, d: hr.me.d, ft: hr.me.ft, dnf: hr.me.dnf });
+    else list.push({ name: R.hostName || 'Host', d: L ? L.d : 1e9, ft: L ? L.ft : 0, dnf: L ? L.dnf && !L.ft : true, gone: true });
     list.push(meRow);
-    for (const r of NET.remotes.values()) if (r.peer !== R.host && r.st.rr && r.st.rr.id === R.id) list.push({ name: r.st.name, color: r.st.color, peer: r.peer, d: r.st.rr.d, ft: r.st.rr.ft, dnf: r.st.rr.dnf });
+    for (const r of NET.remotes.values()) if (r !== h && r.st.rr && r.st.rr.id === R.id) list.push({ name: r.st.name, color: r.st.color, peer: r.peer, d: r.st.rr.d, ft: r.st.rr.ft, dnf: r.st.rr.dnf });
   }
   return list;
+}
+// the host: everyone racing who's here now, as [remote, session id, their grid slot]. A slot follows its racer to a new peer id.
+function raceSyncSlots() {
+  const R = NRACE, now = performance.now(), here = [];
+  for (const r of NET.remotes.values()) {
+    if (!r.st.rr || r.st.rr.id !== R.id) continue;
+    const key = netKeyOf(r), s = R.slots.find(a => a[2] === key);
+    if (s && s[0] !== r.peer) { s[0] = r.peer; NET.sendT = 0; }
+    R.last[key] = { at: now, name: r.st.name, color: r.st.color, d: r.st.rr.d, ft: r.st.rr.ft, dnf: r.st.rr.dnf };
+    here.push([r, key, s]);
+  }
+  // while our own link is down nobody can reach us, so nobody's time to reconnect runs out
+  if (!NET.connected) for (const a of R.slots) if (R.last[a[2]]) R.last[a[2]].at = now;
+  return here;
+}
+// a racer: the host of our race, found by the race itself (their peer id changes if their link drops and comes back)
+function raceHostRemote() {
+  const R = NRACE, h = NET.remotes.get(R.host);
+  if (h && h.st.race && h.st.race.id === R.id) return h;
+  for (const r of NET.remotes.values()) if (r.st.race && r.st.race.id === R.id) { R.host = r.peer; return r; }
+  return null;
 }
 const raceRank = (a, b) => (a.dnf - b.dnf) || ((b.ft > 0) - (a.ft > 0)) || (a.ft > 0 && b.ft > 0 ? a.ft - b.ft : a.d - b.d);
 function updateNetRace(dt) {
@@ -13485,13 +13534,14 @@ function updateNetRace(dt) {
 }
 // the host: hand out grid slots, start, decide when it's over
 function raceHostTick(dt) {
-  const R = NRACE; R.names = R.names || {};
+  const R = NRACE;
   if (R.st === 'open') {
     R.openT += dt;
     // joiners get the next free slot, in the order they turned up; leavers free theirs
-    const joiners = [...NET.remotes.values()].filter(r => r.st.rr && r.st.rr.id === R.id);
-    R.slots = R.slots.filter(([peer]) => joiners.some(r => r.peer === peer));
-    for (const r of joiners) { R.names[r.peer] = r.st.name; if (!R.slots.some(([peer]) => peer === r.peer)) { let k = 1; while (R.slots.some(a => a[1] === k)) k++; R.slots.push([r.peer, k]); NET.sendT = 0; netChatLine(null, r.st.name + ' joined your race', r.st.color); } }
+    // (someone who left the race loses their slot at once; someone whose link dropped keeps it for RACE_AWAY)
+    const here = raceSyncSlots(), now = performance.now();
+    R.slots = R.slots.filter(a => here.some(h => h[2] === a) || (!netByKey(a[2]) && now - ((R.last[a[2]] || {}).at || 0) < RACE_AWAY * 1000));
+    for (const [r, key, s] of here) { R.names[key] = r.st.name; if (!s) { let k = 1; while (R.slots.some(a => a[1] === k)) k++; R.slots.push([r.peer, k, key]); NET.sendT = 0; netChatLine(null, r.st.name + ' joined your race', r.st.color); } }
     if (R.openT > RACE_OPEN_MAX) { if (R.slots.length) raceGo(); else { raceReset(); toast('Nobody joined the race.', 2.5); } }
     return;
   }
@@ -13506,29 +13556,31 @@ function raceGo() {
   const R = NRACE; if (R.role !== 'host' || R.st !== 'open') return;
   if (!R.slots.length) { toast('Nobody has joined yet: wait for an invite to be accepted.', 2.5); return; }
   R.st = 'count'; R.cnt++; R.cd = 3.2; NET.sendT = 0;
-  R.names = R.names || {}; for (const [peer] of R.slots) { const r = NET.remotes.get(peer); if (r) R.names[peer] = r.st.name; }
+  for (const a of R.slots) { const r = NET.remotes.get(a[0]); if (r) R.names[a[2]] = r.st.name; }
 }
 function raceFinish(list) {
   const R = NRACE;
   list.sort(raceRank);
-  R.res = list.map(x => [x.name, x.ft > 0 ? +x.ft.toFixed(2) : -1, x.peer || NET.me || '']);
+  R.res = list.map(x => [x.name, x.ft > 0 ? +x.ft.toFixed(2) : -1, x.me ? NET.me || '' : x.peer || '', x.me ? NET.uid : x.uid || '']);
   R.st = 'done'; NET.sendT = 0;
   raceResults(R.res, true);
 }
 // a racer: follow what the host says. False once the race is over for us.
 function raceFollowHost(dt) {
-  const R = NRACE, h = NET.remotes.get(R.host), hr = h && h.st.race && h.st.race.id === R.id ? h.st.race : null;
+  const R = NRACE, h = raceHostRemote(), hr = h ? h.st.race : null;
   if (!hr) {
-    // the host left (or their race vanished): wait a moment for a reconnect, then end it here
+    if (!NET.connected) return true; // our own link is down: keep racing, and catch up once it's back
+    // the host's race is gone. Still in the room: they called it off. Gone from the room: their link may have dropped, so give them time to come back
+    const still = R.hostU ? !!netByKey(R.hostU) : NET.remotes.has(R.host);
     R.hostGone += dt;
-    if (R.hostGone > 4) {
+    if (R.hostGone > (still ? 4 : RACE_AWAY)) {
       if (R.go && !R.ft && !R.dnf) toast('The host left the race.', 3);
-      const list = racersNow().sort(raceRank); raceResults(list.map(x => [x.name, x.ft > 0 ? x.ft : -1, x.me ? NET.me : x.peer || '']), false); return false;
+      const list = racersNow().sort(raceRank); raceResults(list.map(x => [x.name, x.ft > 0 ? x.ft : -1, x.me ? NET.me : x.peer || '', x.me ? NET.uid : '']), false); return false;
     }
     return true;
   }
-  R.hostGone = 0; R.hostName = h.st.name;
-  const mine = hr.sl.find(a => a[0] === NET.me);
+  R.hostGone = 0; R.hostName = h.st.name; R.hostLast = hr.me; if (h.st.uid) R.hostU = h.st.uid;
+  const mine = hr.sl.find(a => a[2] ? a[2] === NET.uid : a[0] === NET.me);
   if (mine) R.slot = mine[1]; // (read at any stage: the host may press START a moment after we joined)
   if (hr.st === 'open') { R.st = 'open'; return true; }
   if (R.slot < 0) { if (R.st !== 'gone') { toast('The race started without you.', 2.5); } raceReset(); return false; }
@@ -13543,8 +13595,11 @@ function raceInviteScan() {
   if (NRACE.role) { if (NRACE.inv) raceInvite(null); return; }
   let best = null;
   for (const r of NET.remotes.values()) { const R = r.st.race; if (R && R.st === 'open' && !NRACE.seen.has(R.id)) { const d = Math.hypot(r.x - player.x, r.z - player.z); if (!best || d < best.d) best = { r, d }; } }
-  if ((best && best.r.peer) !== (NRACE.inv && NRACE.inv.peer) || (best && NRACE.inv && best.r.st.race.id !== NRACE.inv.id)) raceInvite(best ? best.r : null);
+  if ((best ? best.r.st.race.id : null) !== (NRACE.inv ? NRACE.inv.id : null)) raceInvite(best ? best.r : null);
+  else if (best) NRACE.inv.peer = best.r.peer;
 }
+// whoever is hosting the race we're invited to
+function raceInvRemote() { const I = NRACE.inv; if (!I) return null; for (const r of NET.remotes.values()) if (r.st.race && r.st.race.id === I.id) return r; return null; }
 function raceInvite(r) {
   const el = $('nrInv');
   if (!r) { NRACE.inv = null; el.hidden = true; return; }
@@ -13552,12 +13607,12 @@ function raceInvite(r) {
   $('nrInvT').textContent = r.st.name + ' started a race'; $('nrInvS').textContent = 'To ' + R.to + ' · ' + raceDist(R.d0) + (IS_TOUCH ? '' : ' · press Y to join');
   el.hidden = false; blip(700, 0.12, 'triangle', 0.1); haptic(20);
 }
-$('nrJoin').addEventListener('click', () => { const r = NRACE.inv && NET.remotes.get(NRACE.inv.peer); if (r) raceJoin(r); });
+$('nrJoin').addEventListener('click', () => { const r = raceInvRemote(); if (r) raceJoin(r); });
 $('nrNo').addEventListener('click', () => { if (NRACE.inv) NRACE.seen.add(NRACE.inv.id); raceInvite(null); });
 // Y: join the race you're invited to, or (as host) start it
 function raceKey() {
   if (NRACE.role === 'host' && NRACE.st === 'open') { raceGo(); return; }
-  if (!NRACE.role && NRACE.inv) { const r = NET.remotes.get(NRACE.inv.peer); if (r) raceJoin(r); }
+  if (!NRACE.role && NRACE.inv) { const r = raceInvRemote(); if (r) raceJoin(r); }
 }
 
 /* ---------- The race panel and the results ---------- */
@@ -13566,6 +13621,7 @@ function raceHud(on) {
   if (!on || !NRACE.role) { el.hidden = true; return; }
   el.hidden = false;
   const R = NRACE, list = racersNow().sort(raceRank), pos = list.findIndex(x => x.me) + 1;
+  const net = !NET.connected ? 'Connection lost: reconnecting…' : R.role === 'racer' && R.hostGone > 0.5 ? 'Lost the host: waiting for them to come back…' : '';
   $('nrTo').textContent = 'To ' + R.to;
   if (R.st === 'open' && !R.go) {
     const n = R.role === 'host' ? R.slots.length : list.length - 1;
@@ -13573,19 +13629,19 @@ function raceHud(on) {
     $('nrL2').textContent = 'DISTANCE'; $('nrV2').textContent = raceDist(R.d0);
     $('nrL3').textContent = R.role === 'host' ? 'STARTS IN' : 'WAITING'; $('nrV3').textContent = R.role === 'host' ? Math.max(0, Math.ceil(RACE_OPEN_MAX - R.openT)) + 's' : 'host';
     $('nrStart').hidden = R.role !== 'host'; $('nrStart').disabled = !R.slots.length;
-    $('nrHint').textContent = R.role === 'host' ? (R.slots.length ? (IS_TOUCH ? 'Tap START when everyone is ready' : 'Press Y (or START) when everyone is ready') : 'Waiting for someone to join…') : 'On the grid: waiting for the host to start';
+    $('nrHint').textContent = net || (R.role === 'host' ? (R.slots.length ? (IS_TOUCH ? 'Tap START when everyone is ready' : 'Press Y (or START) when everyone is ready') : 'Waiting for someone to join…') : 'On the grid: waiting for the host to start');
     return;
   }
   $('nrStart').hidden = true;
   $('nrL1').textContent = 'POSITION'; $('nrV1').textContent = posText(pos) + ' of ' + list.length;
   $('nrL2').textContent = 'TIME'; $('nrV2').textContent = fmtTime(R.ft || R.t);
   $('nrL3').textContent = 'TO FINISH'; $('nrV3').textContent = R.ft ? 'DONE' : R.dnf ? 'DNF' : raceDist(R.d);
-  $('nrHint').textContent = R.ft ? 'Finished! Waiting for the others…' : R.cd >= 0 ? 'Get ready…' : (IS_TOUCH ? 'Pause menu: leave the race' : 'Q leaves the race');
+  $('nrHint').textContent = net || (R.ft ? 'Finished! Waiting for the others…' : R.cd >= 0 ? 'Get ready…' : (IS_TOUCH ? 'Pause menu: leave the race' : 'Q leaves the race'));
 }
 $('nrStart').addEventListener('click', raceGo);
 function raceResults(res, host) {
   const R = NRACE, n = res.length;
-  const myIdx = res.findIndex(a => a[2] && a[2] === NET.me), mine = myIdx >= 0 ? res[myIdx] : null, won = myIdx === 0 && mine && mine[1] > 0 && n > 1;
+  const myIdx = res.findIndex(a => a[3] ? a[3] === NET.uid : a[2] && a[2] === NET.me), mine = myIdx >= 0 ? res[myIdx] : null, won = myIdx === 0 && mine && mine[1] > 0 && n > 1;
   $('nrResList').innerHTML = res.map((a, i) => '<div class="nr-row' + (i === myIdx ? ' me' : '') + '"><b>' + (a[1] > 0 ? posText(i + 1) : '—') + '</b><span>' + a[0].replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]) + (i === myIdx ? ' (you)' : '') + '</span><em>' + (a[1] > 0 ? fmtTime(a[1]) : 'DNF') + '</em></div>').join('');
   $('nrResTo').textContent = 'Race to ' + (R.to || 'the finish') + ' · ' + n + ' racers';
   let pay = '';
@@ -13636,10 +13692,26 @@ function rideSeats(kind) {
 // sitting: [leg angle, arm angle] (boats: legs out straight)
 const rideSit = kind => KIND_STATS[kind] && KIND_STATS[kind].boat ? [-1.5, -0.6] : [-1.2, -0.7];
 let DOORS_LOCKED = false;
-const RIDE = { lost: 0, riders: new Set() };
+const RIDE = { lost: 0, riders: new Map(), waitSaid: false };
+const RIDE_WAIT = 15; // seconds we stay in the seat while the driver (or we) reconnect
 const rideKindOf = st => st.m === 'h' ? 'heli' : st.k;
+// whose vehicle a passenger's rd points at, as a peer id here (NET.me for ours). By session id first: peer ids change when a link drops and comes back
+function rideTarget(rd) {
+  if (!rd.u) return rd.p;
+  if (rd.u === NET.uid) return NET.me;
+  const d = NET.remotes.get(rd.p); if (d && d.st.uid === rd.u) return rd.p;
+  const o = netByKey(rd.u); return o ? o.peer : '';
+}
+// the driver we're riding with (null while they're not in the room); follows them to a new peer id
+function rideDriver(R) {
+  const r = NET.remotes.get(R.peer);
+  if (r && (!R.u || r.st.uid === R.u)) return r;
+  const o = R.u ? netByKey(R.u) : null;
+  if (o) { R.peer = o.peer; NET.sendT = 0; }
+  return o;
+}
 // seats in this driver's vehicle that someone (other than us) is sitting in
-function rideTaken(peer) { const s = new Set(); for (const o of NET.remotes.values()) if (o.st.m === 'r' && o.st.rd && o.st.rd.p === peer) s.add(o.st.rd.s); return s; }
+function rideTaken(peer) { const s = new Set(); for (const o of NET.remotes.values()) if (o.st.m === 'r' && o.st.rd && rideTarget(o.st.rd) === peer) s.add(o.st.rd.s); return s; }
 // the nearest other player's vehicle you could hop into
 function rideNear() {
   if (player.mode !== 'foot' || player.dead || player.ride || player.sky || DEV.god || !NET.room) return null;
@@ -13661,7 +13733,7 @@ function rideEnter(r) {
   if (seat < 0) { toast(seats.length ? 'No seats free.' : 'There is no room for a passenger.', 2.5); return; }
   if ((run || HEIST.active || SC.h || OPS.active || CAMP.lvl || NRACE.role) && !(coopOn() && partyHas(r.peer))) { toast('Finish what you are doing first.', 2.5); return; } // (a co-op crew can ride together)
   if (JOB) stopSideJob('');
-  player.ride = { peer: r.peer, seat, name: r.st.name };
+  player.ride = { peer: r.peer, seat, name: r.st.name, u: r.st.uid || '' }; RIDE.waitSaid = false;
   player.aiming = false; player.zip = player.ladder = player.mantle = null; player.vx = player.vz = player.vy = 0;
   player.camOffYaw = 0; player.camOffPitch = 0; camYaw = r.yaw; snapCam = true; RIDE.lost = 0;
   hudDirty = true; NET.sendT = 0; blip(620, 0.12, 'triangle', 0.1); haptic(15);
@@ -13670,7 +13742,7 @@ function rideEnter(r) {
 // out: beside the vehicle, on the side you sat
 function rideExit(why) {
   const R = player.ride; if (!R) return;
-  const r = NET.remotes.get(R.peer), seats = r ? rideSeats(rideKindOf(r.st)) : RIDE_SEATS.car, seat = seats[R.seat] || [-0.5, 0.6, 0];
+  const r = rideDriver(R), seats = r ? rideSeats(rideKindOf(r.st)) : RIDE_SEATS.car, seat = seats[R.seat] || [-0.5, 0.6, 0];
   const yaw = r ? r.yaw : player.yaw, side = seat[0] >= 0 ? 1 : -1, w = r && r.st.m === 'c' ? (VDIM[r.st.k] || VDIM.sedan)[0] : 1.4;
   const fast = r ? Math.hypot(r.st.vx, r.st.vz) : 0;
   player.ride = null;
@@ -13696,15 +13768,23 @@ function rideSeatWorld(peer, seatI, out) {
 // every frame while riding (instead of walking): sit in the seat, wherever the driver goes
 const _rideSeat = {};
 function updateRide(dt) {
-  const R = player.ride, r = NET.remotes.get(R.peer);
+  const R = player.ride, r = rideDriver(R);
   if (player.dead) { player.ride = null; return; }
-  if (!r || (r.st.m !== 'c' && r.st.m !== 'h')) { RIDE.lost += dt; if (RIDE.lost > 1.2 || !r) rideExit(r ? (r.st.m === 'd' ? r.st.name + ' went down. You are on foot.' : r.st.name + ' got out.') : R.name + ' left the game.'); return; }
+  if (!r) {
+    // the driver isn't in the room right now: their link (or ours) may have dropped, so stay put a while and pick them up again when they're back
+    RIDE.lost += NET.connected ? dt : dt * 0.5; player.vx = player.vz = 0;
+    if (!R.u || RIDE.lost > RIDE_WAIT) rideExit(R.name + ' left the game.');
+    else if (RIDE.lost > 1 && !RIDE.waitSaid) { RIDE.waitSaid = true; toast(NET.connected ? 'Lost ' + R.name + "'s signal: waiting for them…" : 'Connection lost: reconnecting…', 3); }
+    return;
+  }
+  if (r.st.m !== 'c' && r.st.m !== 'h') { RIDE.lost += dt; if (RIDE.lost > 1.2) rideExit(r.st.m === 'd' ? r.st.name + ' went down. You are on foot.' : r.st.name + ' got out.'); return; }
+  if (RIDE.waitSaid) { RIDE.waitSaid = false; toast('Back with ' + r.st.name + '.', 2); }
   RIDE.lost = 0;
-  const S = rideSeatWorld(R.peer, R.seat, _rideSeat);
+  const S = rideSeatWorld(r.peer, R.seat, _rideSeat);
   if (S) { player.x = S.x; player.y = S.gy; player.z = S.z; player.yaw = S.yaw; }
   player.vx = r.st.vx; player.vz = r.st.vz; player.vy = 0; player.grounded = true; player.amp = 0; player.swim = false; player.aiming = false;
   // two people took the same seat at once: whoever's peer id sorts first keeps it, the other moves along (or gets out)
-  for (const o of NET.remotes.values()) if (o.st.m === 'r' && o.st.rd && o.st.rd.p === R.peer && o.st.rd.s === R.seat && o.peer < NET.me) {
+  for (const o of NET.remotes.values()) if (o.st.m === 'r' && o.st.rd && o.st.rd.s === R.seat && rideTarget(o.st.rd) === R.peer && (o.st.uid ? o.st.uid < NET.uid : o.peer < NET.me)) {
     const taken = rideTaken(R.peer), seats = rideSeats(rideKindOf(r.st)); let k = -1; for (let i = 0; i < seats.length; i++) if (!taken.has(i)) { k = i; break; }
     if (k < 0) rideExit('That seat was taken.'); else { R.seat = k; NET.sendT = 0; }
     break;
@@ -13712,7 +13792,7 @@ function updateRide(dt) {
 }
 // the camera while riding: behind the vehicle like driving, and you can look round
 function rideCam(dt) {
-  const r = NET.remotes.get(player.ride.peer), x = r ? r.x : player.x, y = r ? r.y : player.y, z = r ? r.z : player.z, yaw = r ? r.yaw : player.yaw;
+  const r = rideDriver(player.ride), x = r ? r.x : player.x, y = r ? r.y : player.y, z = r ? r.z : player.z, yaw = r ? r.yaw : player.yaw;
   const heli = r && r.st.m === 'h', big = heli ? 1.8 : r && ['bus', 'van', 'boxtruck', 'limo', 'armored'].includes(r.st.k) ? 1.4 : 1, sp = r ? Math.hypot(r.st.vx, r.st.vz) : 0;
   camYaw += angDiff(camYaw, yaw) * (snapCam ? 1 : 1 - Math.exp(-3.5 * dt));
   player.camIdle += dt; if (player.camIdle > 2.5 && sp > 6) { player.camOffYaw = angDiff(0, player.camOffYaw) * Math.exp(-2 * dt); player.camOffPitch *= Math.exp(-2 * dt); }
@@ -13721,7 +13801,7 @@ function rideCam(dt) {
 }
 // our own body: sitting on an open vehicle, out of sight inside a closed one
 function poseRidePlayer() {
-  const r = PM.root, S = rideSeatWorld(player.ride.peer, player.ride.seat, _rideSeat);
+  const d = rideDriver(player.ride), r = PM.root, S = d ? rideSeatWorld(d.peer, player.ride.seat, _rideSeat) : null;
   if (!S || !S.open) { r.visible = false; return; }
   const sit = rideSit(S.kind);
   r.visible = true; r.position.set(S.x, S.y - 0.85, S.z); r.quaternion.copy(S.root.quaternion);
@@ -13747,14 +13827,14 @@ function rideKeyF() {
 function rideNetFields(s) {
   s.dl = DOORS_LOCKED && (player.mode === 'car' || player.mode === 'heli') ? 1 : null;
   const R = player.ride; if (!R || player.dead) { s.rd = null; return; }
-  const S = rideSeatWorld(R.peer, R.seat, _rideSeat), r = NET.remotes.get(R.peer);
-  s.m = 'r'; s.rd = { p: R.peer, s: R.seat };
+  const r = rideDriver(R), S = r ? rideSeatWorld(r.peer, R.seat, _rideSeat) : null;
+  s.m = 'r'; s.rd = { p: R.peer, s: R.seat }; if (R.u) s.rd.u = R.u;
   if (S) { s.x = netR2(S.x); s.y = netR2(S.gy); s.z = netR2(S.z); s.r = netR3(S.yaw); }
   if (r) { s.vx = netR2(r.st.vx); s.vz = netR2(r.st.vz); }
 }
 function rideClean(pr, st) {
   st.dl = pr.dl === 1;
-  if (st.m === 'r') { const d = pr.rd; if (d && typeof d.p === 'string' && d.p.length < 80 && Number.isInteger(d.s) && d.s >= 0 && d.s < 8) st.rd = { p: d.p, s: d.s }; else st.m = 'f'; }
+  if (st.m === 'r') { const d = pr.rd; if (d && typeof d.p === 'string' && d.p.length < 80 && Number.isInteger(d.s) && d.s >= 0 && d.s < 8) st.rd = { p: d.p, s: d.s, u: typeof d.u === 'string' && NET_UID_RE.test(d.u) ? d.u : '' }; else st.m = 'f'; }
 }
 // a seated body for someone else: a passenger, or the driver of an open vehicle (bike, ATV, jetski, boat)
 function rideSitHuman(r, x, y, z, yaw, sit) {
@@ -13769,7 +13849,7 @@ function rideSitHuman(r, x, y, z, yaw, sit) {
 // someone else riding: in their seat (in our own vehicle, or the driver's model here); returns the name tag height
 const _rideO = {};
 function rideDrawRemote(r) {
-  const S = rideSeatWorld(r.st.rd.p, r.st.rd.s, _rideO);
+  const S = rideSeatWorld(rideTarget(r.st.rd), r.st.rd.s, _rideO);
   if (S) { r.x = S.x; r.y = S.gy; r.z = S.z; r.yaw = S.yaw; }
   if (S && S.open) rideSitHuman(r, S.x, S.y - 0.85, S.z, S.yaw, rideSit(S.kind)); else netReleaseHuman(r);
   return S && S.kind === 'heli' ? 3.2 : S && !S.open ? 2.3 : 2.0;
@@ -13784,14 +13864,15 @@ function rideDrawDriver(r) {
 }
 // drivers hear who got in and out
 function updateRideNet() {
-  const now = new Set();
-  for (const r of NET.remotes.values()) if (r.st.m === 'r' && r.st.rd && r.st.rd.p === NET.me) now.add(r.peer);
-  for (const p of now) if (!RIDE.riders.has(p)) { const r = NET.remotes.get(p); netChatLine(null, r.st.name + ' got in with you', r.st.color); blip(560, 0.1, 'triangle', 0.08); }
-  for (const p of RIDE.riders) if (!now.has(p)) { const r = NET.remotes.get(p); if (r) netChatLine(null, r.st.name + ' got out', r.st.color); }
+  // (by session id, so a passenger whose link drops and comes back doesn't "get out" and "get in" again)
+  const now = new Map();
+  for (const r of NET.remotes.values()) if (r.st.m === 'r' && r.st.rd && rideTarget(r.st.rd) === NET.me) now.set(netKeyOf(r), r);
+  for (const [k, r] of now) if (!RIDE.riders.has(k)) { netChatLine(null, r.st.name + ' got in with you', r.st.color); blip(560, 0.1, 'triangle', 0.08); }
+  for (const [k, was] of RIDE.riders) if (!now.has(k)) { const r = netByKey(k); if (r) netChatLine(null, r.st.name + ' got out', r.st.color); else if (NET.away.has(k)) now.set(k, was); } // (gone from the room for now: they may be reconnecting)
   RIDE.riders = now;
 }
 function rideToggleLock() { DOORS_LOCKED = !DOORS_LOCKED; NET.sendT = 0; toast(DOORS_LOCKED ? 'Doors locked: nobody else can get in with you.' : 'Doors unlocked: other players can ride with you.', 3); }
-function netRideName(st) { if (st.rd.p === NET.me) return 'you'; const d = NET.remotes.get(st.rd.p); return d ? d.st.name : 'someone'; }
+function netRideName(st) { const p = rideTarget(st.rd); if (p && p === NET.me) return 'you'; const d = p && NET.remotes.get(p); return d ? d.st.name : 'someone'; }
 
 /* ---- 86-cheats.js ---- */
 /* =====================================================================
