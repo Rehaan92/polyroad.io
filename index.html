@@ -1724,7 +1724,7 @@ function computeH(x, z) {
   for (const b of BASES) { const w = rectW(x, z, b, 4, 45); if (w > 0) h = lerp(h, b.h, w); }
   const rd = roadNearest(x, z);
   if (rd.d < 36) h = lerp(h, rd.h, 1 - smooth(10, 34, rd.d)); // roads sit on gentle verges, not sharp banks
-  for (const p of PADS) { const d = Math.hypot(x - p.x, z - p.z); if (d < p.r + 32) h = lerp(h, p.h, 1 - smooth(p.r, p.r + 30, d)); } // flat pads blend into the hillside over a wide, gentle slope
+  for (const p of PADS) { const dx = x - p.x, dz = z - p.z, d2 = dx * dx + dz * dz, R = p.r + 32; if (d2 < R * R) h = lerp(h, p.h, 1 - smooth(p.r, p.r + 30, Math.sqrt(d2))); } // flat pads blend into the hillside over a wide, gentle slope (squared distances first: this runs for every grid point)
   const dxr = Math.abs(x - RIVER_X);
   if (dxr < 60) h = lerp(h, -5, (1 - smooth(24, 58, dxr)) * RIVER_END(z));
   const ld = Math.hypot(x - LAKE.x, z - LAKE.z); if (ld < LAKE.r) h = lerp(h, -4, 1 - smooth(LAKE.r * 0.5, LAKE.r - 2, ld));
@@ -15292,12 +15292,20 @@ function drawSpeedo() {
 }
 
 /* ---------- Map image ---------- */
+// Painted a few rows at a time after the page is up. Painting it all at once held up the title screen (and joining a friend's room)
+// by a couple of seconds on a fast computer, and far longer on a phone. The minimap shows it filling in; the big map finishes it first.
 const MAPW = 3500, MAPH = MAP_Z1 - 50 + 1750, MAPO = -1750;
 const mapCanvas = document.createElement('canvas');
+const MAPIMG = { j: 0, done: false, g: null, img: null, blocks: [] };
 {
-  const S = 800, SH = Math.round(S * MAPH / MAPW); mapCanvas.width = S; mapCanvas.height = SH; const g = mapCanvas.getContext('2d'); const img = g.createImageData(S, SH);
-  const cG = [95, 158, 74], cD = [219, 168, 94], cB = [238, 220, 164], cC = [98, 104, 124], cS = [120, 170, 96], cI = [120, 124, 134];
-  for (let j = 0; j < SH; j++) for (let i = 0; i < S; i++) {
+  const S = 800, SH = Math.round(S * MAPH / MAPW); mapCanvas.width = S; mapCanvas.height = SH; MAPIMG.g = mapCanvas.getContext('2d'); MAPIMG.img = MAPIMG.g.createImageData(S, SH);
+  // the city blocks drawn on top, as the colliders stand now
+  for (const c of COLS) if (c.t === 0 && c.top > 4 && c.top < 1000 && (westW((c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2) > 0.5 || indW((c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2) > 0.5)) MAPIMG.blocks.push([c.x0, c.z0, c.x1, c.z1]);
+}
+const MAP_COLS = { cG: [95, 158, 74], cD: [219, 168, 94], cB: [238, 220, 164], cC: [98, 104, 124], cS: [120, 170, 96], cI: [120, 124, 134] };
+function mapImageRow(j) {
+  const S = mapCanvas.width, data = MAPIMG.img.data, { cG, cD, cB, cC, cS, cI } = MAP_COLS, sx = LOC.salt.x, sz = LOC.salt.z, sr2 = LOC.salt.r * LOC.salt.r;
+  for (let i = 0; i < S; i++) {
     const x = MAPO + (i + 0.5) * MAPW / S, z = MAPO + (j + 0.5) * MAPW / S, h = terrainAt(x, z);
     let r, gg, b;
     if (h < WATER) { const d = clamp((WATER - h) / 8, 0, 1); r = lerp(58, 30, d); gg = lerp(150, 96, d); b = lerp(196, 160, d); }
@@ -15311,16 +15319,25 @@ const mapCanvas = document.createElement('canvas');
       r = lerp(r, 62, fw); gg = lerp(gg, 122, fw); b = lerp(b, 56, fw);
       r = lerp(r, 232, frw); gg = lerp(gg, 238, frw); b = lerp(b, 244, frw);
       r = lerp(r, 200, cnw); gg = lerp(gg, 112, cnw); b = lerp(b, 70, cnw);
-      if (Math.hypot(x - LOC.salt.x, z - LOC.salt.z) < LOC.salt.r) { r = 236; gg = 232; b = 220; }
+      if ((x - sx) * (x - sx) + (z - sz) * (z - sz) < sr2) { r = 236; gg = 232; b = 220; }
       const sh = clamp(1 + (terrainAt(x - 4, z - 4) - terrainAt(x + 4, z + 4)) * 0.05 + h * 0.003, 0.72, 1.25);
       r *= sh; gg *= sh; b *= sh;
     }
-    const k = (j * S + i) * 4; img.data[k] = r; img.data[k + 1] = gg; img.data[k + 2] = b; img.data[k + 3] = 255;
+    const k = (j * S + i) * 4; data[k] = r; data[k + 1] = gg; data[k + 2] = b; data[k + 3] = 255;
   }
-  g.putImageData(img, 0, 0);
+}
+// paint rows for about ms milliseconds; once every row is in, draw the roads, tracks and city blocks on top
+function mapImageWork(ms) {
+  if (MAPIMG.done) return;
+  const S = mapCanvas.width, SH = mapCanvas.height, g = MAPIMG.g, j0 = MAPIMG.j, t0 = performance.now();
+  do mapImageRow(MAPIMG.j++); while (MAPIMG.j < SH && performance.now() - t0 < ms);
+  g.putImageData(MAPIMG.img, 0, 0, 0, j0, S, MAPIMG.j - j0);
+  if (MAPIMG.j < SH) return;
+  MAPIMG.done = true; MAPIMG.img = null;
   const sc = S / MAPW, M = v => (v - MAPO) * sc;
   g.fillStyle = 'rgba(60,64,84,0.85)';
-  for (const c of COLS) if (c.t === 0 && c.top > 4 && c.top < 1000 && (westW((c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2) > 0.5 || indW((c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2) > 0.5)) g.fillRect(M(c.x0), M(c.z0), Math.max(1, (c.x1 - c.x0) * sc), Math.max(1, (c.z1 - c.z0) * sc));
+  for (const [x0, z0, x1, z1] of MAPIMG.blocks) g.fillRect(M(x0), M(z0), Math.max(1, (x1 - x0) * sc), Math.max(1, (z1 - z0) * sc));
+  MAPIMG.blocks = null;
   g.fillStyle = '#6f6a62'; g.fillRect(M(MT.x0), M(MT.z0), (MT.x1 - MT.x0) * sc, (MT.z1 - MT.z0) * sc);
   g.fillStyle = '#8f939b'; g.fillRect(M(-150), M(2140), 680 * sc, 52 * sc); g.fillRect(M(-84), M(2104), 48 * sc, 36 * sc); g.fillStyle = '#3b3e48'; g.fillRect(M(RW.x0), M(RW.z0), (RW.x1 - RW.x0) * sc, (RW.z1 - RW.z0) * sc);
   g.fillStyle = '#d9dde3'; g.fillRect(M(100), M(2106), 160 * sc, 22 * sc);
@@ -15330,6 +15347,8 @@ const mapCanvas = document.createElement('canvas');
   g.setLineDash([]);
   g.strokeStyle = '#b9b4ab'; g.lineWidth = 18 * sc; for (const b of BRIDGES) { g.beginPath(); g.moveTo(M(b.x0), M(b.z)); g.lineTo(M(b.x1), M(b.z)); g.stroke(); }
 }
+function mapTick() { mapImageWork(document.hidden ? 250 : 10); if (!MAPIMG.done) setTimeout(mapTick, 0); }
+setTimeout(mapTick, 0); // starts once the page is up, then goes on between frames
 
 /* ---------- Minimap ---------- */
 function mmIcon(g, x, y, color, shape, r, letter) {
@@ -15391,6 +15410,7 @@ function drawBigMap() {
   const css = Math.max(220, avail), cssH = css * MAPH / MAPW; cv.style.width = css + 'px'; cv.style.height = cssH + 'px'; cv.width = Math.round(css * dpr); cv.height = Math.round(cssH * dpr);
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const k = css / MAPW, M = v => (v - MAPO) * k;
+  mapImageWork(1e9); // finish the map first if it's still being painted
   g.drawImage(mapCanvas, 0, 0, css, cssH);
   g.font = '800 12px Overpass, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   const zl = [['DOWNTOWN', -740, -740], ['MAPLE LANE', -740, 180], ['GREENHOLLOW HILLS', 450, -700], ['SALTSPUR DESERT', 150, 560], ['HARBOR DOCKS', 850, 640], ['CORAL BEACH', -300, 950], ['SILVER RIVER', -320, -1050], ['TIMBERLINE FOREST', -1420, -560], ['FROSTRIDGE', 380, -1330], ['REDROCK CANYON', 1380, -900], ['SILVERSPRING LAKE', -60, -1290], ['VELOCITY ISLE', -120, 1880], ['VELOCITY RING', 560, 1720], ['AIRPORT', 180, 2300], ['DRAG STRIP', 120, 1640], ['CORAL STRAIT', 520, 1150], ['FORT REDROCK', 1360, -130], ['CAMP FROSTBITE', 720, -1230], ['SANDSEA DESERT', -1150, 1720], ['RALLY CAMP', -800, 1845]];
