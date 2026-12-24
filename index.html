@@ -189,7 +189,8 @@ body.touch #nrInv{bottom:calc(150px + env(safe-area-inset-bottom,0px));max-width
 #banner.show{animation:banner 3.4s ease forwards;}
 @keyframes banner{0%{opacity:0;transform:translate(-50%,-40%) scale(.85);}10%{opacity:1;transform:translate(-50%,-50%) scale(1);}80%{opacity:1;}100%{opacity:0;}}
 #banner:not(.show){opacity:0;}
-#toast{position:absolute;bottom:calc(64px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);padding:8px 16px;font-weight:700;font-size:14px;line-height:1.4;opacity:0;transition:opacity .3s;width:max-content;max-width:min(640px,calc(100% - 32px));text-align:center;box-sizing:border-box;}
+/* (outside the HUD and above every menu: a shop saying why it won't sell you something has to be seen) */
+#toast{position:fixed;z-index:70;pointer-events:none;bottom:calc(64px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);padding:8px 16px;font-weight:700;font-size:14px;line-height:1.4;opacity:0;transition:opacity .3s;width:max-content;max-width:min(640px,calc(100% - 32px));text-align:center;box-sizing:border-box;}
 #toast.show{opacity:1;}
 #cross{position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);}
 #cross::before,#cross::after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000;}
@@ -641,7 +642,6 @@ body.touch #title .kgroups{display:none;}
   <div id="popups"></div>
   <div id="banner"><div class="b-top" id="bTop"></div><div class="b-main" id="bMain"></div><div class="b-sub" id="bSub"></div></div>
   <div id="prompt" class="panel" hidden><kbd id="pKey">E</kbd><div><span id="pMain"></span><span class="p-sub" id="pSub"></span></div></div>
-  <div id="toast" class="panel"></div>
   <div id="cross" hidden></div>
   <div id="pAim" hidden></div><div id="pNose" hidden></div>
   <div id="hitm"></div>
@@ -881,6 +881,8 @@ body.touch #title .kgroups{display:none;}
     <div class="g-foot"><button class="btn ghost" id="hgExit">Leave · Esc</button></div>
   </div>
 </div>
+
+<div id="toast" class="panel" role="status"></div>
 
 <div id="estScr" hidden>
   <div class="s-card">
@@ -1140,7 +1142,7 @@ function mergeSave(d) {
   out.camp = Number.isInteger(d.camp) ? Math.max(0, Math.min(5, d.camp)) : 0;
   out.scores = {}; for (const [k, v] of Object.entries(obj(d.scores))) if (v && typeof v === 'object' && /^[SABCD]$/.test(v.grade) && isFinite(v.time)) out.scores[k.slice(0, 16)] = { grade: v.grade, time: +v.time, runs: Number.isInteger(v.runs) ? v.runs : 1 };
   out.homes = obj(d.homes); out.homes = { owned: strs(out.homes.owned, 20), home: typeof out.homes.home === 'string' ? out.homes.home : null };
-  out.fleet = Array.isArray(d.fleet) ? d.fleet.filter(f => f && typeof f === 'object' && typeof f.id === 'string' && typeof f.kind === 'string' && typeof f.at === 'string').slice(0, 60).map(f => ({ id: f.id.slice(0, 24), kind: f.kind.slice(0, 16), at: f.at.slice(0, 16), color: typeof f.color === 'string' ? f.color.slice(0, 9) : '#e63946',
+  out.fleet = Array.isArray(d.fleet) ? d.fleet.filter(f => f && typeof f === 'object' && typeof f.id === 'string' && typeof f.kind === 'string' && typeof f.at === 'string').slice(0, 60).map(f => ({ id: f.id.slice(0, 24), kind: f.kind.slice(0, 16), at: f.at.slice(0, 16), s: Number.isInteger(f.s) ? Math.max(0, Math.min(2, f.s)) : 0, color: typeof f.color === 'string' ? f.color.slice(0, 9) : '#e63946',
     up: Object.fromEntries(['eng', 'acc', 'han', 'brk', 'dur'].map(k => [k, Math.max(0, Math.min(4, Math.floor(Number((f.up || {})[k]) || 0)))])), cond: typeof f.cond === 'number' && isFinite(f.cond) ? Math.max(0, Math.min(1, f.cond)) : 1 })) : [];
   // side jobs (83-sidejobs.js): fares done, money made, best tip...
   out.jobs = {}; for (const [k, v] of Object.entries(obj(d.jobs))) if (/^[a-z]{2,12}$/.test(k) && v && typeof v === 'object') out.jobs[k] = Object.fromEntries(Object.entries(v).filter(([, n]) => typeof n === 'number' && isFinite(n)).slice(0, 12).map(([kk, n]) => [kk.slice(0, 16), n]));
@@ -6942,7 +6944,8 @@ function simBoat(v, inp, dt) {
    - Your vehicles live in your garages, parked where you can walk round
      them; boats and jetskis live at a dock or at Coral Marina. Pick one in
      the garage menu (or just get in) and drive it out; park it back inside
-     and get out to store it.
+     and get out to store it. The free house everyone has (42-home.js) counts
+     too: one space in its garage and two on the drive.
    - Buy vehicles at Polyroad Motors (cars), Dustline Moto (bikes and ATVs)
      and Coral Marina (boats and jetskis).
    ===================================================================== */
@@ -6991,7 +6994,7 @@ function estateSave() {
   SAVE.homes.owned = SAVE.homes.owned.filter((id, i, a) => PROP_BY_ID[id] && a.indexOf(id) === i);
   if (!SAVE.homes.owned.includes(SAVE.homes.home)) SAVE.homes.home = null;
   if (!Array.isArray(SAVE.fleet)) SAVE.fleet = [];
-  SAVE.fleet = SAVE.fleet.filter(f => f && typeof f.id === 'string' && SHOP_BY_KIND[f.kind] && (f.at === 'marina' || SAVE.homes.owned.includes(f.at))).slice(0, 60);
+  SAVE.fleet = SAVE.fleet.filter(f => f && typeof f.id === 'string' && SHOP_BY_KIND[f.kind] && (f.at === 'marina' || f.at === 'house' || SAVE.homes.owned.includes(f.at))).slice(0, 60);
   for (const f of SAVE.fleet) if (typeof f.color !== 'string') f.color = '#e63946';
 }
 estateSave();
@@ -7204,19 +7207,34 @@ for (const P of HOMES) {
 function refreshSaleSigns() { for (const P of HOMES) { const old = P.sign.material.map; P.sign.material.map = saleLabel(P); P.sign.material.needsUpdate = true; if (old) old.dispose(); P.ring.material.color.set(ownsProp(P.id) ? 0x5fe07a : 0xffd23f); } }
 
 /* ---------- Where vehicles are kept ---------- */
-const locName = at => at === 'marina' ? 'Coral Marina' : PROP_BY_ID[at] ? PROP_BY_ID[at].name : '?';
-const landSlots = at => at === 'marina' ? 0 : PROP_BY_ID[at].bays;
-const boatSlots = at => at === 'marina' ? MARINA_BERTHS : PROP_BY_ID[at].dockBerths ? PROP_BY_ID[at].dockBerths.length : 0;
+// 'house' is the house you live in (42-home.js): space 0 is its garage, 1 and 2 are on the drive. The cars you've kept there
+// (SAVE.house.cars) use the same spaces, so each bought one remembers its own (f.s). Move house and they come with you.
+const houseHome = () => HOME.save === SAVE ? homeCur() : null; // (null until the save's house has been checked)
+const houseSpots = () => { const S = homeSpec(houseHome()); return [S.car, ...S.drive]; };
+function houseTaken(exceptId) { const t = new Set(SAVE.house.cars.map(c => c.slot)); for (const f of SAVE.fleet) if (f.at === 'house' && f.id !== exceptId) t.add(f.s); return t; }
+function houseFree() { if (!houseHome()) return []; const t = houseTaken(); return [0, 1, 2].filter(s => !t.has(s)); }
+const locName = at => at === 'marina' ? 'Coral Marina' : at === 'house' ? 'your house' : PROP_BY_ID[at] ? PROP_BY_ID[at].name : '?';
+const landSlots = at => at === 'marina' ? 0 : at === 'house' ? HOME_CARS : PROP_BY_ID[at].bays;
+const boatSlots = at => at === 'marina' ? MARINA_BERTHS : at === 'house' ? 0 : PROP_BY_ID[at].dockBerths ? PROP_BY_ID[at].dockBerths.length : 0;
+const freeSpaces = (at, boats) => at === 'house' ? (boats ? 0 : houseFree().length) : Math.max(0, (boats ? boatSlots(at) : landSlots(at)) - storedAt(at, boats).length);
 const storedAt = (at, boats) => SAVE.fleet.filter(f => f.at === at && isBoat(f.kind) === !!boats);
 function slotPos(at, f) {
   const boats = isBoat(f.kind), list = storedAt(at, boats), i = Math.max(0, list.indexOf(f));
   if (at === 'marina') return MARINA.berths[i % MARINA.berths.length];
+  if (at === 'house') return houseHome() ? houseSpots()[f.s] || houseSpots()[1] : DEALERS[0].delivery;
   const P = PROP_BY_ID[at]; return boats ? P.dockBerths[i % P.dockBerths.length] : P.bayPos[i % P.bayPos.length];
 }
 function freeStorage(kind, prefer) {
-  const boats = isBoat(kind), order = [prefer, SAVE.homes.home, ...SAVE.homes.owned, 'marina'].filter((a, i, arr) => a && arr.indexOf(a) === i && (a === 'marina' || ownsProp(a)));
-  for (const at of order) { if (at === 'marina' && !boats) continue; if (storedAt(at, boats).length < (boats ? boatSlots(at) : landSlots(at))) return at; }
+  const boats = isBoat(kind), order = [prefer, SAVE.homes.home, ...SAVE.homes.owned, 'house', 'marina'].filter((a, i, arr) => a && arr.indexOf(a) === i && (a === 'marina' || a === 'house' || ownsProp(a)));
+  for (const at of order) if (freeSpaces(at, boats) > 0) return at;
   return null;
+}
+const allFreeSpaces = boats => [...SAVE.homes.owned, 'house', 'marina'].reduce((n, at) => n + freeSpaces(at, boats), 0);
+// a new vehicle for the collection, kept at `at` (a long one goes on the drive rather than in the house's garage)
+function addToFleet(kind, at) {
+  const free = at === 'house' ? houseFree() : [0], long = (VDIM[kind] || [1, 2])[1] > 3;
+  const f = { id: 'f' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), kind, color: SHOP_COLORS[kind] || '#e63946', at, s: long ? free[free.length - 1] : free[0] };
+  SAVE.fleet.push(f); return f;
 }
 const fleetById = id => SAVE.fleet.find(f => f.id === id);
 const liveOwned = id => VEHICLES.find(v => v.owned === id);
@@ -7240,7 +7258,8 @@ function updateFleet(dt) {
     if (v.towT > 8) { const f = fleetById(v.owned); removeVehicle(v); if (f) f.cond = 1; if (f) toast('Your ' + SHOP_BY_KIND[f.kind].name + ' was towed back to ' + locName(f.at) + ' and repaired.', 4); return; }
   }
   fleetT -= dt; if (fleetT > 0) return; fleetT = 0.5;
-  const spots = [...SAVE.homes.owned.map(id => ({ at: id, x: PROP_BY_ID[id].o.x, z: PROP_BY_ID[id].o.z })), { at: 'marina', x: MARINA.o.x, z: MARINA.o.z }];
+  const spots = [...SAVE.homes.owned.map(id => ({ at: id, x: PROP_BY_ID[id].o.x, z: PROP_BY_ID[id].o.z })), { at: 'marina', x: MARINA.o.x, z: MARINA.o.z }], hb = houseHome();
+  if (hb) spots.push({ at: 'house', x: hb.door.x, z: hb.door.z });
   for (const s of spots) {
     const d = Math.hypot(s.x - player.x, s.z - player.z);
     for (const f of SAVE.fleet) {
@@ -7259,13 +7278,18 @@ function inGarage(P, x, z) { if (!P.garage) return false; const [lx, lz] = toLoc
 function fleetParked(v) {
   if (!v.owned) return false;
   const f = fleetById(v.owned); if (!f) return false;
-  let at = null;
+  let at = null, slot = -1;
   if (v.st.boat) {
     for (const id of SAVE.homes.owned) { const P = PROP_BY_ID[id]; if (P.dockZone && Math.hypot(v.x - P.dockZone.x, v.z - P.dockZone.z) < P.dockZone.r) at = id; }
     if (!at && Math.hypot(v.x - MARINA.zone.x, v.z - MARINA.zone.z) < MARINA.zone.r) at = 'marina';
-  } else for (const id of SAVE.homes.owned) if (inGarage(PROP_BY_ID[id], v.x, v.z)) at = id;
+  } else {
+    for (const id of SAVE.homes.owned) if (inGarage(PROP_BY_ID[id], v.x, v.z)) at = id;
+    if (!at && houseHome() && (slot = homeSlotAt(v.x, v.z)) >= 0) at = 'house';
+  }
   if (!at) return false;
-  if (at !== f.at) { if (storedAt(at, v.st.boat).length >= (v.st.boat ? boatSlots(at) : landSlots(at))) { toast(locName(at) + ' is full.', 2.5); return false; } f.at = at; queueSave(); }
+  if (at === 'house') {
+    if (f.at !== 'house' || f.s !== slot) { if (houseTaken(f.id).has(slot)) { toast('That space is taken by another of your cars.', 2.5); return false; } f.at = 'house'; f.s = slot; queueSave(); }
+  } else if (at !== f.at) { if (storedAt(at, v.st.boat).length >= (v.st.boat ? boatSlots(at) : landSlots(at))) { toast(locName(at) + ' is full.', 2.5); return false; } f.at = at; queueSave(); }
   const p = slotPos(at, f); v.x = p.x; v.z = p.z; v.yaw = p.yaw; v.vx = v.vz = 0; v.y = v.st.boat ? WATER - v.st.draft : groundAt(p.x, p.z); v.gLast = v.y; v.gS = undefined; parkVehicle(v);
   toast('Stored at ' + locName(at) + '.', 2);
   return true;
@@ -7309,9 +7333,9 @@ function renderEstate() {
     foot = '<button class="btn primary" data-es="tune">Upgrade vehicles</button><button class="btn ghost" data-es="close">Close · Esc</button>';
   } else if (EST.mode === 'dealer') {
     const D = EST.obj, shop = VEH_SHOP[D.shop];
-    title = shop.name; sub = shop.sub + (D.shop === 'marine' ? '' : ' Needs room in one of your garages.');
-    items = shop.items.map(it => { const lock = it.lvl && SAVE.level < it.lvl, n = SAVE.fleet.filter(f => f.kind === it.kind).length, st = KIND_STATS[it.kind];
-      return '<button class="item' + (lock ? ' locked' : '') + '" data-buy="' + it.kind + '">' + swatch(SHOP_COLORS[it.kind] || '#3d8bff', (RIDE_NAMES[it.kind] || it.name.split(' ').pop()).toUpperCase()) + '<div class="nm">' + it.name + '</div><div class="fx">' + starRow(starsFor(st, 1), true) + ' Top ' + Math.round((st.top + st.nTop) * 3.6) + ' km/h · ' + it.blurb + (n ? ' · You own ' + n : '') + '</div><div class="st ' + (lock ? 'lk' : 'cash') + '">' + (lock ? 'Unlocks at level ' + it.lvl : fmtMoney(it.cost)) + '</div></button>'; }).join('');
+    title = shop.name; sub = shop.sub + ' ' + roomText(D.shop === 'marine');
+    items = shop.items.map(it => { const lock = it.lvl && SAVE.level < it.lvl, n = SAVE.fleet.filter(f => f.kind === it.kind).length, st = KIND_STATS[it.kind], why = whyNotBuy(it);
+      return '<button class="item' + (lock ? ' locked' : '') + '" data-buy="' + it.kind + '">' + swatch(SHOP_COLORS[it.kind] || '#3d8bff', (RIDE_NAMES[it.kind] || it.name.split(' ').pop()).toUpperCase()) + '<div class="nm">' + it.name + '</div><div class="fx">' + starRow(starsFor(st, 1), true) + ' Top ' + Math.round((st.top + st.nTop) * 3.6) + ' km/h · ' + it.blurb + (n ? ' · You own ' + n : '') + '</div><div class="st ' + (why ? 'lk' : 'cash') + '">' + (lock ? why.short : fmtMoney(it.cost) + ' · ' + (why ? why.short : 'Buy')) + '</div></button>'; }).join('');
     foot = '<button class="btn primary" data-es="tune">Service & upgrades</button><button class="btn ghost" data-es="close">Leave · Esc</button>';
   }
   $('esTitle').textContent = title; $('esSub').textContent = sub; $('esItems').innerHTML = items; $('esFoot').innerHTML = foot;
@@ -7326,17 +7350,31 @@ function buyProperty(P) {
   banner('PROPERTY', P.name.toUpperCase(), SAVE.homes.home === P.id ? 'It’s yours, and it’s now your home: you’ll start here.' : 'It’s yours. Set it as home to start here.');
   renderEstate();
 }
+// what stops you buying it: a few words for its card in the shop, and the whole reason for when you press it (null = nothing)
+function whyNotBuy(it) {
+  if (it.lvl && SAVE.level < it.lvl) return { short: 'Unlocks at level ' + it.lvl, long: 'Reach level ' + it.lvl + ' to buy the ' + it.name + '.' };
+  if (!canAfford(it.cost)) return { short: fmtMoney(it.cost - SAVE.money) + ' short', long: 'You need ' + fmtMoney(it.cost - SAVE.money) + ' more for the ' + it.name + '. Side jobs, races and heists all pay.' };
+  if (!freeStorage(it.kind)) return { short: 'No room to keep it', long: isBoat(it.kind) ? 'Your docks and the marina are full.' : 'You have no parking space left. Buy an apartment or villa for a bigger garage' + (SAVE.house.cars.length ? ', or drive off a car you kept at your house.' : '.') };
+  return null;
+}
+function roomText(boats) {
+  const n = allFreeSpaces(boats), what = boats ? 'berth' : 'parking space';
+  return n ? 'You have ' + n + ' free ' + what + (n > 1 ? 's' : '') + '.' : 'You have no free ' + what + 's' + (boats ? '.' : ': an apartment or villa gives you more.');
+}
+// out front, or beside the last one if that's still standing there
+function deliverySpot(D) {
+  const p = D.delivery, sx = Math.cos(p.yaw), sz = -Math.sin(p.yaw);
+  for (const k of [0, 4.5, -4.5, 9, -9]) { const x = p.x + sx * k, z = p.z + sz * k; if (!VEHICLES.some(v => Math.hypot(v.x - x, v.z - z) < 4)) return { x, z, yaw: p.yaw }; }
+  return p;
+}
 function buyVehicle(D, kind) {
   const it = SHOP_BY_KIND[kind]; if (!it) return;
-  if (it.lvl && SAVE.level < it.lvl) { toast('Reach level ' + it.lvl + ' to buy the ' + it.name + '.'); return; }
-  if (!canAfford(it.cost)) { toast('Not enough cash for the ' + it.name + '.'); return; }
+  const why = whyNotBuy(it); if (why) { toast(why.long, 4); blip(200, 0.12, 'square', 0.06); return; }
   const at = freeStorage(kind);
-  if (!at) { toast(isBoat(kind) ? 'Your docks and the marina are full.' : SAVE.homes.owned.length ? 'Your garages are full. Buy a bigger home.' : 'You need somewhere to keep it: buy an apartment or a villa first.', 4); return; }
   spend(it.cost);
-  const f = { id: 'f' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), kind, color: SHOP_COLORS[kind] || '#e63946', at };
-  SAVE.fleet.push(f); hudDirty = true; writeSave();
+  const f = addToFleet(kind, at); hudDirty = true; writeSave();
   // it's waiting outside, ready to go
-  const p = D.delivery, v = spawnOwned(f, p);
+  const v = spawnOwned(f, deliverySpot(D));
   closeEstate();
   blip(700, 0.12, 'triangle', 0.12);
   banner('NEW ' + (isBoat(kind) ? 'BOAT' : 'RIDE'), it.name.toUpperCase(), 'It’s waiting ' + (isBoat(kind) ? 'at the end of the pier' : 'out front') + '. It lives at ' + locName(at) + ': park it there and get out to store it.');
@@ -7496,6 +7534,7 @@ function repairCost(key) {
 function tuneHere() {
   const px = player.x, pz = player.z;
   for (const id of SAVE.homes.owned) { const P = PROP_BY_ID[id]; if (Math.hypot(P.o.x - px, P.o.z - pz) < 48) return P.name; if (P.dockZone && Math.hypot(P.dockZone.x - px, P.dockZone.z - pz) < P.dockZone.r + 10) return P.name + ' dock'; }
+  { const b = houseHome(); if (b && Math.hypot(b.gdoor.x - px, b.gdoor.z - pz) < 20) return 'your house'; }
   if (Math.hypot(MARINA.o.x - px, MARINA.o.z - pz) < 70 || Math.hypot(MARINA.zone.x - px, MARINA.zone.z - pz) < MARINA.zone.r + 10) return 'Coral Marina';
   for (const D of DEALERS) if (Math.hypot(D.x - px, D.z - pz) < 32) return D.name;
   for (const G of LOC.garages) if (Math.hypot(G.x - px, G.z - pz) < 26) return G.name;
@@ -7533,7 +7572,7 @@ function renderTune() {
   if (!list.some(o => o.key === TUNE.sel)) TUNE.sel = 'personal';
   $('tuSub').textContent = here ? 'At ' + here + ': upgrades and repairs are fitted here.' : 'Upgrades and repairs are fitted at a workshop: your garages and docks, Coral Marina, the dealerships, or a G garage. You can look round your vehicles from anywhere.';
   $('tuList').innerHTML = list.map(o => '<button class="ar-gun tu-veh' + (o.key === TUNE.sel ? ' on' : '') + '" data-veh="' + o.key + '"><span class="tu-chip" style="background:' + o.color + '"></span><b>' + o.name + '</b>' + starRow(o.rating, true) + '<small>' + o.sub + (o.cond < 0.995 ? ' · ' + Math.round(o.cond * 100) + '% condition' : '') + '</small></button>').join('')
-    + (SAVE.fleet.length ? '' : '<div class="ar-none">Buy more vehicles at Polyroad Motors, Dustline Moto and Coral Marina (you need a home with a garage first).</div>');
+    + (SAVE.fleet.length ? '' : '<div class="ar-none">Buy more vehicles at Polyroad Motors, Dustline Moto and Coral Marina. They\'re kept at your house until you buy a bigger garage.</div>');
   const o = list.find(x => x.key === TUNE.sel);
   let h = '<div class="tu-head"><h3>' + o.name + '</h3>' + starRow(o.rating) + '<div class="tu-rate">' + o.rating + '<small>/10</small></div></div>';
   const rc = repairCost(o.key);
@@ -8833,13 +8872,15 @@ function updateHome(dt) {
   for (const v of VEHICLES) if (v.homeCar !== undefined && v === player.veh) { SAVE.house.cars = SAVE.house.cars.filter(c => c.slot !== v.homeCar); v.homeCar = undefined; if (v.ai) v.ai.keep = false; queueSave(); }
 }
 const homeInGarage = (b, x, z) => { const r = homeSpec(b).rooms[1]; return x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1; };
+// which of your house's spaces is this: 0 the garage, 1 and 2 on the drive, -1 none of them
+function homeSlotAt(x, z) { const b = homeCur(); if (!b) return -1; if (homeInGarage(b, x, z)) return 0; const i = homeSpec(b).drive.findIndex(p => Math.hypot(p.x - x, p.z - z) < 3.2); return i < 0 ? -1 : i + 1; }
 // getting out of a car in your garage or on your drive keeps it there (50-player.js exitVehicle)
 function homeCarParked(v) {
   const b = homeCur(); if (!b || v.owned || v.personal || v.st.boat || v.police || v.kind === 'tank') return false;
-  const S = homeSpec(b); let slot = -1, spot = null;
-  if (homeInGarage(b, v.x, v.z)) { slot = 0; spot = S.car; }
-  else S.drive.forEach((p, i) => { if (slot < 0 && Math.hypot(p.x - v.x, p.z - v.z) < 3.2) { slot = i + 1; spot = p; } });
-  if (slot < 0) return false;
+  const slot = homeSlotAt(v.x, v.z); if (slot < 0) return false;
+  const S = homeSpec(b), spot = slot ? S.drive[slot - 1] : S.car;
+  const own = SAVE.fleet.find(f => f.at === 'house' && f.s === slot); // a car you bought lives in this space (35-property.js)
+  if (own) { toast('That space is kept for your ' + SHOP_BY_KIND[own.kind].name + '.', 2.5); return false; }
   const taken = SAVE.house.cars.find(c => c.slot === slot);
   if (taken && v.homeCar !== slot) { toast('There\'s already a car there.', 2); return false; }
   SAVE.house.cars = SAVE.house.cars.filter(c => c.slot !== slot);
@@ -8859,11 +8900,19 @@ function homeInteraction(px, pz, foot) {
 function homeBuy(s) {
   const price = homePrice(s);
   if (!canAfford(price)) { toast('You need ' + fmtMoney(price) + '.', 2.5); return; }
-  spend(price); SAVE.house.owned.push(s.id); homeLay(s); SAVE.house.b = s.id; s.unlocked = true;
+  const from = homeCur();
+  spend(price); SAVE.house.owned.push(s.id); homeLay(s); SAVE.house.b = s.id; s.unlocked = true; homeCarsFollow(from);
   refreshHomeSigns(); writeSave(); banner('NEW HOME', s.kind === 'house' ? 'YOUR NEW HOUSE' : '', 'It\'s yours. Go in and press ' + (IS_TOUCH ? 'Pause → Decorate home' : 'H') + ' to make it your own.');
   blip(660, 0.3, 'triangle', 0.15); setTimeout(() => blip(990, 0.4, 'triangle', 0.15), 180);
 }
-function homeMoveIn(id) { if (!SAVE.house.owned.includes(id)) return; SAVE.house.b = id; refreshHomeSigns(); queueSave(); toast('This is your home now.', 2.5); }
+// moving house: the cars parked at the old one come with you to the new one
+function homeCarsFollow(from) {
+  const b = homeCur(); if (!from || !b || from === b) return;
+  const S = homeSpec(b), spots = [S.car, ...S.drive];
+  for (const v of [...VEHICLES]) { if (v === player.veh) continue; const f = v.owned && fleetById(v.owned); if (v.homeCar !== undefined || (f && f.at === 'house' && Math.hypot(v.x - from.door.x, v.z - from.door.z) < 40)) removeVehicle(v); }
+  for (const c of SAVE.house.cars) { const p = spots[c.slot] || spots[1]; c.x = p.x; c.z = p.z; c.yaw = p.yaw; }
+}
+function homeMoveIn(id) { if (!SAVE.house.owned.includes(id)) return; const from = homeCur(); SAVE.house.b = id; homeCarsFollow(from); refreshHomeSigns(); queueSave(); toast('This is your home now.', 2.5); }
 
 /* ---------- Decorating ---------- */
 // H: decorate, when you're inside a house you own (otherwise H is the hideout GPS, 90-ui.js)
@@ -13937,7 +13986,7 @@ const CHEATS = {
   GHOSTMODE: ['phase through buildings at any speed (again to turn off)', () => cheatToggle('ghost', 'Ghost mode')],
   PHANTOM: ['spawn the Phantom X hypercar', () => cheatSpawn('hyper')],
   MOGUL: ['own every apartment and villa', () => { for (const P of HOMES) if (!ownsProp(P.id)) SAVE.homes.owned.push(P.id); if (!SAVE.homes.home) SAVE.homes.home = HOMES[0].id; refreshSaleSigns(); writeSave(); return 'You own every home on the island'; }],
-  COLLECTOR: ['one of every vehicle, parked in your garages and berths', () => { let n = 0; for (const d in VEH_SHOP) for (const it of VEH_SHOP[d].items) { const at = freeStorage(it.kind); if (!at) continue; SAVE.fleet.push({ id: 'f' + Date.now().toString(36) + n + Math.floor(Math.random() * 1e4).toString(36), kind: it.kind, color: SHOP_COLORS[it.kind] || '#e63946', at }); n++; } writeSave(); return n ? n + ' vehicles delivered to your garages and berths' : '!No room: buy a home (or a bigger one) first.'; }],
+  COLLECTOR: ['one of every vehicle, parked in your garages and berths', () => { let n = 0; for (const d in VEH_SHOP) for (const it of VEH_SHOP[d].items) { const at = freeStorage(it.kind); if (!at) continue; addToFleet(it.kind, at); n++; } writeSave(); return n ? n + ' vehicles delivered to your garages and berths' : '!No room: buy a home (or a bigger one) first.'; }],
   SKIPSTAGE: ['skip the current stage of a big score', () => { if (!SC.h) return '!Only works during a big score.'; scoreNext(); return 'Stage skipped'; }],
   SPAWN: ['SPAWN followed by a vehicle', null],
 };
