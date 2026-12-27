@@ -36,6 +36,7 @@ kbd{font-family:var(--mono);}
 .lvl{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;width:232px;box-sizing:border-box;}
 .lvl-badge{font-family:var(--display);font-size:20px;width:42px;height:42px;display:grid;place-items:center;background:var(--coral);border-radius:10px;color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22);flex:none;}
 .xpwrap{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0;}
+.rank{font-size:10px;line-height:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim);white-space:nowrap;}
 .xplabel{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--ink-dim);}
 .xplabel span:last-child{font-family:var(--mono);letter-spacing:0;font-variant-numeric:tabular-nums;}
 .xpbar{height:8px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;}
@@ -592,7 +593,7 @@ body.touch #title .kgroups{display:none;}
 <div id="hud" hidden>
   <div class="hud-tl">
     <div class="lvl panel"><div class="lvl-badge" id="lvlNum">1</div>
-      <div class="xpwrap"><div class="xplabel"><span>LEVEL</span><span id="xpTxt">0 / 100 XP</span></div><div class="xpbar"><i id="xpFill"></i></div></div>
+      <div class="xpwrap"><div class="xplabel"><span>LEVEL</span><span id="xpTxt">0 / 100 XP</span></div><div class="xpbar"><i id="xpFill"></i></div><small class="rank" id="rankTxt">Rookie</small></div>
     </div>
     <div class="tl-row">
       <div class="money panel" id="moneyBox"><span class="cash-ico">$</span><span id="moneyTxt">0</span></div>
@@ -1003,7 +1004,17 @@ const PARTS = {
     { id: 'purple', name: 'Grape Soda', color: '#7a4dff', cost: 1600, lvl: 3 },
     { id: 'black', name: 'Midnight', color: '#26282f', cost: 2800, lvl: 5 },
     { id: 'gold', name: 'Liquid Gold', color: '#e3ac2f', cost: 8800, lvl: 8, metal: true },
+    { id: 'racing', name: 'Racing Green', color: '#0f5a34', cost: 6000, lvl: 10 },
     { id: 'chrome', name: 'Mirror Chrome', color: '#cfd8e3', cost: 16000, lvl: 12, metal: true },
+    { id: 'copper', name: 'Burnt Copper', color: '#b8622f', cost: 18000, lvl: 15, metal: true },
+    { id: 'deepsea', name: 'Deep Sea', color: '#0c3f63', cost: 20000, lvl: 18 },
+    { id: 'rosegold', name: 'Rose Gold', color: '#d98f86', cost: 28000, lvl: 22, metal: true },
+    { id: 'plasma', name: 'Plasma', color: '#c026ff', cost: 34000, lvl: 26 },
+    { id: 'titanium', name: 'Titanium', color: '#7d8794', cost: 42000, lvl: 30, metal: true },
+    { id: 'blood', name: 'Blood Moon', color: '#7a0c18', cost: 52000, lvl: 35 },
+    { id: 'emerald', name: 'Emerald', color: '#0f9d63', cost: 64000, lvl: 40, metal: true },
+    { id: 'cobalt', name: 'Royal Cobalt', color: '#1f3fd1', cost: 80000, lvl: 48, metal: true },
+    { id: 'platinum', name: 'Polyroad Platinum', color: '#f1ead8', cost: 120000, lvl: 60, metal: true },
   ],
   wheels: [
     { id: 'steel', name: 'Steelies', cost: 0, lvl: 1, rim: '#9aa1ab', spokes: 0 },
@@ -1011,12 +1022,18 @@ const PARTS = {
     { id: 'dish', name: 'Gold Deep Dish', cost: 3600, lvl: 3, rim: '#e3ac2f', spokes: 8, dish: true },
     { id: 'mesh', name: 'Black Mesh', cost: 5600, lvl: 5, rim: '#2a2c33', spokes: 12 },
     { id: 'neon', name: 'Neon Turbine', cost: 10400, lvl: 9, rim: '#2ee6c4', spokes: 6, glow: true },
+    { id: 'blade', name: 'Split Blades', cost: 15000, lvl: 14, rim: '#c9ced6', spokes: 5 },
+    { id: 'aero', name: 'Aero Discs', cost: 19000, lvl: 18, rim: '#aab2bd', spokes: 5 },
+    { id: 'fan', name: 'Turbofans', cost: 26000, lvl: 25, rim: '#f0f2f5', spokes: 20 },
+    { id: 'star', name: 'Six Star', cost: 45000, lvl: 38, rim: '#e3ac2f', spokes: 6 },
+    { id: 'plasma', name: 'Plasma Rings', cost: 90000, lvl: 50, rim: '#a45bff', spokes: 10, glow: true }, // (keep a glowing one last: 21-gfx.js warms it up)
   ],
   spoiler: [
     { id: 'none', name: 'None', cost: 0, lvl: 1 },
     { id: 'duck', name: 'Ducktail', cost: 1200, lvl: 1 },
     { id: 'gt', name: 'GT Wing', cost: 3600, lvl: 3 },
     { id: 'swan', name: 'Swan-Neck Wing', cost: 9600, lvl: 8 },
+    { id: 'attack', name: 'Time-Attack Wing', cost: 36000, lvl: 28 },
   ],
   kit: [
     { id: 'stock', name: 'Stock', cost: 0, lvl: 1 },
@@ -1031,6 +1048,9 @@ const PARTS = {
     { id: 'lime', name: 'Toxic Lime', color: '#7dff3a', cost: 2000, lvl: 3 },
     { id: 'violet', name: 'Ultraviolet', color: '#8f5bff', cost: 2800, lvl: 5 },
     { id: 'rainbow', name: 'Rainbow Cycle', color: '#ffffff', cost: 12800, lvl: 11 },
+    { id: 'amber', name: 'Amber Haze', color: '#ffa21f', cost: 14000, lvl: 14 },
+    { id: 'red', name: 'Redline', color: '#ff2a2a', cost: 18000, lvl: 20 },
+    { id: 'whitehot', name: 'White Hot', color: '#eef4ff', cost: 26000, lvl: 30 },
   ],
   decal: [
     { id: 'none', name: 'Clean', cost: 0, lvl: 1 },
@@ -1039,6 +1059,8 @@ const PARTS = {
     { id: 'flames', name: 'Hot Flames', cost: 3000, lvl: 3 },
     { id: 'checker', name: 'Checkered', cost: 4400, lvl: 6 },
     { id: 'bolt', name: 'Lightning', cost: 6800, lvl: 9 },
+    { id: 'camo', name: 'Street Camo', cost: 16000, lvl: 17 },
+    { id: 'circuit', name: 'Circuit Board', cost: 40000, lvl: 33 },
   ],
 };
 const PERF = {
@@ -1065,6 +1087,7 @@ function statsFor(e) {
     hp: 420 * [1, 1.35, 1.75, 2.2, 3][r], mass: [1, 1.05, 1.1, 1.18, 1.3][r],
   };
   const m = (PARTS.body.find(b => b.id === e.body) || PARTS.body[0]).mul;
+  if (m.gravel) st.gravel = true; // (keeps its grip on dirt and grass)
   st.top *= m.top; st.nTop *= m.top; st.accel *= m.accel; st.grip *= m.grip; st.hp *= m.hp; st.mass *= m.mass;
   return st;
 }
@@ -1101,7 +1124,10 @@ const WEAPONS = [
 ];
 const W = {}; for (const w of WEAPONS) W[w.id] = w;
 const ARMOR_PRICE = 800;
-const MAX_LEVEL = 30;
+// Levels: how many there are, the XP each one takes, the cash bonus for reaching it, and your rank's name
+const MAX_LEVEL = 60, LEVEL_BONUS = 500; // (the bonus is this times the level)
+const RANKS = [[1, 'Rookie'], [5, 'Street Racer'], [10, 'Getaway Driver'], [15, 'Outlaw'], [20, 'Road Captain'], [25, 'Kingpin'], [30, 'Legend'], [35, 'Phantom'], [40, 'Crime Lord'], [45, 'Road King'], [50, 'Mastermind'], [55, 'Untouchable'], [60, 'Polyroad Icon']];
+const rankOf = l => RANKS.reduce((r, [n, name]) => l >= n ? name : r, '');
 const xpNeed = l => 100 + (l - 1) * 80;
 
 /* =====================================================================
@@ -1140,7 +1166,7 @@ function mergeSave(d) {
   const strs = (a, n) => Array.isArray(a) ? a.filter(s => typeof s === 'string').slice(0, n) : [];
   out.arms = obj(d.arms); out.arms = { tier: obj(out.arms.tier), mods: strs(out.arms.mods, 200), eq: obj(out.arms.eq) };
   out.gear = obj(d.gear); out.gear = { owned: strs(out.gear.owned, 40), eq: obj(out.gear.eq) };
-  out.camp = Number.isInteger(d.camp) ? Math.max(0, Math.min(5, d.camp)) : 0;
+  out.camp = Number.isInteger(d.camp) ? Math.max(0, Math.min(10, d.camp)) : 0;
   out.scores = {}; for (const [k, v] of Object.entries(obj(d.scores))) if (v && typeof v === 'object' && /^[SABCD]$/.test(v.grade) && isFinite(v.time)) out.scores[k.slice(0, 16)] = { grade: v.grade, time: +v.time, runs: Number.isInteger(v.runs) ? v.runs : 1 };
   out.homes = obj(d.homes); out.homes = { owned: strs(out.homes.owned, 20), home: typeof out.homes.home === 'string' ? out.homes.home : null };
   out.fleet = Array.isArray(d.fleet) ? d.fleet.filter(f => f && typeof f === 'object' && typeof f.id === 'string' && typeof f.kind === 'string' && typeof f.at === 'string').slice(0, 60).map(f => ({ id: f.id.slice(0, 24), kind: f.kind.slice(0, 16), at: f.at.slice(0, 16), s: Number.isInteger(f.s) ? Math.max(0, Math.min(2, f.s)) : 0, color: typeof f.color === 'string' ? f.color.slice(0, 9) : '#e63946',
@@ -4490,7 +4516,7 @@ function updatePlaneFlight(dt) {
   if (P.y > 900) { P.y = 900; P.pitch = Math.min(P.pitch, 0); }
   syncPlanePlayer(dt);
   planeGun(dt, live);
-  audioSet(0.25 + P.thr * 0.75, 0.3 + P.thr * 0.7, 0, clamp(P.spd / T0.top, 0, 1));
+  planeSound(T0, P.thr, Math.abs(P.spd), dt);
   SAVE.stats.dist += Math.abs(P.spd) * dt;
 }
 function syncPlanePlayer(dt) {
@@ -5446,6 +5472,12 @@ function spawnSoldier(x, z, weapon, hx, hz) {
   Object.assign(p, { state: 'soldier', soldier: true, speed: 4, hx: hx === undefined ? x : hx, hz: hz === undefined ? z : hz, losT: Math.random() * 0.4, wpT: 0 });
   OPS.soldiers.push(p); return p;
 }
+// a rocket from a soldier: slow enough to sidestep, so keep moving
+function enemyRocket(p, x, z) {
+  const y = p.y + 1.5, k = Math.hypot(player.x - x, player.z - z) / 45, dx = player.x + mrr(-k, k) * 1.4 - x, dy = player.y + 0.9 - y, dz = player.z + mrr(-k, k) * 1.4 - z, L = Math.hypot(dx, dy, dz) || 1;
+  fireProjectile('rocket', x + dx / L, y + dy / L, z + dz / L, dx / L * 38, dy / L * 38, dz / L * 38, p, 75, 5);
+  showMuzzle(x, y, z); boomSound(x, z, false);
+}
 function soldierUpdate(p, dt) {
   p.aim = false; p.amp = 0;
   const d3 = Math.hypot(player.x - p.x, player.y - p.y, player.z - p.z), home = Math.hypot(p.hx - p.x, p.hz - p.z);
@@ -5457,7 +5489,8 @@ function soldierUpdate(p, dt) {
     const ang = Math.atan2(player.x - p.x, player.z - p.z); p.yaw += angDiff(p.yaw, ang) * (1 - Math.exp(-10 * dt));
     if (!p.still && d3 > (p.keepD || 30) && home < leash && player.mode === 'foot') { p.x += Math.sin(ang) * (p.speed || 3) * dt; p.z += Math.cos(ang) * (p.speed || 3) * dt; p.amp = 0.7; p.phase += dt * 14; }
     p.aim = true; p.aimPitch = 0; p.fireT -= dt;
-    if (p.fireT <= 0) { p.fireT = cw.rate * mrr(1, 1.8); const hx = p.x + Math.sin(p.yaw) * 0.6, hz = p.z + Math.cos(p.yaw) * 0.6; showMuzzle(hx, p.y + 1.45, hz); copShot(hx, p.y + 1.45, hz, Math.min(d3, cw.range - 1), p.weapon, p.acc || 0.22); }
+    if (p.fireT <= 0) { p.fireT = cw.rate * mrr(1, 1.8); const hx = p.x + Math.sin(p.yaw) * 0.6, hz = p.z + Math.cos(p.yaw) * 0.6; if (cw.rocket && d3 > 9) enemyRocket(p, hx, hz); else { showMuzzle(hx, p.y + 1.45, hz); copShot(hx, p.y + 1.45, hz, Math.min(d3, cw.range - 1), cw.rocket ? 'pistol' : p.weapon, p.acc || 0.22); } }
+    if (p.rkt && d3 > 9) { p.rktT -= dt; if (p.rktT <= 0) { p.rktT = p.rkt * mrr(0.8, 1.3); enemyRocket(p, p.x + Math.sin(p.yaw) * 0.6, p.z + Math.cos(p.yaw) * 0.6); } }
   } else if (p.assault && grp.alert && !p.still && !player.dead && home < leash) {
     // can't see you but knows you're here: close in
     if (moveToward(p, player.x, player.z, (p.speed || 3) * 0.9, dt) > 1) { p.amp = 0.7; p.phase += dt * 13; }
@@ -5625,19 +5658,30 @@ function opsBlips() {
 
 /* ---- 19-campaign.js ---- */
 /* =====================================================================
-   Campaign: Operation Ironclad. Five levels after the military missions,
-   each in a different part of the map, unlocked one after another from
-   the mission boards at Fort Redrock and Camp Frostbite. Enemies come in
-   waves and get tougher level by level: grunts, riflemen, armored heavies,
-   snipers, gun trucks, tanks, and a commander at the end. Clearing a
-   level unlocks better guns and gear at the Armory (62-arms.js); your
-   money, guns and gear carry over from level to level.
+   Campaign: ten levels after the military missions, each in a different
+   part of the map, unlocked one after another from the mission boards at
+   Fort Redrock and Camp Frostbite: Operation Ironclad (1 to 5) and then
+   Operation Blackout (6 to 10). Enemies come in waves and get tougher
+   level by level: grunts, riflemen, armored heavies, snipers, elites,
+   rocketeers, gun trucks, tanks, and a boss at the end of each half.
+   Clearing a level unlocks better guns and gear at the Armory
+   (62-arms.js); your money, guns and gear carry over from level to level.
+
+   Numbers to change: ENEMY (health, aim, speed) and CAMP_LEVELS. In a
+   level, waves is what comes and how many, c the middle of the fight,
+   start where you're dropped, ring how wide it spreads, trucks and tanks
+   where they stand, cover the sandbags put down for it (x, z from the
+   middle; they're cleared away afterwards), area a box the enemy must
+   start in (instead of anywhere around the middle), reward the cash and XP.
    ===================================================================== */
 const ENEMY = {
   g: { name: 'Grunt', hp: 70, weapons: ['pistol', 'smg'], acc: 0.2, sight: 90, speed: 3.2 },
   r: { name: 'Rifleman', hp: 100, weapons: ['rifle'], acc: 0.24, sight: 110, speed: 3 },
   h: { name: 'Heavy', hp: 240, weapons: ['heavy'], acc: 0.22, sight: 80, speed: 2.2, look: { shirt: '#2e3240', sleeve: '#2e3240', pants: '#1d2028', vest: '#111317', hat: '#111317' } },
   s: { name: 'Sniper', hp: 80, weapons: ['esniper'], acc: 0.45, sight: 210, still: true, look: { shirt: '#6b6a4a', sleeve: '#6b6a4a', vest: '#4a4a32', hat: '#4a4a32' } },
+  e: { name: 'Elite', hp: 165, weapons: ['elite'], acc: 0.3, sight: 135, speed: 3.8, look: { shirt: '#17181c', sleeve: '#17181c', pants: '#101114', vest: '#6d1230', hat: '#17181c' } },
+  x: { name: 'Rocketeer', hp: 130, weapons: ['erocket'], acc: 0.25, sight: 160, speed: 2.4, keepD: 48, look: { shirt: '#8a4a12', sleeve: '#8a4a12', pants: '#2a1c10', vest: '#2a1c10', hat: '#ff9a2e' } },
+  v: { name: 'General Voss', hp: 2600, weapons: ['boss'], acc: 0.32, sight: 160, speed: 3, boss: true, rocket: 6, look: { shirt: '#101114', sleeve: '#6d1230', pants: '#101114', vest: '#101114', hat: '#ff3b6b' } },
   b: { name: 'Commander Kade', hp: 1600, weapons: ['boss'], acc: 0.3, sight: 140, speed: 2.6, boss: true, look: { shirt: '#7a1f2b', sleeve: '#1d2028', pants: '#1d2028', vest: '#1d2028', hat: '#7a1f2b' } },
 };
 const CAMP_LEVELS = [
@@ -5653,17 +5697,46 @@ const CAMP_LEVELS = [
   { name: 'Airfield Assault', where: 'Velocity Isle', c: [150, 2170], start: [15, 2150], ring: 90, reward: { c: 50000, xp: 3500 }, unlock: 'the Ironclad medal',
     tanks: [[-10, 2222, Math.PI], [330, 2222, Math.PI]], waves: [{ r: 10, h: 4 }, { h: 6, s: 4, r: 6 }, { h: 8, r: 8 }, { b: 1, h: 4, s: 3 }],
     desc: 'The final push: take back the airport from two tanks, four waves and Commander Kade himself.' },
+  // Operation Blackout: General Voss's private army
+  { name: 'Salt Flat Showdown', where: 'Salt Flats', c: [60, 430], start: [60, 560], ring: 75, reward: { c: 65000, xp: 4200 }, unlock: 'Mk IV guns', cover: [[0, 0], [-24, 22], [24, 22], [-30, -18], [30, -18], [0, 48], [0, -40]],
+    trucks: [[10, 390, 0.4], [110, 390, -0.4], [60, 365, 0]], waves: [{ r: 8, e: 3 }, { h: 4, e: 4, s: 2 }, { e: 6, r: 6, x: 2 }],
+    desc: 'Kade had a boss. His elites have rolled three gun trucks onto the salt, with rocketeers behind them. Rockets are slow, so keep moving.' },
+  { name: 'Timberline Ambush', where: 'Timberline Forest', c: [-1300, 280], start: [-1300, 412], ring: 75, reward: { c: 80000, xp: 5000 }, unlock: 'Mk IV gear', cover: [[0, 10], [-28, 0], [28, 0], [0, -34]],
+    waves: [{ e: 5, s: 5 }, { r: 8, x: 3, e: 3 }, { h: 6, s: 4, e: 4 }, { e: 8, x: 3, s: 3 }], desc: 'A hidden camp in the pines, with snipers between the trees. Use the trunks for cover and listen for the rockets.' },
+  { name: 'Mansion Raid', where: 'Hilltop Mansion', c: [60, -1040], start: [60, -905], ring: 72, reward: { c: 100000, xp: 6000 }, unlock: 'Mk V guns', cover: [[0, 70], [-40, 55], [40, 55]],
+    trucks: [[-20, -950, 0], [140, -950, 0]], waves: [{ e: 8, h: 3 }, { x: 4, r: 8, s: 3 }, { h: 8, e: 5 }, { e: 8, x: 2, h: 3 }],
+    desc: 'Voss runs the whole thing from the mansion on the hill. Two gun trucks at the front, and his bodyguard inside the walls.' },
+  { name: 'Beach Landing', where: 'Sunset Beach', c: [200, 915], start: [200, 790], ring: 78, reward: { c: 125000, xp: 7500 }, unlock: 'Mk V gear', cover: [[0, -20], [-26, -8], [26, -8], [-50, 6], [50, 6], [0, 18]],
+    tanks: [[140, 935, Math.PI], [260, 935, Math.PI]], waves: [{ r: 12, e: 4 }, { x: 4, e: 6 }, { h: 8, s: 3, e: 3 }, { e: 9, x: 3, h: 2 }],
+    desc: 'His reinforcements are coming ashore behind two tanks. Push them back into the sea.' },
+  { name: 'Blackout at Redrock', where: 'Fort Redrock', c: [1360, -290], start: [1360, -470], ring: 80, area: [1296, 1424, -405, -200], reward: { c: 200000, xp: 10000 }, unlock: 'the Blackout medal', cover: [[0, -140], [-34, -125], [34, -125], [-16, -95], [20, -92], [0, -72]],
+    trucks: [[1335, -350, Math.PI], [1385, -350, Math.PI]], tanks: [[1280, -360, Math.PI], [1440, -360, Math.PI]], waves: [{ e: 10, r: 6 }, { h: 8, x: 4, s: 4 }, { e: 12, x: 4 }, { h: 10, e: 6, s: 4 }, { v: 1, e: 6, x: 3, h: 3 }],
+    desc: 'General Voss has taken Fort Redrock. Five waves, two tanks, two gun trucks, and the General with his own rocket launcher.' },
 ];
-const CAMP = { lvl: null, n: 0, wave: 0, t: 0, between: 0, enemies: [], vehicles: [], alert: false, awayT: 0, gpsT: 0, bossTag: null };
+const CAMP_PARTS = [[1, 'Operation Ironclad'], [6, 'Operation Blackout']]; // which level each half starts at
+const CAMP = { cover: null, lvl: null, n: 0, wave: 0, t: 0, between: 0, enemies: [], vehicles: [], alert: false, awayT: 0, gpsT: 0, bossTag: null };
 // a little cover at the levels that have none of their own
 for (const [x, z] of [[850, 560], [820, 500], [880, 500], [-650, -620], [-620, -680], [-680, -680], [110, 2150], [190, 2150], [150, 2185]]) {
   const B = newBuf(false), y = groundAt(x, z); milSandbags(B, x - 3, x + 3, z - 0.7, z + 0.7, y); milCrates(B, x + 4, z + 2, y);
   const m = new THREE.Mesh(bufGeo(B), VC_MAT); m.castShadow = true; m.receiveShadow = true; addToChunk(m, x, z);
 }
+// sandbags for one level only: put down when it starts and cleared away when it's over
+function campCover(L) {
+  campUncover(); if (!L.cover) return;
+  const B = newBuf(false), n0 = COLS.length;
+  for (const [dx, dz] of L.cover) { const x = L.c[0] + dx, z = L.c[1] + dz, g = groundAt(x, z); if (queryCols(x, z, []).some(c => c.top > g + 0.5 && (c.t === 0 ? x > c.x0 - 3.5 && x < c.x1 + 3.5 && z > c.z0 - 1.5 && z < c.z1 + 1.5 : Math.hypot(x - c.x, z - c.z) < c.r + 3.5))) continue; milSandbags(B, x - 3, x + 3, z - 0.7, z + 0.7, g); milCrates(B, x + 4, z + 2, groundAt(x + 4, z + 2)); }
+  const cols = new Set(COLS.slice(n0)); if (!cols.size) return;
+  const m = new THREE.Mesh(bufGeo(B), VC_MAT); m.castShadow = true; m.receiveShadow = true; scene.add(m); CAMP.cover = { m, cols };
+}
+function campUncover() {
+  const C2 = CAMP.cover; if (!C2) return; CAMP.cover = null; scene.remove(C2.m); C2.m.geometry.dispose();
+  for (let i = COLS.length - 1; i >= 0; i--) if (C2.cols.has(COLS[i])) COLS.splice(i, 1);
+  for (const [k, l] of CGRID) if (l.some(c => C2.cols.has(c))) CGRID.set(k, l.filter(c => !C2.cols.has(c)));
+}
 const campBusy = () => !!(CAMP.lvl || OPS.active || HEIST.active || run);
 function campSpawnPoint(L, minR, maxR) {
   for (let tries = 0; tries < 20; tries++) {
-    const a = Math.random() * TAU, r = mrr(minR, maxR), x = L.c[0] + Math.cos(a) * r, z = L.c[1] + Math.sin(a) * r, g = groundAt(x, z);
+    const a = Math.random() * TAU, r = mrr(minR, maxR), A = L.area, x = A ? mrr(A[0], A[1]) : L.c[0] + Math.cos(a) * r, z = A ? mrr(A[2], A[3]) : L.c[1] + Math.sin(a) * r, g = groundAt(x, z);
     if (g < WATER + 0.5) continue;
     if (queryCols(x, z, []).some(c => c.top > g + 1.5 && (c.t === 0 ? x > c.x0 - 1 && x < c.x1 + 1 && z > c.z0 - 1 && z < c.z1 + 1 : Math.hypot(x - c.x, z - c.z) < c.r + 1))) continue;
     if (Math.hypot(x - player.x, z - player.z) < 25) continue;
@@ -5672,17 +5745,22 @@ function campSpawnPoint(L, minR, maxR) {
   return [L.c[0] + mrr(-10, 10), L.c[1] + mrr(-10, 10)];
 }
 function campSpawnEnemy(type, x, z) {
-  const E = ENEMY[type], L = CAMP.lvl, k = CAMP.n - 1;
+  const E = ENEMY[type], L = CAMP.lvl, k = Math.min(CAMP.n - 1, 6);
   const look = Object.assign(makeOutfit('guard'), { shirt: '#5f6b3a', sleeve: '#5f6b3a', pants: '#4a5230', vest: '#3d4428', hat: '#3d4428' }, E.look || {});
   const p = spawnPed(x, z, { cop: true, gun: true, weapon: mpick(E.weapons), hp: Math.round(E.hp * (1 + 0.08 * k)), outfit: look });
   if (!p) return null;
   Object.assign(p, { state: 'soldier', soldier: true, grp: CAMP, etype: type, hx: L.c[0], hz: L.c[1], leash: L.ring + 100, assault: !E.still, still: !!E.still, sight: E.sight,
-    acc: E.acc * (1 + 0.06 * k), speed: E.speed || 3, keepD: E.still ? 999 : 25, losT: Math.random() * 0.4, wpT: 0 });
+    acc: E.acc * (1 + 0.06 * k), speed: E.speed || 3, keepD: E.still ? 999 : E.keepD || 25, rkt: E.rocket || 0, rktT: 4, losT: Math.random() * 0.4, wpT: 0 });
   CAMP.enemies.push(p);
   return p;
 }
+// there's only room for so many people at once: clear away old bodies, then passers-by, so a wave always turns up in full
+function campRoom(n) {
+  for (const away of [p => p.dead, p => p.blk]) for (let i = PEDS.length - 1; i >= 0 && SLOTS.length < n; i--) if (away(PEDS[i])) removePed(PEDS[i]);
+}
 function campSpawnWave() {
   const L = CAMP.lvl, W2 = L.waves[CAMP.wave];
+  campRoom(Object.values(W2).reduce((a, b) => a + b, 0) + 4);
   CAMP.alert = true;
   for (const type in W2) for (let i = 0; i < W2[type]; i++) {
     const [x, z] = campSpawnPoint(L, type === 's' ? L.ring * 0.9 : L.ring * 0.6, type === 's' ? L.ring * 1.4 : L.ring * 1.1);
@@ -5690,7 +5768,7 @@ function campSpawnWave() {
     if (p && ENEMY[type].boss) CAMP.boss = p;
   }
   const last = CAMP.wave === L.waves.length - 1;
-  banner('WAVE ' + (CAMP.wave + 1) + ' OF ' + L.waves.length, L.name.toUpperCase(), last && W2.b ? 'Commander Kade is here. Take him down.' : last ? 'Last wave!' : 'Hold the area.');
+  banner('WAVE ' + (CAMP.wave + 1) + ' OF ' + L.waves.length, L.name.toUpperCase(), last && CAMP.boss ? ENEMY[CAMP.boss.etype].name + ' is here. Finish this.' : last ? 'Last wave!' : 'Hold the area.');
   blip(520, 0.2, 'square', 0.1);
 }
 function campVehicles(L) {
@@ -5711,9 +5789,9 @@ function campStart(n) {
   // the army drops you off at the edge of the fight
   player.x = L.start[0]; player.z = L.start[1]; player.y = footGround(player.x, player.z, 500); player.vx = player.vy = player.vz = 0; player.swim = false;
   player.yaw = player.camYaw = Math.atan2(L.c[0] - L.start[0], L.c[1] - L.start[1]); snapCam = true;
-  campVehicles(L);
+  campCover(L); campVehicles(L);
   setGPS(L.c[0], L.c[1], L.name);
-  banner('OPERATION ' + n + ' OF 5', L.name.toUpperCase(), L.desc);
+  banner('OPERATION ' + n + ' OF ' + CAMP_LEVELS.length, L.name.toUpperCase(), L.desc);
   hudDirty = true;
 }
 function campEnd(ok, msg) {
@@ -5721,13 +5799,14 @@ function campEnd(ok, msg) {
   const n = CAMP.n;
   for (const p of CAMP.enemies) if (PEDS.includes(p) && !p.dead) removePed(p);
   for (const v of CAMP.vehicles) { v.enemy = false; if (v !== player.veh && VEHICLES.includes(v)) removeVehicle(v); }
-  CAMP.enemies = []; CAMP.vehicles = []; CAMP.lvl = null; CAMP.boss = null;
+  CAMP.enemies = []; CAMP.vehicles = []; CAMP.lvl = null; CAMP.boss = null; campUncover();
   if (CAMP.bossTag) CAMP.bossTag.visible = false;
   clearGPS(); if (!HEIST.active && !OPS.active) $('obj').hidden = true;
   if (ok) {
     const first = n > campDone(); SAVE.camp = Math.max(campDone(), n); SAVE.stats.wins++;
     award(L.reward.c * (first ? 1 : 0.5), L.reward.xp * (first ? 1 : 0.5), 'Operation ' + n);
-    banner(n === 5 ? 'CAMPAIGN COMPLETE' : 'OPERATION ' + n + ' CLEARED', L.name.toUpperCase(), (first ? 'Unlocked: ' + L.unlock + '. ' : '') + (n < 5 ? 'Operation ' + (n + 1) + ' is ready on the mission board.' : 'Operation Ironclad is over. You beat them all.'));
+    const N = CAMP_LEVELS.length, next = CAMP_PARTS.find(p => p[0] === n + 1);
+    banner(n === N ? 'CAMPAIGN COMPLETE' : next ? 'OPERATION IRONCLAD COMPLETE' : 'OPERATION ' + n + ' CLEARED', L.name.toUpperCase(), (first ? 'Unlocked: ' + L.unlock + '. ' : '') + (next ? 'But Kade was only following orders. ' + next[1] + ' is on the mission board.' : n < N ? 'Operation ' + (n + 1) + ' is ready on the mission board.' : 'General Voss is finished. You beat them all.'));
     blip(660, 0.25, 'triangle', 0.16); setTimeout(() => blip(990, 0.35, 'triangle', 0.16), 150);
   } else if (msg !== '') { banner('OPERATION FAILED', L.name.toUpperCase(), (msg || '') + ' Try again from the mission board.'); blip(200, 0.4, 'sawtooth', 0.1); }
   writeSave();
@@ -5755,9 +5834,10 @@ function campTick(dt) {
       }
     } else if (v.fireT <= 0 && d < 90 && !player.dead) { v.fireT = mrr(0.4, 0.8); copShot(v.x, v.y + 3, v.z, d, 'rifle', 0.24); }
   }
-  // the commander's name tag
+  // the boss's name tag
   if (CAMP.boss && !CAMP.boss.dead) {
-    if (!CAMP.bossTag) { CAMP.bossTag = new THREE.Sprite(new THREE.SpriteMaterial({ map: netLabel('COMMANDER KADE', '#ff3b4e', 360, 64, '900 30px Overpass, Arial Black, sans-serif'), depthTest: false, transparent: true })); CAMP.bossTag.renderOrder = 999; scene.add(CAMP.bossTag); }
+    const who = ENEMY[CAMP.boss.etype].name.toUpperCase(); if (CAMP.bossTag && CAMP.bossTag.who !== who) { scene.remove(CAMP.bossTag); CAMP.bossTag.material.map.dispose(); CAMP.bossTag.material.dispose(); CAMP.bossTag = null; }
+    if (!CAMP.bossTag) { CAMP.bossTag = new THREE.Sprite(new THREE.SpriteMaterial({ map: netLabel(who, '#ff3b4e', 360, 64, '900 30px Overpass, Arial Black, sans-serif'), depthTest: false, transparent: true })); CAMP.bossTag.who = who; CAMP.bossTag.renderOrder = 999; scene.add(CAMP.bossTag); }
     const b = CAMP.boss, s = Math.max(0.5, camera.position.distanceTo(b) * 0.035);
     CAMP.bossTag.visible = true; CAMP.bossTag.position.set(b.x, b.y + 2.6, b.z); CAMP.bossTag.scale.set(s * 5.6, s, 1);
   } else if (CAMP.bossTag) CAMP.bossTag.visible = false;
@@ -5772,13 +5852,14 @@ function campTick(dt) {
   if (dc > L.ring + 220) { CAMP.awayT += dt; if (CAMP.awayT > 15) { campEnd(false, 'You left the battle.'); return; } } else CAMP.awayT = 0;
   if (dc > 70) { CAMP.gpsT -= dt; if (CAMP.gpsT <= 0) { CAMP.gpsT = 3; setGPS(L.c[0], L.c[1], L.name); } } else if (GPS.on) clearGPS();
   const total = Object.values(L.waves[CAMP.wave]).reduce((a, b) => a + b, 0);
-  const main = CAMP.awayT > 0 ? 'Get back to the fight! (' + Math.ceil(15 - CAMP.awayT) + ' s)' : CAMP.between > 0 ? 'Wave ' + (CAMP.wave + 1) + ' incoming in ' + Math.ceil(CAMP.between) + ' s' : CAMP.boss && !CAMP.boss.dead ? 'Take down Commander Kade (' + Math.max(0, Math.round(CAMP.boss.hp)) + ' HP)' : live.length ? 'Defeat the enemy (' + live.length + ' left)' : 'Destroy the ' + (L.tanks ? 'tanks' : 'gun trucks');
-  heistObjective('OPERATION ' + CAMP.n + ' · ' + L.name.toUpperCase(), main, 'Wave ' + (CAMP.wave + 1) + ' of ' + L.waves.length + (vehLeft.length ? ' · ' + vehLeft.length + (L.tanks ? ' tank' : ' gun truck') + (vehLeft.length > 1 ? 's' : '') + ' left' : ''), CAMP.between > 0 ? 0 : 1 - live.length / Math.max(1, total));
+  const main = CAMP.awayT > 0 ? 'Get back to the fight! (' + Math.ceil(15 - CAMP.awayT) + ' s)' : CAMP.between > 0 ? 'Wave ' + (CAMP.wave + 1) + ' incoming in ' + Math.ceil(CAMP.between) + ' s' : CAMP.boss && !CAMP.boss.dead ? 'Take down ' + ENEMY[CAMP.boss.etype].name + ' (' + Math.max(0, Math.round(CAMP.boss.hp)) + ' HP)' : live.length ? 'Defeat the enemy (' + live.length + ' left)' : 'Destroy the ' + (L.tanks && L.trucks ? 'tanks and gun trucks' : L.tanks ? 'tanks' : 'gun trucks');
+  heistObjective('OPERATION ' + CAMP.n + ' · ' + L.name.toUpperCase(), main, 'Wave ' + (CAMP.wave + 1) + ' of ' + L.waves.length + (vehLeft.length ? ' · ' + vehLeft.length + (L.tanks && L.trucks ? ' vehicle' : L.tanks ? ' tank' : ' gun truck') + (vehLeft.length > 1 ? 's' : '') + ' left' : ''), CAMP.between > 0 ? 0 : 1 - live.length / Math.max(1, total));
 }
 // the campaign at the top of every mission board
 function campBoardHtml() {
-  let h = '<div class="camp-head"><b>Campaign: Operation Ironclad</b><span>' + campDone() + ' of 5 cleared · guns, gear and cash carry over</span></div>';
+  let h = '';
   CAMP_LEVELS.forEach((L, i) => {
+    const part = CAMP_PARTS.find(p => p[0] === i + 1); if (part) h += '<div class="camp-head"><b>Campaign: ' + part[1] + '</b><span>' + (i ? 'Five harder operations' : campDone() + ' of ' + CAMP_LEVELS.length + ' cleared · guns, gear and cash carry over') + '</span></div>';
     const n = i + 1, done = campDone() >= n, open = n <= campDone() + 1;
     const status = done ? '<span class="h-st" style="color:#9ccf4a">Cleared · play again for half pay</span>' : open ? '<span class="h-st" style="color:#ffd23f">Ready · unlocks ' + L.unlock + '</span>' : '<span class="h-st" style="color:#ffb3bc">Clear Operation ' + (n - 1) + ' first</span>';
     h += '<button class="heist camp" data-camp="' + n + '"' + (open ? '' : ' disabled style="opacity:.55;cursor:not-allowed"') + '><b>' + n + '. ' + L.name + '</b><span class="h-pay">' + fmtMoney(L.reward.c) + ' · ' + L.reward.xp + ' XP</span><span class="h-d">' + L.where + ' · ' + L.waves.length + ' waves · ' + L.desc + '</span>' + status + '</button>';
@@ -5898,29 +5979,16 @@ function audioInit() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)(); AUD.ctx = ctx;
     const master = ctx.createGain(); master.gain.value = AUD.on ? 0.5 : 0; master.connect(ctx.destination); AUD.master = master;
-    const eg = ctx.createGain(); eg.gain.value = 0; const ef = ctx.createBiquadFilter(); ef.type = 'lowpass'; ef.frequency.value = 900;
-    const o1 = ctx.createOscillator(); o1.type = 'sawtooth'; const o2 = ctx.createOscillator(); o2.type = 'square';
-    const g2 = ctx.createGain(); g2.gain.value = 0.35;
-    o1.connect(ef); o2.connect(g2); g2.connect(ef); ef.connect(eg); eg.connect(master); o1.start(); o2.start();
-    AUD.o1 = o1; AUD.o2 = o2; AUD.eg = eg; AUD.ef = ef;
     const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     AUD.noise = nb;
     const ns = ctx.createBufferSource(); ns.buffer = nb; ns.loop = true;
-    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = 0.8;
-    const sg = ctx.createGain(); sg.gain.value = 0; ns.connect(bp); bp.connect(sg); sg.connect(master); ns.start(); AUD.sg = sg;
+    ns.start();
     const wf = ctx.createBiquadFilter(); wf.type = 'lowpass'; wf.frequency.value = 400; const wg = ctx.createGain(); wg.gain.value = 0; ns.connect(wf); wf.connect(wg); wg.connect(master); AUD.wg = wg;
     const so = ctx.createOscillator(); so.type = 'triangle'; so.frequency.value = 700; const sgn = ctx.createGain(); sgn.gain.value = 0; so.connect(sgn); sgn.connect(master); so.start(); AUD.siren = so; AUD.sirenG = sgn;
+    try { engineGraph(); } catch (e) { ES.G = null; } // engines, tyres, nitro... (22-enginesound.js)
   } catch (e) { AUD.ctx = null; }
 }
-function audioSet(rpm, load, skid, wind) {
-  if (!AUD.ctx) return; const t = AUD.ctx.currentTime;
-  AUD.o1.frequency.setTargetAtTime(45 + rpm * 150, t, 0.05); AUD.o2.frequency.setTargetAtTime(22 + rpm * 75, t, 0.05);
-  AUD.ef.frequency.setTargetAtTime(500 + load * 1400 + rpm * 600, t, 0.08);
-  AUD.eg.gain.setTargetAtTime(load < 0 ? 0 : 0.05 + load * 0.07, t, 0.08);
-  AUD.sg.gain.setTargetAtTime(skid * 0.12, t, 0.05);
-  AUD.wg.gain.setTargetAtTime(wind * 0.18, t, 0.2);
-}
-function audioQuiet() { if (!AUD.ctx) return; const t = AUD.ctx.currentTime; AUD.eg.gain.setTargetAtTime(0, t, 0.1); AUD.sg.gain.setTargetAtTime(0, t, 0.05); AUD.wg.gain.setTargetAtTime(0, t, 0.1); AUD.sirenG.gain.setTargetAtTime(0, t, 0.1); }
+function audioQuiet() { if (!AUD.ctx) return; const t = AUD.ctx.currentTime; engineQuiet(); AUD.wg.gain.setTargetAtTime(0, t, 0.1); AUD.sirenG.gain.setTargetAtTime(0, t, 0.1); }
 function sirenSet(vol, t) { if (!AUD.ctx) return; const c = AUD.ctx.currentTime; AUD.sirenG.gain.setTargetAtTime(vol * 0.07, c, 0.1); AUD.siren.frequency.setTargetAtTime(650 + Math.sin(t * 3.2) * 250, c, 0.05); }
 function blip(freq, dur, type, vol) {
   if (!AUD.ctx || !AUD.on) return;
@@ -5945,10 +6013,13 @@ function noiseBurst(dur, freq, vol, q) {
 const hearVol = (x, z, range) => clamp(1 - Math.hypot(x - camera.position.x, z - camera.position.z) / range, 0, 1);
 function gunSound(w, x, z) { const v = hearVol(x, z, 220); if (v <= 0) return; noiseBurst(w && w.id === 'sniper' ? 0.5 : w && w.id === 'shotgun' ? 0.35 : 0.14, 3000, 0.28 * v); thud(0.18 * v); }
 function boomSound(x, z, big) { const v = hearVol(x, z, 500); if (v <= 0) return; noiseBurst(big ? 1.6 : 1.0, 1200, 0.6 * v); thud(0.6 * v); }
-function hornSound(x, z) {
+// two notes together through a metal trumpet; big trucks and buses have a deep one, little cars a high one
+function hornSound(x, z, kind) {
   const v = hearVol(x, z, 90); if (v <= 0 || !AUD.ctx || !AUD.on) return;
-  const c = AUD.ctx, t = c.currentTime;
-  for (const f of [392, 494]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(0.04 * v, t); g.gain.setValueAtTime(0.04 * v, t + 0.3); g.gain.exponentialRampToValueAtTime(0.001, t + 0.4); o.connect(g); g.connect(AUD.master); o.start(t); o.stop(t + 0.42); }
+  const c = AUD.ctx, t = c.currentTime, big = ['bus', 'boxtruck', 'armored', 'tank', 'monster'].includes(kind), small = ['bike', 'dirtbike', 'atv', 'kei', 'hatch'].includes(kind), d = big ? 0.6 : 0.36;
+  const f1 = c.createBiquadFilter(), g = c.createGain(); f1.type = 'peaking'; f1.frequency.value = big ? 620 : 1500; f1.gain.value = 9; f1.Q.value = 0.9; f1.connect(g); g.connect(AUD.master);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.035 * v, t + 0.02); g.gain.setValueAtTime(0.035 * v, t + d); g.gain.exponentialRampToValueAtTime(0.0005, t + d + 0.09);
+  for (const f of big ? [147, 185, 220] : small ? [494, 587] : [349, 440]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(f1); o.start(t); o.stop(t + d + 0.1); }
 }
 function setSound(on) { AUD.on = on; SAVE.sound = on; if (AUD.master) AUD.master.gain.value = on ? 0.5 : 0; $('btnSound').textContent = 'Sound: ' + (on ? 'on' : 'off'); queueSave(); }
 
@@ -6343,6 +6414,255 @@ function gfxFrame(rdt, t) {
   if (state === 'play' && GFX.lvl >= 2 && !GFX.slowTold) { GFX.acc += rdt; GFX.frames++; if (GFX.acc > 8) { if (GFX.acc / GFX.frames > 1 / 28) { GFX.slowT++; if (GFX.slowT >= 2) { GFX.slowTold = true; toast('The game is running slowly. Try a lower Graphics setting in the pause menu (Esc).', 6); } } else GFX.slowT = 0; GFX.acc = 0; GFX.frames = 0; } }
 }
 
+/* ---- 22-enginesound.js ---- */
+/* =====================================================================
+   Engine sounds. Nothing is downloaded: every engine is worked out here
+   from how it really fires. Each cylinder's bang is one short pulse; an
+   engine with more cylinders fires more often, a big V8 fires unevenly
+   (that's its burble), a diesel knocks. The pulses are looped at three
+   engine speeds, blended as the revs rise, then sent through "pipes"
+   (filters that ring at fixed notes, plus a short echo).
+   On top of that: a gearbox that changes up and down, turbo whistle and
+   blow-off, pops when you lift off, a supercharger, nitro hiss, tyre
+   squeal, road noise, the starter motor, and the engines of the nearest
+   other cars, left or right of you and falling in pitch as they pass.
+
+   Numbers to change: SOUND_LOOK (how loud each part is) and ENGINES (each
+   engine). ENGINE_OF says which vehicle has which engine.
+   ===================================================================== */
+const SOUND_LOOK = { all: 0.36, engine: 1, others: 1, tyres: 1, road: 1, wind: 1, nitro: 1, pops: 1, turbo: 1 }; // 0 = off, 1 = normal, 2 = twice as loud (all: everything together)
+
+// n: cylinders. idle, red: revs per minute standing still and flat out. gears. bank: how hard each cylinder in turn is heard.
+// late: some cylinders' bangs arrive a little late (long exhaust pipes on one side). rough: how uneven it is.
+// pipes: [note in Hz, how strongly it rings in dB, how narrow]. dull, sharp: tone off and on the throttle (Hz). grit: roar at full throttle.
+const ENGINES = {
+  i3:      { n: 3, idle: 950, red: 6900, gears: 5, bank: [1, 0.8, 0.92], rough: 0.08, pipes: [[120, 5, 1.2], [310, 5, 1.4], [900, 3, 1.2]], dull: 900, sharp: 3600, grit: 1.4, vol: 0.8 },
+  i4:      { n: 4, idle: 850, red: 6500, gears: 5, bank: [1, 0.84, 0.95, 0.8], rough: 0.08, pipes: [[95, 6, 1.1], [240, 5, 1.4], [680, 3, 1.3]], dull: 850, sharp: 3800, grit: 1.5, vol: 0.85 },
+  i4s:     { n: 4, idle: 950, red: 7600, gears: 6, bank: [1, 0.78, 0.95, 0.74], rough: 0.09, pipes: [[110, 6, 1.1], [300, 6, 1.3], [1100, 4, 1.2]], dull: 1000, sharp: 5200, grit: 2.2, vol: 0.95, pops: 0.4 },
+  rally:   { n: 4, idle: 1050, red: 7600, gears: 6, bank: [1, 0.62, 1, 0.62], late: [0, 0.16, 0, 0.16], rough: 0.09, pipes: [[88, 7, 1.1], [210, 6, 1.3], [760, 4, 1.2]], dull: 1000, sharp: 5000, grit: 2.8, vol: 1.05, turbo: 1, flutter: true, pops: 1, whine: 0.7 },
+  boxer:   { n: 4, idle: 900, red: 6200, gears: 5, bank: [1, 0.7, 1, 0.7], late: [0, 0.12, 0, 0.12], rough: 0.1, pipes: [[105, 7, 1.1], [260, 6, 1.4], [900, 4, 1.2]], dull: 1000, sharp: 4600, grit: 2.4, vol: 0.95, pops: 0.3 },
+  v6:      { n: 6, idle: 720, red: 6200, gears: 6, bank: [1, 0.86, 0.95, 0.9, 1, 0.84], rough: 0.05, pipes: [[80, 6, 1], [190, 5, 1.2], [520, 3, 1.2]], dull: 750, sharp: 3200, grit: 1.4, vol: 0.85 },
+  v6t:     { n: 6, idle: 760, red: 6600, gears: 6, bank: [1, 0.82, 0.95, 0.86, 1, 0.8], rough: 0.06, pipes: [[90, 6, 1], [230, 5, 1.2], [780, 4, 1.2]], dull: 900, sharp: 4400, grit: 2, vol: 0.95, turbo: 0.6, pops: 0.3 },
+  flat6:   { n: 6, idle: 900, red: 8200, gears: 6, bank: [1, 0.88, 0.96, 0.9, 1, 0.86], rough: 0.05, pipes: [[130, 5, 1], [390, 6, 1.2], [1400, 5, 1.3]], dull: 1100, sharp: 6400, grit: 2.2, vol: 0.95, pops: 0.5 },
+  v8:      { n: 8, idle: 680, red: 6200, gears: 5, bank: [1, 0.55, 1, 1, 0.55, 1, 0.55, 0.55], late: [0, 0.3, 0, 0, 0.3, 0, 0.3, 0.3], rough: 0.09, pipes: [[58, 8, 1], [125, 7, 1.1], [330, 4, 1.2], [1500, 2, 1]], dull: 800, sharp: 3900, grit: 2.8, vol: 1.1, pops: 0.7 },
+  v8q:     { n: 8, idle: 620, red: 5200, gears: 4, bank: [1, 0.7, 1, 1, 0.7, 1, 0.7, 0.7], late: [0, 0.22, 0, 0, 0.22, 0, 0.22, 0.22], rough: 0.07, pipes: [[55, 7, 1], [118, 6, 1.1], [280, 3, 1.2]], dull: 560, sharp: 2300, grit: 1.5, vol: 0.9 },
+  blown:   { n: 8, idle: 780, red: 6800, gears: 4, bank: [1, 0.45, 1, 1, 0.45, 1, 0.45, 0.45], late: [0, 0.34, 0, 0, 0.34, 0, 0.34, 0.34], rough: 0.15, pipes: [[62, 9, 1], [140, 7, 1.1], [420, 5, 1.2], [1800, 4, 1]], dull: 1100, sharp: 5200, grit: 3.8, vol: 1.2, blower: 1, pops: 0.9 },
+  v10:     { n: 10, idle: 950, red: 8800, gears: 7, bank: [1, 0.86, 0.96, 0.9, 1, 0.84, 0.98, 0.88, 1, 0.86], rough: 0.045, pipes: [[165, 5, 1], [470, 6, 1.1], [1300, 5, 1.2], [3200, 3, 1]], dull: 1300, sharp: 8000, grit: 2.6, vol: 1.05, pops: 1 },
+  v12:     { n: 12, idle: 820, red: 8400, gears: 7, bank: [1, 0.92, 0.97, 0.93, 1, 0.9], rough: 0.03, pipes: [[150, 5, 1], [430, 6, 1.1], [1150, 5, 1.2], [2800, 3, 1]], dull: 1100, sharp: 7400, grit: 2.1, vol: 1, pops: 0.6 },
+  v12t:    { n: 12, idle: 900, red: 9000, gears: 7, bank: [1, 0.86, 0.96, 0.9, 1, 0.84], rough: 0.04, pipes: [[140, 6, 1], [400, 6, 1.1], [1350, 5, 1.2], [3400, 4, 1]], dull: 1300, sharp: 8600, grit: 3, vol: 1.1, turbo: 0.9, pops: 0.9, whine: 0.4 },
+  w16:     { n: 16, idle: 780, red: 7000, gears: 7, bank: [1, 0.72, 0.92, 0.8, 1, 0.74, 0.94, 0.78], late: [0, 0.2, 0, 0.2, 0, 0.2, 0, 0.2], rough: 0.05, pipes: [[95, 7, 1], [250, 6, 1.1], [820, 4, 1.2], [2400, 3, 1]], dull: 1000, sharp: 5800, grit: 2.8, vol: 1.1, turbo: 1, pops: 0.6 },
+  f10:     { n: 10, idle: 3200, red: 15500, gears: 7, bank: [1, 0.9, 0.97, 0.93, 1], rough: 0.03, pipes: [[380, 5, 1], [1050, 6, 1.1], [2600, 5, 1.1], [5200, 3, 1]], dull: 2600, sharp: 11000, grit: 3, vol: 0.95, pops: 0.8, whine: 1 },
+  diesel:  { n: 6, idle: 640, red: 2900, gears: 6, bank: [1, 0.9, 0.96, 0.88, 1, 0.86], rough: 0.08, pipes: [[70, 7, 1], [160, 5, 1.2], [420, 3, 1.2]], dull: 900, sharp: 2400, grit: 1.8, vol: 1, knock: 0.5, turbo: 0.7 },
+  tank:    { n: 12, idle: 600, red: 2500, gears: 4, bank: [1, 0.8, 0.95, 0.75, 1, 0.8], rough: 0.12, pipes: [[48, 9, 1], [110, 7, 1.1], [300, 4, 1.2]], dull: 900, sharp: 2200, grit: 2.6, vol: 1.2, knock: 0.35, turbo: 0.5, tracks: 1 },
+  bike:    { n: 4, idle: 1350, red: 13000, gears: 6, bank: [1, 0.82, 0.94, 0.86], rough: 0.06, pipes: [[210, 5, 1], [620, 6, 1.2], [1900, 5, 1.2], [4000, 2, 1]], dull: 1500, sharp: 8200, grit: 2.2, vol: 0.9, pops: 0.5 },
+  single:  { n: 1, idle: 1500, red: 9200, gears: 5, rough: 0.12, pipes: [[130, 7, 1.1], [360, 6, 1.3], [1200, 4, 1.2]], dull: 1400, sharp: 4800, grit: 2.6, vol: 0.95, pops: 0.5 },
+  marine:  { n: 8, idle: 700, red: 5000, gears: 1, bank: [1, 0.6, 1, 1, 0.6, 1, 0.6, 0.6], late: [0, 0.3, 0, 0, 0.3, 0, 0.3, 0.3], rough: 0.09, pipes: [[60, 8, 1], [130, 6, 1.1], [380, 3, 1.2]], dull: 700, sharp: 2500, grit: 2.2, vol: 1, water: 1 },
+  jetski:  { n: 3, idle: 1500, red: 7800, gears: 1, bank: [1, 0.8, 0.9], rough: 0.1, pipes: [[150, 6, 1.1], [420, 5, 1.3], [1300, 3, 1.2]], dull: 1000, sharp: 3200, grit: 2, vol: 0.9, water: 1 },
+  prop:    { n: 6, idle: 700, red: 2700, gears: 1, bank: [1, 0.85, 0.95, 0.9, 1, 0.82], rough: 0.1, pipes: [[75, 8, 1], [170, 6, 1.1], [420, 4, 1.2]], dull: 900, sharp: 2600, grit: 2.2, vol: 1.05 },
+  warbird: { n: 12, idle: 650, red: 3000, gears: 1, bank: [1, 0.7, 0.95, 0.75, 1, 0.7], late: [0, 0.2, 0, 0.2, 0, 0.2], rough: 0.09, pipes: [[70, 8, 1], [185, 7, 1.1], [520, 5, 1.2]], dull: 1100, sharp: 3600, grit: 2.8, vol: 1.15, blower: 0.5 },
+  jet:     { jet: true, idle: 1, red: 2, gears: 1, vol: 1 },
+  ev:      { ev: true, idle: 0, red: 1, gears: 1, vol: 0.8 },
+};
+const ENGINE_OF = { sedan: 'i4', hatch: 'i4', taxi: 'i4', police: 'v6t', pickup: 'v8', van: 'diesel', armored: 'diesel', bus: 'diesel', boxtruck: 'diesel', tank: 'tank', sport: 'flat6', muscle: 'v8', suv: 'v6', supercar: 'v10',
+  limo: 'v8q', buggy: 'boxer', hyper: 'w16', bike: 'bike', dirtbike: 'single', atv: 'single', speedboat: 'marine', racerboat: 'marine', jetski: 'jetski' }; // (the newer cars add theirs in 34-showroom.js)
+const COUPE_ENGINES = ['i4', 'i4s', 'flat6', 'v8', 'v10']; // the Polyroad Coupe's engine upgrades: every stage sounds different
+// which engine a vehicle has (your own car: what you've fitted in the garage)
+function engineOf(v) {
+  if (v.kind !== 'personal') return ENGINE_OF[v.kind] || 'i4';
+  const e = v.netLook || SAVE.eq; return e.body && e.body !== 'coupe' ? ENGINE_OF[e.body] || 'i4' : COUPE_ENGINES[v.netLook ? 1 : e.engine | 0] || 'i4';
+}
+
+/* ---------- Building the sound of an engine ---------- */
+const ENG_RATE = 32000, ENG_LOOPS = {};
+// one loop: many turns of the engine at a steady speed, every bang a little different, joined up without a click
+function engineLoop(ctx, id, rpm) {
+  const key = id + Math.round(rpm), had = ENG_LOOPS[key]; if (had) return had;
+  const E = ENGINES[id], turn = 120 / rpm, turns = Math.max(4, Math.round(1.5 / turn)), len = Math.round(turns * turn * ENG_RATE), D = new Float32Array(len), R = mulberry(id.length * 977 + Math.round(rpm)), gap = turn / E.n;
+  const rise = clamp(gap * 0.1, 0.00022, 0.0022) * ENG_RATE, fall = rise * 3.4, hiss = rise * 2.4, span = Math.min(len, Math.ceil(fall * 8));
+  for (let t = 0; t < turns; t++) for (let c = 0; c < E.n; c++) {
+    const b = E.bank ? E.bank[c % E.bank.length] : 1, late = E.late ? E.late[c % E.late.length] : 0, a = b * (1 + (R() - 0.5) * 2 * E.rough), at = (t * turn + (c + late + (R() - 0.5) * E.rough * 0.5) * gap) * ENG_RATE, i0 = Math.floor(at), fr = at - i0;
+    let nz = 0;
+    for (let k = 1; k < span; k++) {
+      const s = k - fr, u = s / rise, w = s / fall, i = (i0 + k + len) % len; nz = nz * 0.35 + (R() - 0.5) * 0.65;
+      D[i] += a * (u * Math.exp(1 - u) - 0.42 * w * Math.exp(1 - w) + nz * 1.1 * Math.exp(-s / hiss));
+    }
+    if (E.knock) for (let k = 0; k < 260; k++) D[(i0 + k + len) % len] += a * E.knock * Math.exp(-k / 38) * (Math.sin(k * 0.46) + 0.6 * Math.sin(k * 0.71 + 1)) * (0.7 + R() * 0.6); // a diesel's rattle
+  }
+  let m = 0, p = 0; for (let i = 0; i < len; i++) m += D[i]; m /= len; for (let i = 0; i < len; i++) { D[i] -= m; p += D[i] * D[i]; }
+  const g = 0.2 / Math.sqrt(p / len || 1); for (let i = 0; i < len; i++) D[i] = Math.tanh(D[i] * g * 1.1);
+  const buf = ctx.createBuffer(1, len, ENG_RATE); buf.getChannelData(0).set(D); return ENG_LOOPS[key] = buf;
+}
+const engineRefs = E => { const lo = E.idle * 1.35, hi = E.red * 0.86; return [lo, Math.sqrt(lo * hi), hi]; }; // the three speeds it's looped at
+const ENG_BITS = {};
+function engBits(ctx) { // sounds every engine shares: the pipe's echo, tyre squeal, the roar curve
+  if (ENG_BITS.ir && ENG_BITS.ir.sampleRate === ctx.sampleRate) return ENG_BITS;
+  const R = mulberry(4417), sr = ctx.sampleRate, n = Math.round(sr * 0.16), ir = ctx.createBuffer(2, n, sr);
+  for (let c = 0; c < 2; c++) { const D = ir.getChannelData(c); let lp = 0; for (let i = 0; i < n; i++) { lp += ((R() - 0.5) * 2 - lp) * 0.45; D[i] = lp * Math.exp(-i / (sr * 0.032)) * 0.5; } for (const [ms, a] of [[0.4, 1], [2.9, -0.6], [5.7, 0.42], [9.4, -0.3], [14.2, 0.2], [21, -0.12]]) D[Math.round((ms + c * 0.23) / 1000 * sr)] += a; }
+  // a tyre squeal: a few close notes that wander, with a rubbery rasp
+  const sl = 2 * ENG_RATE, sq = ctx.createBuffer(1, sl, ENG_RATE), S = sq.getChannelData(0);
+  for (const [f, a, w, wf] of [[884, 1, 9, 3], [931, 0.8, 12, 5], [1007, 0.55, 14, 4], [1772, 0.4, 16, 6], [1866, 0.3, 20, 3], [2710, 0.18, 24, 7]]) { const ph = R() * TAU, wp = R() * TAU; for (let i = 0; i < sl; i++) { const t = i / ENG_RATE; S[i] += a * Math.sin(TAU * f * t + ph + w / wf * Math.sin(TAU * wf * t + wp)) * (0.75 + 0.25 * Math.sin(TAU * (wf + 1) * t + ph)); } } // (whole numbers of waves in two seconds, so it loops)
+  let r = 0; for (let i = 0; i < sl; i++) { r += ((R() - 0.5) * 2 - r) * 0.5; S[i] = Math.tanh((S[i] * 0.4 + r * 0.55) * 0.9) * 0.6; }
+  const curve = new Float32Array(1025); for (let i = 0; i <= 1024; i++) curve[i] = Math.tanh((i / 512 - 1) * 2.2);
+  return Object.assign(ENG_BITS, { ir, sq, curve });
+}
+
+/* ---------- Your engine ---------- */
+const ES = { id: '', key: null, E: null, G: null, rpm: 0, gear: 1, shift: 0, load: 0, boost: 0, spool: 0, crank: 0, popT: 0, pops: 0, wasThr: false, nos: false, t: 0, vox: [], voxT: 0 };
+function engNoise(c, type, freq, q, out) { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = AUD.noise; s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(out); s.start(0, Math.random()); return { f: f.frequency, g: g.gain, s }; }
+function engOsc(c, type, freq, out) { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = freq; g.gain.value = 0; o.connect(g); g.connect(out); o.start(); return { f: o.frequency, g: g.gain, o }; }
+// everything that's always there (called once, from audioInit in 20-fx.js)
+function engineGraph() {
+  const c = AUD.ctx, B = engBits(c), N = {}, gain = v => { const g = c.createGain(); g.gain.value = v; return g; };
+  const bus = gain(1), lim = c.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 8; lim.ratio.value = 6; lim.attack.value = 0.004; lim.release.value = 0.12; const all = gain(SOUND_LOOK.all); bus.connect(lim); lim.connect(all); all.connect(AUD.master); N.bus = bus; // (keeps a screaming engine from drowning everything)
+  N.mix = gain(0); N.drive = gain(1); const sh = c.createWaveShaper(); sh.curve = B.curve; N.tone = c.createBiquadFilter(); N.tone.type = 'lowpass'; N.tone.Q.value = 0.6; N.tone.frequency.value = 900;
+  N.pipes = [0, 1, 2, 3].map(() => { const f = c.createBiquadFilter(); f.type = 'peaking'; f.gain.value = 0; return f; });
+  const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 32; N.dry = gain(0.62); N.wet = gain(0.5); const cv = c.createConvolver(); cv.buffer = B.ir; N.out = gain(0); N.cut = gain(1);
+  N.mix.connect(N.drive); N.drive.connect(sh); sh.connect(N.cut); let last = N.cut; for (const f of N.pipes) { last.connect(f); last = f; } last.connect(N.tone); N.tone.connect(hp); hp.connect(N.dry); hp.connect(cv); cv.connect(N.wet); N.dry.connect(N.out); N.wet.connect(N.out); N.out.connect(bus); N.mix.gain.value = 1;
+  N.pop = gain(1); N.pop.connect(cv); N.pop.connect(bus);                                   // pops go through the exhaust too
+  N.breath = engNoise(c, 'bandpass', 700, 0.7, bus);                                        // air rushing in
+  N.whistle = engOsc(c, 'sine', 3000, bus); N.whistle2 = engNoise(c, 'bandpass', 5000, 9, bus); // turbo
+  N.blower = engOsc(c, 'triangle', 300, bus); N.whine = engOsc(c, 'triangle', 200, bus);     // supercharger; the gears themselves
+  N.ev = [engOsc(c, 'sine', 100, bus), engOsc(c, 'triangle', 200, bus), engOsc(c, 'sine', 300, bus)]; // electric motor
+  N.nitro = engNoise(c, 'bandpass', 1100, 0.6, bus); N.nitroLow = engNoise(c, 'lowpass', 170, 0.8, bus);
+  N.road = engNoise(c, 'lowpass', 260, 0.5, bus); N.grit = engNoise(c, 'bandpass', 900, 0.5, bus); N.spray = engNoise(c, 'highpass', 1200, 0.4, bus);
+  const sq = c.createBufferSource(), sf = c.createBiquadFilter(), sg = gain(0); sq.buffer = B.sq; sq.loop = true; sf.type = 'lowpass'; sf.frequency.value = 3200; sq.connect(sf); sf.connect(sg); sg.connect(bus); sq.start(); N.squeal = { r: sq.playbackRate, g: sg.gain };
+  ES.G = N; ES.id = '';
+}
+const engTo = (p, v, tau) => p.setTargetAtTime(v, AUD.ctx.currentTime, tau);
+function engineUse(id) { // fit another engine: swap its three loops and its pipes
+  const N = ES.G, c = AUD.ctx; if (ES.id === id) return; ES.id = id; const E = ES.E = ENGINES[id];
+  if (N.loops) { const old = N.loops; for (const l of old) { engTo(l.g.gain, 0, 0.03); l.s.stop(c.currentTime + 0.25); } } N.loops = null;
+  if (E.n) {
+    N.loops = engineRefs(E).map(ref => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = engineLoop(c, id, ref); s.loop = true; g.gain.value = 0; s.connect(g); g.connect(N.mix); s.start(0, Math.random()); return { s, g, ref }; });
+    N.pipes.forEach((f, i) => { const p = E.pipes[i]; f.frequency.value = p ? p[0] : 1000; f.gain.value = p ? p[1] : 0; f.Q.value = p ? p[2] : 1; });
+  }
+}
+// how loud each of the three loops is at these revs
+function engineBlend(refs, rpm) {
+  const w = [0, 0, 0]; if (rpm <= refs[0]) w[0] = 1; else if (rpm >= refs[2]) w[2] = 1;
+  else { const i = rpm < refs[1] ? 0 : 1, k = Math.log(rpm / refs[i]) / Math.log(refs[i + 1] / refs[i]); w[i] = Math.cos(k * Math.PI / 2); w[i + 1] = Math.sin(k * Math.PI / 2); }
+  return w;
+}
+// the gearbox: from how fast it's going to a gear and the engine's speed. st: { rpm, gear, shift }
+function gearbox(E, st, spd, S, load, dt, free, slip) {
+  const vt = (S.top + (S.nTop || 0) * 0.5) * 1.04, n = E.gears, first = n > 6 ? 0.22 : n > 4 ? 0.24 : 0.3, vg = g => n === 1 ? vt : vt * Math.pow(first, (n - g) / (n - 1)), hard = load > 0.5;
+  st.shift = Math.max(0, st.shift - dt); let changed = 0;
+  if (st.shift <= 0 && !free) {
+    if (st.gear < n && spd > vg(st.gear) * (hard ? 0.95 : 0.62)) { st.gear++; changed = 1; } else if (st.gear > 1 && spd < vg(st.gear - 1) * (hard ? 0.7 : 0.42)) { st.gear--; changed = -1; }
+    if (changed) st.shift = E.pops > 0.7 ? 0.1 : 0.2;
+  }
+  let want = E.red * spd / vg(st.gear) * (1 + Math.min(0.3, slip || 0)); const start = vg(1) * 0.4;
+  if (free) want = E.idle + (E.red * 1.0 - E.idle) * load; else if (n === 1) want = E.idle + (E.red - E.idle) * clamp(Math.max(spd / vt, load * 0.45), 0, 1); else want = Math.max(want, E.idle + load * 0.3 * E.red * clamp(1.3 - spd / start, 0, 1)); // the clutch slips as it pulls away
+  want = clamp(want, E.idle, E.red * 1.01); st.rpm += (want - st.rpm) * (1 - Math.exp(-dt / (free ? (want > st.rpm ? 0.16 : 0.35) : st.shift > 0 ? 0.05 : n === 1 ? 0.3 : 0.045)));
+  return changed;
+}
+/* ---------- One-off sounds ---------- */
+function sndPop(vol) { // a crackle from the exhaust
+  if (!AUD.on || vol <= 0) return; const c = AUD.ctx, t = c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), d = 0.025 + Math.random() * 0.05;
+  s.buffer = AUD.noise; f.type = 'bandpass'; f.frequency.value = 260 + Math.random() * 900; f.Q.value = 0.8; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0005, t + d); s.connect(f); f.connect(g); g.connect(ES.G.pop); s.start(t, Math.random() * 1.8); s.stop(t + d + 0.02);
+}
+function sndHiss(vol, dur, flutter) { // a turbo letting go of its pressure
+  if (!AUD.on || vol <= 0) return; const c = AUD.ctx, t = c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = AUD.noise; f.type = 'bandpass'; f.Q.value = 1.1; f.frequency.setValueAtTime(flutter ? 2600 : 4200, t); f.frequency.exponentialRampToValueAtTime(flutter ? 1200 : 1700, t + dur); g.gain.setValueAtTime(0.0001, t);
+  if (flutter) for (let k = 0; k < 7; k++) { const a = t + k * dur / 7; g.gain.setValueAtTime(vol * (1 - k / 8), a); g.gain.exponentialRampToValueAtTime(vol * 0.06, a + dur / 7 * 0.8); } else { g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0005, t + dur); }
+  s.connect(f); f.connect(g); g.connect(ES.G.bus); s.start(t, Math.random()); s.stop(t + dur + 0.03);
+}
+function sndTick(freq, vol, dur) { // the clunk of a gear or a door
+  if (!AUD.on) return; const c = AUD.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(freq * 0.45, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0005, t + dur); o.connect(g); g.connect(ES.G.bus); o.start(t); o.stop(t + dur + 0.02);
+}
+// getting in: the door shuts, and a parked car has to be started first
+function engineStart(v, running) {
+  if (!AUD.ctx || !ES.G) return; const E = ENGINES[engineOf(v)]; ES.key = null; ES.crank = 0;
+  if (!v.st.rider) { sndTick(150, 0.3, 0.1); noiseBurst(0.09, 900, 0.16); }
+  if (running) return;
+  if (E.ev) { for (const [f, d] of [[440, 0], [660, 0.13], [880, 0.26]]) setTimeout(() => blip(f, 0.16, 'sine', 0.05), d * 1000); return; }
+  if (!E.n) return;
+  ES.crank = E.idle > 3000 ? 0.35 : 0.62; const c = AUD.ctx, t = c.currentTime; if (!AUD.on) return;
+  const o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter(), m = c.createOscillator(), mg = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(92, t); o.frequency.linearRampToValueAtTime(128, t + ES.crank); f.type = 'bandpass'; f.frequency.value = 640; f.Q.value = 0.9; // rrr-rrr-rrr
+  m.type = 'sine'; m.frequency.value = 9.5; mg.gain.value = 0.05; g.gain.value = 0.085; m.connect(mg); mg.connect(g.gain); o.connect(f); f.connect(g); g.connect(ES.G.bus); g.gain.setTargetAtTime(0, t + ES.crank, 0.02); mg.gain.setTargetAtTime(0, t + ES.crank, 0.02); o.start(t); m.start(t); o.stop(t + ES.crank + 0.15); m.stop(t + ES.crank + 0.15);
+}
+
+/* ---------- Every frame at the wheel ---------- */
+// x: what's going on: { thr, boost, slide (0-1 squealing tyres), loose (on dirt or sand), air (wheels off the ground), plane }
+function engineFrame(id, key, spd, S, x, dt) {
+  const N = ES.G; if (!AUD.ctx || !N) return; const fresh = ES.key !== key, L = SOUND_LOOK; ES.t += dt;
+  if (fresh) { ES.key = key; ES.gear = 1; ES.shift = 0; ES.load = 0.2; ES.spool = 0; ES.pops = 0; ES.rpm = ES.crank > 0 ? 0 : (ENGINES[id].idle || 0); ES.wasThr = false; }
+  engineUse(id); const E = ES.E, turbo = Math.max(E.turbo || 0, x.turbo || 0) * L.turbo; let quiet = 1;
+  ES.load += ((x.thr ? 1 : 0.16) - ES.load) * (1 - Math.exp(-dt / (x.thr ? 0.06 : 0.09)));
+  if (ES.crank > 0) { ES.crank -= dt; quiet = 0; if (ES.crank <= 0) { ES.rpm = E.idle * 0.6; ES.flare = 0.4; } }
+  if (E.n) {
+    const changed = ES.crank > 0 ? 0 : gearbox(E, ES, spd, S, ES.flare > 0 ? Math.max(ES.load, 0.45) : ES.load, dt, x.air || ES.flare > 0, x.slide ? x.slide * 0.3 : 0), k = clamp((ES.rpm - E.idle) / (E.red - E.idle), 0, 1); if (ES.flare > 0) ES.flare -= dt; // it catches with a little blip
+    if (changed > 0) { sndTick(210, 0.05, 0.05); if (E.pops && ES.load > 0.6) sndPop(0.5 * E.pops * L.pops); if (turbo > 0.5 && ES.spool > 0.5) sndHiss(0.1 * turbo * ES.spool, 0.16); } else if (changed < 0) sndTick(170, 0.04, 0.05);
+    if (ES.wasThr && !x.thr) { // off the throttle: the turbo blows off, the exhaust crackles
+      if (turbo && ES.spool > 0.45) sndHiss(0.2 * turbo * ES.spool, E.flutter ? 0.42 : 0.34, E.flutter); if (E.pops && k > 0.45) { ES.pops = Math.round((2 + Math.random() * 5) * E.pops * k); ES.popT = 0.05; }
+    }
+    if (ES.pops > 0 && (ES.popT -= dt) <= 0) { if (x.thr) ES.pops = 0; else { sndPop((0.35 + Math.random() * 0.6) * L.pops * Math.min(1, E.pops + 0.2)); ES.pops--; ES.popT = 0.035 + Math.random() * 0.13; } }
+    const wob = 1 + (Math.sin(ES.t * 7.3) * 0.5 + Math.sin(ES.t * 11.9) * 0.5) * E.rough * 0.28 * (1 - k) + Math.sin(ES.t * 1.7) * 0.003 + Math.sin(ES.t * 3.1) * 0.002, rpm = ES.rpm * wob, w = engineBlend(N.loops.map(l => l.ref), Math.max(1, rpm));
+    N.loops.forEach((l, i) => { engTo(l.s.playbackRate, clamp(rpm / l.ref, 0.2, 2), 0.02); engTo(l.g.gain, w[i], 0.03); });
+    const lim = x.air && ES.rpm > E.red * 0.97 && Math.sin(ES.t * 95) > 0 ? 0.25 : 1; // bouncing off the rev limiter
+    engTo(N.cut.gain, (ES.shift > 0.03 && changed >= 0 && ES.load > 0.4 ? 0.45 : 1) * lim, 0.012);
+    engTo(N.drive.gain, 0.7 + ES.load * E.grit * (0.55 + 0.45 * k), 0.04);
+    engTo(N.tone.frequency, lerp(E.dull, E.sharp, clamp(ES.load * (0.45 + 0.55 * k) + k * 0.12, 0, 1)), 0.05);
+    engTo(N.out.gain, quiet * L.engine * E.vol * (0.2 + 0.18 * k + 0.24 * ES.load * (0.6 + 0.4 * k)), 0.04);
+    engTo(N.breath.g, quiet * L.engine * 0.05 * ES.load * k * E.vol, 0.06); engTo(N.breath.f, 500 + 1500 * k, 0.06);
+    ES.spool += ((ES.load > 0.5 ? clamp(k * 1.5, 0, 1) : 0) - ES.spool) * (1 - Math.exp(-dt / (ES.load > 0.5 ? 0.45 : 0.16)));
+    engTo(N.whistle.f, 2300 + ES.spool * 6200, 0.05); engTo(N.whistle.g, turbo * ES.spool * ES.spool * 0.007, 0.05); engTo(N.whistle2.f, 2600 + ES.spool * 6000, 0.05); engTo(N.whistle2.g, turbo * ES.spool * 0.05, 0.05);
+    engTo(N.blower.f, rpm / 60 * 10.5, 0.03); engTo(N.blower.g, (E.blower || 0) * L.engine * (0.012 + 0.05 * ES.load * k), 0.05); engTo(N.whine.f, 90 + spd * 21, 0.04); engTo(N.whine.g, (E.whine || 0) * clamp(spd / 40, 0, 1) * (0.008 + 0.016 * ES.load) * L.engine, 0.06);
+    N.ev.forEach(e => engTo(e.g, 0, 0.05));
+  } else {
+    for (const g of [N.out.gain, N.whistle.g, N.whistle2.g, N.blower.g, N.whine.g]) engTo(g, 0, 0.04);
+    if (E.ev) { // an electric motor: a rising whine, no gears; it hums back down as it slows
+      const k = clamp(spd / (S.top + (S.nTop || 0)), 0, 1.1), a = L.engine * E.vol * clamp(0.12 + spd / 14, 0, 1); engTo(N.breath.g, 0.02 * ES.load * k, 0.06);
+      [[70 + spd * 13, 0.09], [150 + spd * 29, 0.035], [420 + spd * 61, 0.018]].forEach(([f, g], i) => { engTo(N.ev[i].f, f * (1 + ES.load * 0.015), 0.04); engTo(N.ev[i].g, a * g * (0.45 + 0.75 * ES.load) * (i === 2 ? 0.4 + k : 1), 0.06); });
+    } else { N.ev.forEach((e, i) => { engTo(e.f, [1500, 2260, 3180][i] * (0.55 + 0.5 * x.power), 0.25); engTo(e.g, [0.03, 0.018, 0.024][i] * (0.4 + x.power), 0.2); }); engTo(N.breath.f, 380 + 900 * x.power, 0.2); engTo(N.breath.g, 0.25 + 1.1 * x.power * x.power, 0.15); } // a jet
+  }
+  const sp = clamp(spd / 55, 0, 1.4), wheels = !x.air && !x.plane && !E.water;
+  engTo(N.nitro.g, x.boost ? 0.12 * L.nitro : 0, x.boost ? 0.04 : 0.09); engTo(N.nitro.f, 900 + 900 * sp, 0.1); engTo(N.nitroLow.g, x.boost ? 0.5 * L.nitro : 0, 0.07); if (x.boost && !ES.nos) { noiseBurst(0.3, 3800, 0.14 * L.nitro); thud(0.12 * L.nitro); } else if (!x.boost && ES.nos) sndHiss(0.09 * L.nitro, 0.22); ES.nos = x.boost;
+  engTo(N.squeal.g, wheels && !x.loose ? x.slide * 0.3 * L.tyres : 0, x.slide > 0 ? 0.05 : 0.09); engTo(N.squeal.r, 0.82 + 0.3 * x.slide + 0.1 * sp, 0.08);
+  engTo(N.road.g, wheels ? 0.26 * sp * L.road * (x.loose ? 1.5 : 1) : 0, 0.1); engTo(N.road.f, 170 + 260 * sp, 0.1); engTo(N.grit.g, wheels && x.loose ? (0.1 * Math.min(1, spd / 12) + 0.12 * x.slide) * L.tyres : E.tracks && spd > 0.5 ? 0.07 * (0.6 + 0.4 * Math.sin(ES.t * spd * 5)) : 0, 0.05);
+  engTo(N.spray.g, E.water ? 0.1 * clamp(spd / 25, 0, 1) * L.road : 0, 0.15);
+  engTo(AUD.wg.gain, clamp((spd - 18) / 60, 0, 1.3) * (x.plane ? 0.18 : 0.15) * L.wind, 0.2); ES.wasThr = x.thr;
+}
+// your car, bike or boat (called from updateCar in 50-player.js)
+function carSound(v, inp, dt, drifting) {
+  if (!AUD.ctx || !ES.G || state !== 'play') return; const surf = v.st.boat ? null : surfaceAt(v.x, v.z, v.y), spd = Math.abs(v.fwdSpeed || 0), hardBrake = v.grounded && inp.brk && spd > 12 && (v.accel || 0) < -16;
+  const slide = !v.grounded || v.st.boat || v.st.tank ? 0 : drifting ? clamp(0.35 + v.slip * 1.3, 0, 1) : inp.hand && spd > 6 ? 0.6 : hardBrake ? 0.35 : v.slip > 0.12 && spd > 8 ? clamp((v.slip - 0.12) * 3, 0, 0.5) : 0;
+  engineFrame(engineOf(v), v.id, v.st.boat ? vspeed(v) : spd, v.st, { thr: !!(inp.thr || v.boost || (inp.brk && (v.fwdSpeed || 0) < -0.5)), boost: !!v.boost, slide, loose: !!surf && surf !== SURF.road && surf !== SURF.deck, air: !v.grounded && !v.st.boat, turbo: v.personal ? (SAVE.eq.turbo | 0) * 0.22 : 0 }, dt);
+}
+// a plane: power 0-1 (16-isle.js)
+function planeSound(T0, power, spd, dt) { engineFrame(T0.kind === 'jet' ? 'jet' : T0.kind === 'warbird' ? 'warbird' : 'prop', 'plane' + T0.id, spd, { top: T0.top, nTop: 0 }, { thr: power > 0.3, power, boost: false, slide: 0, loose: false, air: false, plane: true, turbo: 0 }, dt); if (ES.E && ES.E.n) ES.load = 0.25 + 0.75 * power; }
+function engineQuiet() { // menus, on foot
+  if (!AUD.ctx || !ES.G) return; const N = ES.G; for (const g of [N.out.gain, N.breath.g, N.whistle.g, N.whistle2.g, N.blower.g, N.whine.g, N.nitro.g, N.nitroLow.g, N.road.g, N.grit.g, N.spray.g, N.squeal.g, ...N.ev.map(e => e.g)]) engTo(g, 0, 0.07); for (const o of ES.vox) engTo(o.g.gain, 0, 0.07); ES.pops = 0; ES.nos = false; ES.wasThr = false;
+}
+
+/* ---------- Other cars going past ---------- */
+const VOX_N = IS_TOUCH ? 2 : 4, VOX_FAR = 85; // how many you hear at once, and from how far (metres)
+function voxMake() { const c = AUD.ctx, f = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : null; f.type = 'lowpass'; f.frequency.value = 1500; g.gain.value = 0; f.connect(g); if (p) { g.connect(p); p.connect(ES.G.bus); } else g.connect(ES.G.bus); return { f, g, p, key: null, s: null, st: null, off: 0 }; }
+const _voxR = new THREE.Vector3();
+function otherCars(dt) { // called every frame (99-main.js)
+  if (!AUD.ctx || !ES.G) return; if (!ES.vox.length) for (let i = 0; i < VOX_N; i++) ES.vox.push(voxMake());
+  const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z; ES.voxT -= dt;
+  if (ES.voxT <= 0) { // who's nearest?
+    ES.voxT = 0.25; const L = [];
+    for (const v of VEHICLES) { if (v === player.veh || v.dead || (!v.driver && vspeed(v) < 1.5) || (v.ai && v.ai.mode === 'parked')) continue; const d = Math.hypot(v.x - cx, v.y - cy, v.z - cz); if (d < VOX_FAR) L.push([d, v.id, v]); }
+    if (NET.room) for (const r of NET.remotes.values()) if (r.st.m === 'c') { const d = Math.hypot(r.x - cx, r.y - cy, r.z - cz); if (d < VOX_FAR) L.push([d, 'n' + r.peer, { net: r, kind: r.st.k, netLook: r.st.carLook || {}, st: KIND_STATS[r.st.k] || KIND_STATS.sport }]); }
+    L.sort((a, b) => a[0] - b[0]); L.length = Math.min(L.length, VOX_N); const want = new Map(L.map(l => [l[1], l[2]]));
+    for (const o of ES.vox) if (o.key !== null) { if (want.has(o.key)) { o.v = want.get(o.key); want.delete(o.key); o.off = 0; } else if (!o.off) o.off = 0.2; }
+    for (const [key, v] of want) { const o = ES.vox.find(o => o.key === null); if (!o) break; const id = engineOf(v), E = ENGINES[id]; o.key = key; o.v = v; o.id = id; o.off = 0; o.st = { rpm: E.idle, gear: 3, shift: 0 }; if (E.n) { o.ref = engineRefs(E)[1]; o.s = AUD.ctx.createBufferSource(); o.s.buffer = engineLoop(AUD.ctx, id, o.ref); o.s.loop = true; o.s.connect(o.f); o.s.start(0, Math.random()); } else { o.s = AUD.ctx.createOscillator(); o.s.type = 'triangle'; o.s.frequency.value = 80; o.s.connect(o.f); o.s.start(); } }
+  }
+  _voxR.setFromMatrixColumn(camera.matrixWorld, 0); const q = 1 / Math.max(dt, 0.004), cvx = ES.cx === undefined ? 0 : clamp((cx - ES.cx) * q, -150, 150), cvz = ES.cx === undefined ? 0 : clamp((cz - ES.cz) * q, -150, 150); ES.cx = cx; ES.cz = cz; ES.vx = lerp(ES.vx || 0, cvx, 0.15); ES.vz = lerp(ES.vz || 0, cvz, 0.15);
+  for (const o of ES.vox) {
+    if (o.key === null) continue; const v = o.v, r = v.net, x = r ? r.x : v.x, y = r ? r.y : v.y, z = r ? r.z : v.z, dx = x - cx, dy = y - cy, dz = z - cz, d = Math.hypot(dx, dy, dz) || 1, E = ENGINES[o.id];
+    if (o.off > 0) { o.off -= dt; engTo(o.g.gain, 0, 0.05); if (o.off <= 0) { o.s.stop(); o.s.disconnect(); o.s = null; o.key = null; o.off = 0; } continue; }
+    let vx = r ? r.st.vx : v.vx, vz = r ? r.st.vz : v.vz; const f = v.fwdSpeed; if (!r && v.kin && f !== undefined) { vx = Math.sin(v.yaw) * f; vz = Math.cos(v.yaw) * f; } const spd = Math.hypot(vx, vz);
+    const acc = o.was === undefined ? 0 : (spd - o.was) / Math.max(dt, 0.001); o.was = spd; o.acc = lerp(o.acc || 0, acc, 0.1); const load = clamp(0.3 + o.acc * 0.12, 0.1, 1);
+    const away = (vx * dx + vz * dz) / d - (ES.vx * dx + ES.vz * dz) / d, dop = clamp(343 / (343 + away), 0.7, 1.4); // the pitch falls as it goes past
+    if (E.n) { gearbox(E, o.st, spd, v.st, load, dt, false, 0); engTo(o.s.playbackRate, clamp(o.st.rpm / o.ref, 0.25, 2.2) * dop, 0.05); } else engTo(o.s.frequency, (80 + spd * 26) * dop, 0.05);
+    const near = 1 / (1 + Math.pow(d / 9, 1.5)) * clamp((VOX_FAR - d) / 25, 0, 1); engTo(o.f.frequency, lerp(E.dull || 900, E.sharp || 2500, load * 0.6) * (0.35 + 0.65 * clamp(1 - d / VOX_FAR, 0, 1)), 0.08);
+    engTo(o.g.gain, SOUND_LOOK.others * E.vol * near * (E.n ? 0.42 : 0.1) * (0.55 + 0.45 * load + Math.min(0.4, spd / 80)), 0.06); if (o.p) engTo(o.p.pan, clamp((dx * _voxR.x + dy * _voxR.y + dz * _voxR.z) / d, -1, 1) * 0.85 * clamp(d / 6, 0, 1), 0.05);
+  }
+}
+
 /* ---- 29-bodywork.js ---- */
 /* =====================================================================
    Car bodies (graphics step 1). A car is a smooth shell swept along its
@@ -6561,6 +6881,8 @@ function dressCar(kind, sp, SH, M, GL, LT, o) {
   if (sp.mid) for (let k = 0; k < 5; k++) { const z = r0 + 0.32 + k * 0.17; cut(cab, M, 'top', [[-0.36, z], [0.36, z], [0.34, z + 0.085], [-0.34, z + 0.085]], 0.012, '#08090a', { face: 0.2 }); } // engine louvres
   sGeo(M, new THREE.CylinderGeometry(0.006, 0.01, 0.2, 5).rotateX(-0.5).translate(kind === 'coupe' ? 0.3 : 0, H + 0.08, r1 + 0.14), dark); // aerial
 }
+// the newer cars bring their own faces, extra parts and one-off bodies (34-showroom.js fills these in)
+const CAR_FACE = {}, CAR_EXTRA = {}, CAR_CUSTOM = {};
 // the nose and tail of each car
 function dressFace(kind, sp, SH, M, GL, LT, plate) {
   const { body, belt, hood } = SH, L = sp.L, W = sp.W, dark = '#0d0e10', chrome = '#c4cad2', white = '#fff4d6', cool = '#dcecff', red = '#ff2438', yN = hood(L), yT = Math.min(belt(-L), sp.bed ? 1.1 : hood(-L)), b = sp.bot;
@@ -6571,7 +6893,8 @@ function dressFace(kind, sp, SH, M, GL, LT, plate) {
   const bars = (x, y0, y1, n, c) => { for (let k = 0; k < n; k++) { const y = lerp(y0, y1, (k + 0.5) / n); mid('front', [[-x, y - 0.007], [x, y - 0.007], [x, y + 0.007], [-x, y + 0.007]], c || '#3a3d42', 0.012); } };
   const lower = (x, y0, y1) => { mid('front', [[-x, y0], [x, y0], [x * 0.92, y1], [-x * 0.92, y1]], dark); bars(x * 0.9, y0 + 0.01, y1 - 0.01, 2); };
   const diff = (x, h) => { mid('rear', [[-x, b], [x, b], [x * 0.93, b + h], [-x * 0.93, b + h]], '#17181b'); for (let k = -2; k <= 2; k++) sGeo(M, box(k * x * 0.3 - 0.009, k * x * 0.3 + 0.009, b - 0.02, b + h * 0.6, -L - 0.03, -L + 0.12), '#17181b'); };
-  if (kind === 'sport' || kind === 'coupe') { lamp(W * 0.44, W * 0.93, yN - 0.09, yN - 0.035, 0.045, cool); lower(W * 0.62, b + 0.05, b + 0.2); F([[W * 0.68, b + 0.07], [W * 0.84, b + 0.09], [W * 0.84, b + 0.21], [W * 0.7, b + 0.17]], dark); mid('front', [[-0.28, yN - 0.16], [0.28, yN - 0.16], [0.24, yN - 0.09], [-0.24, yN - 0.09]], dark); tail(W * 0.3, W * 0.88, yT - 0.13, yT - 0.065); mid('rear', [[-W * 0.3, yT - 0.105], [W * 0.3, yT - 0.105], [W * 0.3, yT - 0.09], [-W * 0.3, yT - 0.09]], red, 0.009, LT); diff(W * 0.66, 0.13); plate(-L - 0.004, yT - 0.24, -1); }
+  if (CAR_FACE[sp.id]) CAR_FACE[sp.id]({ F, R, mid, lamp, tail, bars, lower, diff, plate, M, GL, LT, sp, SH, body, L, W, b, yN, yT });
+  else if (kind === 'sport' || kind === 'coupe') { lamp(W * 0.44, W * 0.93, yN - 0.09, yN - 0.035, 0.045, cool); lower(W * 0.62, b + 0.05, b + 0.2); F([[W * 0.68, b + 0.07], [W * 0.84, b + 0.09], [W * 0.84, b + 0.21], [W * 0.7, b + 0.17]], dark); mid('front', [[-0.28, yN - 0.16], [0.28, yN - 0.16], [0.24, yN - 0.09], [-0.24, yN - 0.09]], dark); tail(W * 0.3, W * 0.88, yT - 0.13, yT - 0.065); mid('rear', [[-W * 0.3, yT - 0.105], [W * 0.3, yT - 0.105], [W * 0.3, yT - 0.09], [-W * 0.3, yT - 0.09]], red, 0.009, LT); diff(W * 0.66, 0.13); plate(-L - 0.004, yT - 0.24, -1); }
   else if (kind === 'supercar' || kind === 'hyper') { const c = kind === 'hyper' ? '#bfe8ff' : cool; F([[W * 0.5, yN - 0.06], [W * 0.95, yN + 0.02], [W * 0.95, yN + 0.12], [W * 0.62, yN + 0.02]], dark, 0.005); cutPair(body, LT, 'front', [[W * 0.54, yN - 0.035], [W * 0.93, yN + 0.045], [W * 0.93, yN + 0.075], [W * 0.58, yN - 0.008]], 0.011, c, { face: 0.05 }); F([[W * 0.34, b + 0.05], [W * 0.82, b + 0.05], [W * 0.78, b + 0.18], [W * 0.42, b + 0.14]], dark); mid('front', [[-W * 0.28, b + 0.04], [W * 0.28, b + 0.04], [W * 0.2, b + 0.12], [-W * 0.2, b + 0.12]], dark); mid('rear', [[-W * 0.9, yT - 0.17], [W * 0.9, yT - 0.17], [W * 0.88, yT - 0.05], [-W * 0.88, yT - 0.05]], dark, 0.005); if (kind === 'hyper') mid('rear', [[-W * 0.88, yT - 0.12], [W * 0.88, yT - 0.12], [W * 0.88, yT - 0.085], [-W * 0.88, yT - 0.085]], red, 0.011, LT); else for (const s of [0.5, 0.74]) { const q = zCyl(W * s, yT - 0.11, -L - 0.015, -L + 0.05, 0.052, 16); sGeo(LT, q, red); sGeo(LT, zCyl(-W * s, yT - 0.11, -L - 0.015, -L + 0.05, 0.052, 16), red); } diff(W * 0.78, 0.18); }
   else if (kind === 'muscle') { mid('front', [[-W * 0.84, yN - 0.2], [W * 0.84, yN - 0.2], [W * 0.84, yN - 0.05], [-W * 0.84, yN - 0.05]], dark); bars(W * 0.5, yN - 0.19, yN - 0.06, 3); for (const x of [0.62, 0.78]) for (const s of [-1, 1]) { sGeo(M, zCyl(s * x * W, yN - 0.125, L - 0.1, L + 0.005, 0.07, 16), chrome); sGeo(LT, zCyl(s * x * W, yN - 0.125, L - 0.02, L + 0.014, 0.056, 16), white); } lower(W * 0.6, b + 0.06, b + 0.17); sGeo(M, bevBox(-W * 0.93, W * 0.93, b + 0.2, b + 0.28, L - 0.12, L + 0.03, 0.03), chrome); sGeo(M, bevBox(-W * 0.93, W * 0.93, b + 0.16, b + 0.25, -L - 0.03, -L + 0.12, 0.03), chrome); mid('rear', [[-W * 0.86, yT - 0.2], [W * 0.86, yT - 0.2], [W * 0.86, yT - 0.05], [-W * 0.86, yT - 0.05]], dark, 0.005); for (let k = 0; k < 3; k++) R([[W * (0.4 + k * 0.155), yT - 0.18], [W * (0.52 + k * 0.155), yT - 0.18], [W * (0.52 + k * 0.155), yT - 0.07], [W * (0.4 + k * 0.155), yT - 0.07]], red, 0.011); plate(-L - 0.006, yT - 0.125, -1); }
   else if (kind === 'suv' || kind === 'pickup' || kind === 'van') { const y = yN - 0.13; mid('front', [[-W * 0.46, y - 0.2], [W * 0.46, y - 0.2], [W * 0.5, y + 0.07], [-W * 0.5, y + 0.07]], dark); if (kind === 'pickup') { bars(W * 0.47, y - 0.18, y + 0.05, 3, chrome); } else for (let k = -3; k <= 3; k++) mid('front', [[k * 0.13 - 0.014, y - 0.18], [k * 0.13 + 0.014, y - 0.18], [k * 0.13 + 0.014, y + 0.05], [k * 0.13 - 0.014, y + 0.05]], '#7d838b', 0.012); lamp(W * 0.55, W * 0.93, y - 0.08, y + 0.05, 0.02); F([[W * 0.62, b + 0.12], [W * 0.78, b + 0.12], [W * 0.78, b + 0.19], [W * 0.62, b + 0.19]], white, 0.011); sGeo(M, bevBox(-W * 0.9, W * 0.9, b + 0.01, b + 0.23, L - 0.16, L + 0.02, 0.05), kind === 'pickup' ? '#aab0b8' : '#26282c'); lower(W * 0.4, b + 0.06, b + 0.18); sGeo(M, bevBox(-W * 0.92, W * 0.92, b + 0.02, b + 0.24, -L - 0.03, -L + 0.14, 0.05), kind === 'pickup' ? '#aab0b8' : '#26282c'); if (kind === 'suv') { tail(W * 0.68, W * 0.9, yT - 0.38, yT - 0.08); mid('rear', [[-W * 0.6, yT - 0.19], [W * 0.6, yT - 0.19], [W * 0.6, yT - 0.165], [-W * 0.6, yT - 0.165]], chrome); } else tail(W * 0.74, W * 0.92, yT - 0.42, yT - 0.08); plate(-L - (kind === 'van' ? 0.008 : 0.006), kind === 'pickup' ? 0.86 : yT - 0.36, -1); }
@@ -6603,6 +6926,11 @@ function rimSoup(id) {
   else if (id === 'dish') { lip(0.276, 0.02, n + 0.02); spokes(8, 0.034, 0.02, n - 0.05, 0.262); sGeo(S, xCyl(n - 0.06, n - 0.02, 0, 0, 0.07, 12), c); const g = new THREE.CylinderGeometry(0.276, 0.262, 0.08, 22, 1, true); g.rotateZ(-Math.PI / 2).translate(n - 0.02, 0, 0); g.scale(1, 1, 1); sGeo(S, g, c); }
   else if (id === 'mesh') { spokes(12, 0.008, 0.008, n, 0.27, 0.2); spokes(12, 0.008, 0.008, n, 0.27, -0.2); lip(0.27, 0.014, n); sGeo(S, xCyl(n - 0.01, n + 0.02, 0, 0, 0.052, 12), c); }
   else if (id === 'neon') { spokes(6, 0.03, 0.055, n, 0.265, 0.55); lip(0.27, 0.012, n + 0.005); sGeo(S, xCyl(n - 0.01, n + 0.02, 0, 0, 0.06, 6), c); }
+  else if (id === 'blade') { spokes(7, 0.05, 0.016, n, 0.266, 0.35); lip(0.27, 0.014, n); sGeo(S, xCyl(n - 0.012, n + 0.018, 0, 0, 0.05, 14), c); }
+  else if (id === 'aero') { sGeo(S, xCyl(n - 0.012, n, 0, 0, 0.262, 24), c); for (let i = 0; i < 5; i++) { const g = box(n - 0.004, n + 0.004, 0.1, 0.225, -0.032, 0.032); g.rotateX(i / 5 * TAU); sGeo(S, g, '#15161a'); } lip(0.268, 0.012, n); sGeo(S, xCyl(n, n + 0.014, 0, 0, 0.05, 14), c); }
+  else if (id === 'fan') { sGeo(S, xCyl(n - 0.03, n - 0.02, 0, 0, 0.262, 24), '#2a2c30'); spokes(18, 0.014, 0.03, n - 0.004, 0.262, 0.12); lip(0.264, 0.018, n + 0.004); sGeo(S, xCyl(n - 0.02, n + 0.022, 0, 0, 0.06, 14), c); }
+  else if (id === 'star') { spokes(3, 0.07, 0.03, n, 0.268, 0.7); spokes(3, 0.012, 0.012, n, 0.268, -0.7); lip(0.27, 0.014, n); sGeo(S, xCyl(n - 0.012, n + 0.02, 0, 0, 0.062, 6), c); }
+  else if (id === 'plasma') { spokes(9, 0.01, 0.034, n, 0.268, 0.9); lip(0.27, 0.015, n + 0.004); lip(0.16, 0.008, n); sGeo(S, xCyl(n - 0.01, n + 0.02, 0, 0, 0.05, 9), c); }
   else { spokes(5, 0.013, 0.02, n, 0.268, 0, 0.036); lip(0.27, 0.013, n); sGeo(S, xCyl(n - 0.012, n + 0.016, 0, 0, 0.058, 12), c); } // sport, and ordinary traffic
   return S;
 }
@@ -6715,9 +7043,10 @@ function carParts(kind, police, wide) {
   const key = kind + (police && kind === 'van' ? '+police' : '') + (wide ? '+wide' : ''); if (CAR_PARTS[key]) return CAR_PARTS[key];
   const M = soup(), GL = soup(), LT = soup(), T = CAR_PARTS[key] = { M, GL, LT, sirens: null };
   if (kind === 'buggy') { buggySoups(M, GL, LT); T.wheels = [[1.0, 0.546, 1.2, 0.546], [-1.0, 0.546, 1.2, 0.546], [1.0, 0.546, -1.25, 0.546], [-1.0, 0.546, -1.25, 0.546]]; return T; }
+  if (CAR_CUSTOM[kind]) { CAR_CUSTOM[kind](T, M, GL, LT); return T; }
   const base = kind === 'taxi' || kind === 'police' ? 'sedan' : kind, sp = CAR_SPECS[base], SH = carShell(sp, wide ? 0.075 : 0), big = ['bus', 'armored', 'boxtruck'].includes(base);
   T.sp = sp; T.SH = SH; for (const S of [SH.body, SH.cab]) if (S) for (const a of ['p', 'n', 'c']) M[a].push(...S[a]);
-  if (big) dressBig(base, SH, M, GL, LT); else dressCar(base, sp, SH, M, GL, LT);
+  if (big) dressBig(base, SH, M, GL, LT); else dressCar(sp.like || base, sp, SH, M, GL, LT);
   const wr = SH.wr, k = wr / 0.42 * (wide ? 1.2 : 1), at = base === 'boxtruck' ? [[2.58, SH.wid(-0.2)], [-2.4, 1.18]] : SH.AX.map(z => [z, SH.wid(z)]);
   T.wheels = []; for (const [z, w] of at) for (const s of [1, -1]) T.wheels.push([s * (w - 0.012 - 0.15 * k), wr, z, wr]);
   const wing = (x, y, z, d, up, c) => { sGeo(M, bevBox(-x, x, -0.018, 0.022, -d / 2, d / 2, 0.012).rotateX(-0.12).translate(0, y, z), c); for (const s of [-1, 1]) { sGeo(M, bevBox(s * x - 0.012, s * x + 0.012, y - 0.1, y + 0.07, z - d * 0.6, z + d * 0.55, 0.006), '#17181b'); sGeo(M, box(s * x * 0.55 - 0.018, s * x * 0.55 + 0.018, up, y, z - 0.03, z + 0.09), '#17181b'); } };
@@ -6732,6 +7061,7 @@ function carParts(kind, police, wide) {
   else if (kind === 'muscle') for (const x of [-0.42, 0.3]) { cut(SH.body, M, 'top', rectP(x, x + 0.12, 0.62, 2.3), 0.005, '#f4f4f4', { face: 0.3 }); cut(SH.body, M, 'top', rectP(x, x + 0.12, -2.3, -1.9), 0.005, '#f4f4f4', { face: 0.3 }); cut(SH.cab, M, 'top', rectP(x, x + 0.12, -0.95, -0.1), 0.005, '#f4f4f4', { face: 0.7 }); }
   else if (kind === 'sport') sGeo(M, frustum([-0.86, 0.86, -2.18, -1.86], [-0.84, 0.84, -2.24, -2.12], 0.86, 0.99), '#1b1c20');
   else if (kind === 'supercar') wing(0.96, 1.08, -2.02, 0.32, 0.8, '#1b1c20'); else if (kind === 'hyper') wing(1.0, 1.2, -2.08, 0.4, 0.72, '#1b1c20');
+  if (CAR_EXTRA[kind]) CAR_EXTRA[kind]({ T, sp, SH, M, GL, LT, wing });
   if (kind === 'supercar' || kind === 'hyper') { sGeo(M, bevBox(-0.92, 0.92, sp.bot - 0.02, sp.bot + 0.02, sp.L - 0.3, sp.L + 0.06, 0.01), '#1b1c20'); if (kind === 'hyper') sGeo(M, frustum([-0.03, 0.03, -2.0, -0.5], [-0.012, 0.012, -2.05, -0.9], 0.72, 1.06), PAINT); }
   return T;
 }
@@ -6770,6 +7100,12 @@ function sideDecal(type, ink, frontLeft) {
       g.lineTo(0, 100); g.closePath(); g.fill();
     }
     if (type === 'checker') { for (let x = 0; x < W; x += 16) for (let r = 0; r < 2; r++) { g.fillStyle = ((x / 16 + r) % 2) ? ink : (ink === '#1d2130' ? '#f7f7f2' : '#1d2130'); g.fillRect(x, 62 + r * 16, 16, 16); } }
+    if (type === 'camo') { // blocky city camouflage, fading out toward the nose
+      const R = mulberry(77), tones = [ink, '#6b7280', '#374151']; for (let x = 0; x < 470; x += 26) for (let y = 4; y < 100; y += 16) { if (R() > 0.62 - x / 1400) continue; g.globalAlpha = 0.92; g.fillStyle = tones[Math.floor(R() * 3)]; g.fillRect(x, y, 26 + (R() < 0.4 ? 26 : 0), 16); } g.globalAlpha = 1;
+    }
+    if (type === 'circuit') { // glowing tracks and pads
+      const R = mulberry(33); g.lineCap = 'round'; for (let k = 0; k < 11; k++) { let x = 4, y = 10 + k * 8.4; g.strokeStyle = g.fillStyle = k % 3 === 0 ? '#2ee6c4' : ink; g.lineWidth = k % 3 === 0 ? 3.2 : 2.2; g.beginPath(); g.moveTo(x, y); const end = 220 + R() * 380; while (x < end) { x += 30 + R() * 70; g.lineTo(x, y); const d = (R() < 0.5 ? -1 : 1) * 10; if (y + d > 6 && y + d < 98 && x < end) { x += 10; y += d; g.lineTo(x, y); } } g.stroke(); g.beginPath(); g.arc(x, y, 4.6, 0, TAU); g.fill(); }
+    }
     if (type === 'bolt') { g.fillStyle = ink; g.strokeStyle = ink === '#1d2130' ? '#ffd23f' : '#1d2130'; g.lineWidth = 4; g.beginPath(); g.moveTo(20, 40); g.lineTo(250, 28); g.lineTo(220, 52); g.lineTo(470, 36); g.lineTo(430, 62); g.lineTo(630, 50); g.lineTo(380, 80); g.lineTo(410, 58); g.lineTo(170, 74); g.lineTo(200, 52); g.closePath(); g.fill(); g.stroke(); }
     g.restore();
     if (type === 'number') {
@@ -6926,7 +7262,7 @@ function farModel(kind, paint, opts) {
 function addWheels(vis, T, make) {
   for (const [x, y, z, r] of T.wheels) {
     const pivot = new THREE.Group(); pivot.position.set(x, y, z); vis.root.add(pivot); const spin = new THREE.Group(); pivot.add(spin);
-    const w = new THREE.Group(); w.scale.set((vis.wideK || 1) * r / 0.42, r / 0.42, r / 0.42); if (x < 0) w.rotation.y = Math.PI; spin.add(w); make(w); // (the right-hand wheels are turned to face out)
+    const w = new THREE.Group(); w.scale.set((vis.wideK || T.wideK || 1) * r / 0.42, r / 0.42, r / 0.42); if (x < 0) w.rotation.y = Math.PI; spin.add(w); make(w); // (the right-hand wheels are turned to face out)
     vis.wheels.push({ pivot, spin, front: z > 0, r }); vis.near.push(pivot);
   }
 }
@@ -6993,6 +7329,10 @@ function coupeExtras(vis, T, cfg, kit, paint, pm) {
   if (sp === 'duck') sGeo(X, frustum([-0.82, 0.82, -2.16, -1.72], [-0.8, 0.8, -2.24, -2.13], 0.93, 1.09), PAINT);
   if (sp === 'gt') { side(0.5, 0.54, 0.94, 1.28, -2.06, -1.9, carbon, 0.008); sGeo(X, bevBox(-0.94, 0.94, -0.02, 0.025, -0.2, 0.2, 0.014).rotateX(-0.1).translate(0, 1.3, -2.02), carbon); side(0.93, 0.955, 1.18, 1.38, -2.26, -1.8, carbon, 0.006); }
   if (sp === 'swan') { for (const s of [-0.48, 0.48]) { sGeo(X, box(s - 0.02, s + 0.02, 0.94, 1.6, -1.94, -1.82).rotateX(0), carbon); sGeo(X, box(s - 0.02, s + 0.02, 1.58, 1.66, -2.2, -1.82), carbon); } sGeo(X, bevBox(-1.02, 1.02, -0.022, 0.026, -0.24, 0.24, 0.014).rotateX(-0.12).translate(0, 1.55, -2.12), PAINT); side(1.01, 1.035, 1.4, 1.7, -2.42, -1.84, carbon, 0.006); }
+  if (sp === 'attack') { // a huge two-deck wing on tall legs
+    for (const s of [-0.62, 0.62]) { sGeo(X, frustum([s - 0.022, s + 0.022, -2.1, -1.76], [s - 0.022, s + 0.022, -2.3, -2.08], 0.9, 1.62), carbon); tube(X, [s, 1.0, -1.7], [s, 1.5, -2.12], 0.016, '#c4cad2'); }
+    sGeo(X, bevBox(-1.08, 1.08, -0.022, 0.028, -0.25, 0.25, 0.014).rotateX(-0.12).translate(0, 1.64, -2.2), carbon); sGeo(X, bevBox(-1.08, 1.08, -0.016, 0.02, -0.1, 0.1, 0.01).rotateX(-0.4).translate(0, 1.78, -2.44), PAINT); side(1.07, 1.1, 1.46, 1.88, -2.58, -1.9, carbon, 0.006);
+  }
   const ink = inkFor(paint.color), dm = tex => phys({ map: tex, roughness: 0.5, clearcoat: 1, clearcoatRoughness: PAINT_LOOK.coat, refl: 1, transparent: true, alphaTest: 0.05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
   if (decal !== 'none') {
     for (const [view, left] of [['left', true], ['right', false]]) { const D = soup(true); cut(SH.body, D, view, rectP(-2.05, 1.3, 0.38, 0.88), 0.005, '#ffffff', { flip: left, face: 0.35 }); if (D.c.length) visPart(vis, soupGeo(D), dm(sideDecal(decal, ink, left))); }
@@ -7152,7 +7492,7 @@ function simVehicle(v, inp, dt) {
   if (S.boat) { simBoat(v, inp, dt); return; } // boats and jetskis float (34-rides.js)
   let surf = v.dead ? SURF.grass : surfaceAt(v.x, v.z, v.y);
   if (S.atv) surf = surf === SURF.road || surf === SURF.deck ? surf : ATV_SURF; // an ATV keeps its grip on dirt, grass and sand
-  else if (S.offroad) surf = surf === SURF.sand ? OFFROAD_SAND : surf === SURF.grass ? SURF.dirt : surf;
+  else if (S.offroad || S.gravel) surf = surf === SURF.sand ? OFFROAD_SAND : surf === SURF.grass ? SURF.dirt : surf;
   const prevVF = vF;
   if (v.flipped) { const k = Math.exp(-2.5 * dt); vF *= k; vR *= k; v.yawRate *= k; v.drift = false; } // on its roof: just slides to a stop
   else if (v.grounded) {
@@ -7309,7 +7649,7 @@ function trafficKin(v, dt) {
   if (obs) {
     desired = Math.min(desired, Math.max(0, (obs.d - 7.5) * 0.9));
     if (obs.who !== 'car' && obs.d < 18 && a.spd > 4) a.swerve = 1.3;
-    if (obs.d < 10) { a.blockT += dt; if (a.blockT > 1.4 && a.honkT <= 0) { a.honkT = 3.5; hornSound(v.x, v.z); } } else a.blockT = 0;
+    if (obs.d < 10) { a.blockT += dt; if (a.blockT > 1.4 && a.honkT <= 0) { a.honkT = 3.5; hornSound(v.x, v.z, v.kind); } } else a.blockT = 0;
   } else a.blockT = 0;
   a.honkT -= dt; a.panic -= dt; a.swerve -= dt;
   a.spd += clamp(desired - a.spd, -10 * dt, 5 * dt);
@@ -7477,7 +7817,7 @@ function spawnTrafficCar(px, pz, minD, maxD) {
     if (Math.hypot(x - px, z - pz) < minD * 0.8) continue;
     if (VEHICLES.some(o => dist2(o.x, o.z, x, z) < 22 * 22)) continue;
     const zone = zoneAt(x, z);
-    let kind = mpick(['sedan', 'sedan', 'sedan', 'hatch', 'hatch', 'sport', 'pickup', 'van', 'suv', 'suv', 'muscle', 'boxtruck', 'supercar']);
+    let kind = mpick(['sedan', 'sedan', 'sedan', 'hatch', 'hatch', 'sport', 'pickup', 'van', 'suv', 'suv', 'muscle', 'boxtruck', 'supercar', ...NEW_TRAFFIC]);
     if (zone === 'city' && Math.random() < 0.25) kind = mpick(['taxi', 'taxi', 'bus', 'limo']);
     if (zone === 'suburbs' && Math.random() < 0.08) kind = 'bus';
     if ((zone === 'hills' || zone === 'desert') && Math.random() < 0.35) kind = mpick(['pickup', 'pickup', 'suv', 'boxtruck']);
@@ -7499,7 +7839,7 @@ function spawnParkedCar(px, pz) {
     const x = p.x - p.tz * 6.6 * side, z = p.z + p.tx * 6.6 * side;
     if (VEHICLES.some(o => dist2(o.x, o.z, x, z) < 12 * 12)) continue;
     if (propsNear(x, z, _props).some(q => !q.T.soft && dist2(q.x, q.z, x, z) < 9)) continue;
-    const v = makeVehicle(mpick(['sedan', 'sedan', 'hatch', 'hatch', 'sport', 'pickup', 'suv', 'suv', 'muscle', 'supercar']), x, z, Math.atan2(p.tx * side, p.tz * side));
+    const v = makeVehicle(mpick(['sedan', 'sedan', 'hatch', 'hatch', 'sport', 'pickup', 'suv', 'suv', 'muscle', 'supercar', ...NEW_PARKED]), x, z, Math.atan2(p.tx * side, p.tz * side));
     v.ai = { mode: 'parked' }; v.parked = true;
     return v;
   }
@@ -7960,6 +8300,240 @@ function simBoat(v, inp, dt) {
   }
 }
 
+/* ---- 34-showroom.js ---- */
+/* =====================================================================
+   The newer cars: twelve more to buy at Polyroad Motors, from a tiny city
+   car to a monster truck, a single-seat racer and the Nova One. Some of
+   them drive round town too. Four can also be fitted as your own car in a
+   garage (Cars tab).
+
+   Numbers to change: NEW_CARS. cost and lvl: price and the level that
+   unlocks it. stats: top (metres a second: x 3.6 for km/h), accel, grip,
+   turn, brake, hp (how much it takes), mass; nCap, nAcc, nTop: nitro
+   seconds, push and extra speed. spec: the shape (see CAR_SPECS in
+   29-bodywork.js). engine: which sound (22-enginesound.js).
+   ===================================================================== */
+const NEW_CARS = [
+  { kind: 'kei', name: 'Bento Micro', short: 'micro car', cost: 6000, lvl: 1, color: '#8fd8c4', engine: 'i3', rim: 'steel', dim: [0.82, 1.62], blurb: 'Tiny. Fits through any gap.',
+    stats: { top: 34, accel: 12.5, grip: 6.6, track: 0.86, turn: 2.35, nCap: 3, nAcc: 11, nTop: 7, brake: 26, roll: 1.1, land: 0.3, bounce: 1, stable: 1, hp: 260, mass: 0.65 },
+    spec: { like: 'hatch', L: 1.62, W: 0.82, wheel: [1.08, 0.36], belt: [[-1.62, 0.98], [-0.8, 1.0], [0.6, 0.96], [1.62, 0.84]], hood: [[-1.62, 1.02], [0.75, 1.03], [1.2, 0.99], [1.62, 0.9]], bot: 0.25, blunt: true, cab: [-1.56, -1.36, 0.5, 1.04, 1.64, 0.76, 0.65], doors: [0.8, -0.25, null], pipes: [-0.4] } },
+  { kind: 'wagon', name: 'Nordic Estate', short: 'estate car', cost: 18000, lvl: 3, color: '#46627f', engine: 'v6', rim: 'sport', dim: [0.96, 2.35], blurb: 'Room for everything, and quicker than it looks.',
+    stats: { top: 43, accel: 14, grip: 6.2, track: 0.83, turn: 1.85, nCap: 3, nAcc: 13, nTop: 9, brake: 27, roll: 1, land: 0.28, bounce: 0.9, stable: 1.04, hp: 460, mass: 1.15 },
+    spec: { like: 'hatch', L: 2.35, W: 0.96, wheel: [1.46, 0.42], belt: [[-2.35, 0.94], [-1.4, 0.97], [0, 0.94], [1.3, 0.87], [2.35, 0.7]], hood: [[-2.35, 0.99], [-1.3, 1.02], [1.0, 0.98], [1.7, 0.9], [2.35, 0.77]], bot: 0.27, cab: [-2.27, -1.92, 0.16, 1.14, 1.5, 0.87, 0.67], doors: [0.92, -0.1, -1.08], rails: true } },
+  { kind: 'roadster', name: 'Breeze Roadster', short: 'roadster', cost: 42000, lvl: 6, color: '#d9303c', engine: 'flat6', rim: 'sport', dim: [0.94, 2.0], blurb: 'No roof, no worries. Light and quick to turn.',
+    stats: { top: 51, accel: 18.5, grip: 8.4, track: 0.9, turn: 2.25, nCap: 4, nAcc: 16, nTop: 11, brake: 34, roll: 0.7, land: 0.22, bounce: 0.75, stable: 1.04, hp: 310, mass: 0.8, rider: { x: 0.36, y: 0.4, z: -0.32, sit: 'car' } },
+    spec: { L: 2.0, W: 0.93, wheel: [1.24, 0.41], belt: [[-2.0, 0.76], [-1.2, 0.85], [-0.2, 0.74], [1.1, 0.77], [2.0, 0.54]], hood: [[-2.0, 0.8], [-0.86, 0.88], [-0.78, 0.5], [0.4, 0.5], [0.5, 0.83], [1.4, 0.74], [2.0, 0.58]], bot: 0.2, flare: 0.045, bed: [-0.8, 0.44] } },
+  { kind: 'classic', name: "Boulevard '58", short: 'classic cruiser', cost: 58000, lvl: 8, color: '#4fb7b0', engine: 'v8q', rim: 'steel', dim: [1.02, 2.65], blurb: 'Chrome, tail fins and a lazy V8.',
+    stats: { top: 45, accel: 14.5, grip: 5, track: 0.78, turn: 1.6, nCap: 4, nAcc: 13, nTop: 9, brake: 22, roll: 1.3, land: 0.25, bounce: 1.1, stable: 1, hp: 580, mass: 1.35 },
+    spec: { like: 'limo', L: 2.65, W: 1.02, wheel: [1.66, 0.42], belt: [[-2.65, 0.9], [-1.6, 0.95], [0, 0.93], [1.5, 0.93], [2.65, 0.86]], hood: [[-2.65, 0.88], [-1.7, 0.97], [0.8, 0.99], [1.8, 0.97], [2.65, 0.9]], bot: 0.28, blunt: true, cab: [-1.5, -0.86, 0.2, 0.86, 1.46, 0.86, 0.68], doors: [0.72, -0.42, null], chrome: true } },
+  { kind: 'rally', name: 'Kestrel RS Rally', short: 'rally car', cost: 68000, lvl: 10, color: '#1f55c4', engine: 'rally', rim: 'blade', dim: [1.0, 2.1], blurb: 'Grips on dirt and grass as if it were tarmac.',
+    stats: { top: 52, accel: 22.5, grip: 9.2, track: 0.9, turn: 2.25, nCap: 4, nAcc: 18, nTop: 12, brake: 38, roll: 0.6, land: 0.1, bounce: 0.5, stable: 1.1, hp: 480, mass: 1, gravel: true },
+    spec: { like: 'sedan', L: 2.1, W: 1.0, wheel: [1.32, 0.42], belt: [[-2.1, 0.92], [-1.3, 0.97], [0, 0.92], [1.1, 0.88], [2.1, 0.7]], hood: [[-2.1, 0.97], [-1.3, 1.01], [0.9, 0.96], [1.5, 0.89], [2.1, 0.76]], bot: 0.24, flare: 0.075, cab: [-1.66, -0.92, 0.06, 1.0, 1.46, 0.86, 0.64], doors: [0.82, -0.16, -1.02], pipes: [-0.55] } },
+  { kind: 'hotrod', name: 'Cinder Hot Rod', short: 'hot rod', cost: 84000, lvl: 13, color: '#e2571e', engine: 'blown', rim: 'dish', dim: [0.98, 1.95], blurb: 'A supercharged V8 with a seat bolted behind it.',
+    stats: { top: 55, accel: 26, grip: 5.6, track: 0.78, turn: 1.95, nCap: 5, nAcc: 20, nTop: 13, brake: 27, roll: 0.8, land: 0.25, bounce: 0.9, stable: 1, hp: 360, mass: 0.85, rider: { x: 0.26, y: 0.6, z: -0.6, sit: 'car' } } },
+  { kind: 'trophy', name: 'Dune King Trophy Truck', short: 'trophy truck', cost: 120000, lvl: 16, color: '#f2c12e', engine: 'v8', rim: 'mesh', dim: [1.1, 2.6], blurb: 'Desert racer. Lands jumps that would break anything else.',
+    stats: { top: 53, accel: 22, grip: 8.6, track: 0.9, turn: 2.0, nCap: 5, nAcc: 18, nTop: 12, brake: 34, roll: 0.6, land: 0.05, bounce: 0.35, stable: 1.15, hp: 780, mass: 1.35, offroad: true },
+    spec: { like: 'pickup', L: 2.6, W: 1.05, wheel: [1.7, 0.56], belt: [[-2.6, 1.32], [-0.6, 1.34], [1.3, 1.28], [2.6, 1.05]], hood: [[-2.6, 0.92], [-0.72, 0.92], [-0.62, 1.32], [0.9, 1.34], [1.8, 1.26], [2.6, 1.12]], bot: 0.56, blunt: true, flare: 0.1, bed: [-2.5, -0.68], cab: [-0.62, -0.42, 0.42, 1.12, 1.96, 0.9, 0.76], doors: [0.95, -0.34, null], clad: true, pipes: [] } },
+  { kind: 'gt', name: 'Monarch GT', short: 'grand tourer', cost: 165000, lvl: 20, color: '#14532f', engine: 'v12', rim: 'blade', dim: [1.02, 2.4], blurb: 'A V12 under a very long bonnet.',
+    stats: { top: 68, accel: 23, grip: 9.2, track: 0.93, turn: 2.05, nCap: 5, nAcc: 21, nTop: 15, brake: 44, roll: 0.6, land: 0.18, bounce: 0.6, stable: 1.1, hp: 430, mass: 1.1 },
+    spec: { like: 'coupe', L: 2.4, W: 1.02, wheel: [1.52, 0.44], belt: [[-2.4, 0.82], [-1.5, 0.93], [-0.4, 0.81], [1.3, 0.84], [2.4, 0.6]], hood: [[-2.4, 0.86], [-1.6, 0.94], [0.4, 0.88], [1.5, 0.82], [2.4, 0.66]], bot: 0.19, flare: 0.055, cab: [-2.0, -0.9, -0.2, 0.7, 1.29, 0.85, 0.58], doors: [0.5, -0.78, null], vents: true, pipes: [-0.66, -0.5, 0.5, 0.66] } },
+  { kind: 'electric', name: 'Ion S', short: 'electric car', cost: 190000, lvl: 24, color: '#e9edf2', engine: 'ev', rim: 'aero', dim: [1.0, 2.35], blurb: 'Silent, and gone before you hear it.',
+    stats: { top: 60, accel: 31, grip: 9, track: 0.92, turn: 2.05, nCap: 6, nAcc: 20, nTop: 12, brake: 46, roll: 0.5, land: 0.2, bounce: 0.6, stable: 1.12, hp: 470, mass: 1.25 },
+    spec: { like: 'sedan', L: 2.35, W: 1.0, wheel: [1.5, 0.44], belt: [[-2.35, 0.86], [-1.4, 0.95], [0, 0.9], [1.3, 0.85], [2.35, 0.62]], hood: [[-2.35, 0.92], [-1.5, 1.0], [0.9, 0.93], [1.6, 0.85], [2.35, 0.68]], bot: 0.22, cab: [-2.1, -0.9, -0.02, 1.26, 1.43, 0.87, 0.6], doors: [0.96, -0.12, -1.12], pipes: [] } },
+  { kind: 'monster', name: 'Crusher Monster Truck', short: 'monster truck', cost: 240000, lvl: 28, color: '#6a2bd1', engine: 'blown', rim: 'star', dim: [1.42, 2.5], blurb: 'Wheels as tall as a sedan. Traffic is a suggestion.',
+    stats: { top: 38, accel: 18, grip: 8, track: 0.86, turn: 1.8, nCap: 4, nAcc: 16, nTop: 9, brake: 28, roll: 0.9, land: 0.05, bounce: 0.5, stable: 1.2, hp: 1700, mass: 3.4, offroad: true },
+    spec: { like: 'pickup', L: 2.45, W: 1.0, wheel: [1.55, 0.44], belt: [[-2.45, 1.18], [-0.6, 1.18], [1.3, 1.12], [2.45, 0.97]], hood: [[-2.45, 0.74], [-0.72, 0.74], [-0.62, 1.16], [0.9, 1.19], [1.8, 1.14], [2.45, 1.04]], bot: 0.42, blunt: true, bed: [-2.35, -0.68], cab: [-0.62, -0.4, 0.5, 1.16, 1.8, 0.9, 0.76], doors: [0.98, -0.32, null], clad: true, pipes: [] } },
+  { kind: 'formula', name: 'Comet Formula', short: 'formula racer', cost: 600000, lvl: 36, color: '#e10f2b', engine: 'f10', rim: 'fan', dim: [0.98, 2.5], blurb: 'One seat, 15,000 revs. Corners like nothing else.',
+    stats: { top: 86, accel: 37, grip: 14.5, track: 0.975, turn: 2.55, nCap: 5, nAcc: 24, nTop: 15, brake: 66, roll: 0.15, land: 0.4, bounce: 0.6, stable: 1.18, hp: 220, mass: 0.6, rider: { x: 0, y: 0.2, z: -0.2, sit: 'car' } } },
+  { kind: 'nova', name: 'Nova One', short: 'Nova One', cost: 1200000, lvl: 45, color: '#5b2bd9', engine: 'v12t', rim: 'plasma', dim: [1.07, 2.4], blurb: 'The fastest road car on the island. There is no second place.',
+    stats: { top: 106, accel: 36, grip: 12.5, track: 0.965, turn: 2.35, nCap: 7, nAcc: 28, nTop: 24, brake: 58, roll: 0.35, land: 0.1, bounce: 0.5, stable: 1.18, hp: 400, mass: 0.92 },
+    spec: { like: 'hyper', L: 2.4, W: 1.07, wheel: [1.48, 0.43], belt: [[-2.4, 0.72], [-1.5, 0.84], [-0.2, 0.6], [1.4, 0.71], [2.4, 0.34]], hood: [[-2.4, 0.74], [-1.5, 0.82], [0.9, 0.63], [1.6, 0.53], [2.4, 0.36]], bot: 0.13, flare: 0.085, cab: [-2.1, -0.4, 0.22, 1.46, 1.02, 0.74, 0.4], doors: [0.9, -0.42, null], vents: true, mid: true, pipes: [-0.1, 0.1] } },
+];
+// the ones you can also fit as your own car in a garage: cost, level, and what it does to your build's numbers
+const NEW_BODIES = {
+  rally: { cost: 80000, lvl: 14, mul: { top: 1.12, accel: 1.26, grip: 1.28, hp: 1.1, mass: 1, gravel: true }, blurb: 'Grips on dirt and grass too.' },
+  gt: { cost: 140000, lvl: 19, mul: { top: 1.3, accel: 1.22, grip: 1.22, hp: 1, mass: 1.08 }, blurb: 'A V12 for long, fast roads.' },
+  electric: { cost: 170000, lvl: 23, mul: { top: 1.2, accel: 1.5, grip: 1.2, hp: 1.1, mass: 1.2 }, blurb: 'Silent, and the quickest away from the lights.' },
+  nova: { cost: 1000000, lvl: 42, mul: { top: 1.36, accel: 1.45, grip: 1.36, hp: 0.95, mass: 0.92 }, blurb: 'The last car you will ever need.' },
+};
+// how often they turn up on the road: each name is one more ticket in the draw
+const NEW_TRAFFIC = ['kei', 'kei', 'wagon', 'wagon', 'electric', 'classic'], NEW_PARKED = ['kei', 'wagon', 'wagon', 'roadster', 'rally', 'classic', 'gt', 'electric'];
+
+/* ---------- Small helpers for one-off shapes ---------- */
+// a smooth body through cross-sections [z, half width, bottom, top, how rounded (0-1)], moved sideways by ox
+function loft(S, secs, color, ox) {
+  const X = soup(), c = hexOf(color), ring = ([z, w, y0, y1, r]) => { const h = y1 - y0, k = r === undefined ? 0.35 : r, a = w * (1 - k), b = h * k * 0.8; return [[a, y0], [w, y0 + b * 0.6], [w, y1 - b], [a, y1], [-a, y1], [-w, y1 - b], [-w, y0 + b * 0.6], [-a, y0]].map(p => [p[0] + (ox || 0), p[1], z]); };
+  const G = secs.slice().sort((a, b) => a[0] - b[0]).map(ring), n = 8;
+  for (let i = 0; i < G.length - 1; i++) for (let j = 0; j < n; j++) sQuad(X, G[i][j], G[i][(j + 1) % n], G[i + 1][(j + 1) % n], G[i + 1][j], c);
+  for (let j = 1; j < n - 1; j++) { const A = G[0], B = G[G.length - 1]; sTri(X, A[0], A[j + 1], A[j], c); sTri(X, B[0], B[j], B[j + 1], c); }
+  smoothSoup(X, 40); for (const a of ['p', 'n', 'c']) for (const v of X[a]) S[a].push(v);
+}
+const both = f => { f(1); f(-1); };                                                     // the same thing on both sides
+const sx2 = (s, a, b) => [Math.min(s * a, s * b), Math.max(s * a, s * b)];
+const sBox = (S, s, a, b, y0, y1, z0, z1, c, bev) => { const [x0, x1] = sx2(s, a, b); sGeo(S, bev ? bevBox(x0, x1, y0, y1, z0, z1, bev) : box(x0, x1, y0, y1, z0, z1), c); };
+const CHROME = '#c4cad2', TRIM = '#17181b', LAMP = '#fff4d6', COOL = '#dcecff', RED = '#ff2438', AMBER = '#ff9a2e';
+const numPlate = (M, z, y, s) => { sGeo(M, box(-0.26, 0.26, y - 0.06, y + 0.06, Math.min(z, z + s * 0.02), Math.max(z, z + s * 0.02)), '#e8e6dc'); sGeo(M, box(-0.2, 0.2, y - 0.025, y + 0.03, Math.min(z, z + s * 0.023), Math.max(z, z + s * 0.023)), '#3a4a78'); };
+// a round lamp in a ring
+const roundLamp = (h, x, y, z, r, c, ring) => both(s => { sGeo(h.M, zCyl(s * x, y, z > 0 ? z - 0.1 : z - 0.01, z > 0 ? z + 0.01 : z + 0.1, r * 1.22, 18), ring || CHROME); sGeo(h.LT, zCyl(s * x, y, z > 0 ? z - 0.02 : z - 0.02, z > 0 ? z + 0.02 : z + 0.02, r, 18), c); });
+
+/* ---------- Faces: lamps, grilles and bumpers ---------- */
+CAR_FACE.kei = h => {
+  const { W, b, yN, yT, L } = h; roundLamp(h, W * 0.68, yN - 0.12, L - 0.035, 0.105, LAMP); h.mid('front', [[-W * 0.34, yN - 0.15], [W * 0.34, yN - 0.15], [W * 0.34, yN - 0.08], [-W * 0.34, yN - 0.08]], TRIM); h.bars(W * 0.32, yN - 0.145, yN - 0.085, 2, CHROME);
+  sGeo(h.M, bevBox(-W * 0.9, W * 0.9, b + 0.08, b + 0.19, L - 0.1, L + 0.035, 0.035), '#e9ebee'); sGeo(h.M, bevBox(-W * 0.9, W * 0.9, b + 0.08, b + 0.19, -L - 0.035, -L + 0.1, 0.035), '#e9ebee'); h.lower(W * 0.4, b + 0.02, b + 0.09);
+  h.tail(W * 0.68, W * 0.88, yT - 0.36, yT - 0.1); numPlate(h.M, -L - 0.004, yT - 0.24, -1); numPlate(h.M, L + 0.03, b + 0.13, 1);
+};
+CAR_FACE.classic = h => {
+  const { W, b, yN, yT, L } = h, y = yN - 0.16; h.mid('front', [[-W * 0.86, y - 0.17], [W * 0.86, y - 0.17], [W * 0.9, y + 0.02], [-W * 0.9, y + 0.02]], TRIM); h.bars(W * 0.84, y - 0.16, y + 0.0, 4, CHROME); for (let k = -6; k <= 6; k++) sGeo(h.M, box(k * 0.13 - 0.007, k * 0.13 + 0.007, y - 0.16, y, L - 0.02, L + 0.012), CHROME);
+  roundLamp(h, W * 0.82, y + 0.08, L - 0.05, 0.075, LAMP); roundLamp(h, W * 0.61, y + 0.08, L - 0.03, 0.075, LAMP);
+  for (const s of [1, -1]) { const z = s * (L + 0.02); sGeo(h.M, bevBox(-W * 0.99, W * 0.99, b + 0.07, b + 0.22, Math.min(z, z - s * 0.16), Math.max(z, z - s * 0.16), 0.045), CHROME); both(q => sGeo(h.M, zCyl(q * W * 0.42, b + 0.2, Math.min(z, z + s * 0.12), Math.max(z, z + s * 0.12), 0.055, 12), CHROME)); } // bumpers with bullets
+  h.mid('rear', [[-W * 0.8, yT - 0.2], [W * 0.8, yT - 0.2], [W * 0.8, yT - 0.1], [-W * 0.8, yT - 0.1]], '#aab0b8'); numPlate(h.M, -L - 0.012, yT - 0.3, -1);
+};
+CAR_FACE.rally = h => {
+  const { W, b, yN, yT, L } = h; h.lamp(W * 0.52, W * 0.94, yN - 0.12, yN - 0.03, 0.035, COOL); h.mid('front', [[-W * 0.42, yN - 0.15], [W * 0.42, yN - 0.15], [W * 0.38, yN - 0.06], [-W * 0.38, yN - 0.06]], TRIM); h.lower(W * 0.66, b + 0.04, b + 0.22); h.F([[W * 0.72, b + 0.07], [W * 0.88, b + 0.09], [W * 0.88, b + 0.21], [W * 0.74, b + 0.19]], TRIM);
+  for (const x of [0.17, 0.46]) both(s => { sGeo(h.M, zCyl(s * x, yN + 0.05, L - 0.08, L + 0.05, 0.115, 18), TRIM); sGeo(h.LT, zCyl(s * x, yN + 0.05, L + 0.045, L + 0.062, 0.095, 18), '#ffe9b0'); }); sGeo(h.M, box(-0.6, 0.6, yN - 0.08, yN - 0.05, L - 0.02, L + 0.02), TRIM); // the row of big lamps
+  sGeo(h.M, bevBox(-W * 0.92, W * 0.92, b - 0.03, b + 0.01, L - 0.25, L + 0.08, 0.012), TRIM); h.tail(W * 0.46, W * 0.92, yT - 0.18, yT - 0.07); h.diff(W * 0.7, 0.16); numPlate(h.M, -L - 0.004, yT - 0.3, -1);
+};
+CAR_FACE.trophy = h => {
+  const { W, b, yN, yT, L } = h; h.mid('front', [[-W * 0.86, yN - 0.3], [W * 0.86, yN - 0.3], [W * 0.88, yN - 0.06], [-W * 0.88, yN - 0.06]], TRIM); h.bars(W * 0.5, yN - 0.28, yN - 0.09, 4, '#4a4e56'); h.lamp(W * 0.58, W * 0.84, yN - 0.22, yN - 0.12, 0, COOL);
+  sGeo(h.M, frustum([-W * 0.6, W * 0.6, L - 0.5, L - 0.1], [-W * 0.78, W * 0.78, L - 0.35, L + 0.12], b - 0.16, b + 0.18), '#aab0b8'); // skid plate
+  both(s => tube(h.M, [s * 0.52, b + 0.1, L + 0.1], [s * 0.46, yN - 0.02, L + 0.14], 0.035, TRIM)); for (const y of [b + 0.24, yN - 0.03]) tube(h.M, [-0.6, y, L + 0.12], [0.6, y, L + 0.12], 0.035, TRIM); h.tail(W * 0.76, W * 0.92, yT - 0.3, yT - 0.06); numPlate(h.M, -L - 0.006, yT - 0.2, -1);
+};
+CAR_FACE.monster = h => {
+  const { W, b, yN, yT, L } = h, y = yN - 0.13; h.mid('front', [[-W * 0.86, y - 0.24], [W * 0.86, y - 0.24], [W * 0.88, y + 0.06], [-W * 0.88, y + 0.06]], TRIM); for (let k = -4; k <= 4; k++) h.mid('front', [[k * 0.1 - 0.03, y - 0.22], [k * 0.1 + 0.03, y - 0.22], [k * 0.1 + (k % 2 ? 0 : 0.012), y + 0.03], [k * 0.1 - 0.012, y + 0.03]], k % 2 ? '#e9ebee' : '#aab0b8', 0.012); // bared teeth
+  both(s => { sGeo(h.LT, zCyl(s * W * 0.68, y - 0.07, L - 0.02, L + 0.02, 0.1, 18), '#c8ff5a'); sGeo(h.M, zCyl(s * W * 0.68, y - 0.07, L - 0.05, L + 0.008, 0.125, 18), CHROME); }); sGeo(h.M, bevBox(-W * 0.94, W * 0.94, b + 0.0, b + 0.2, L - 0.12, L + 0.06, 0.05), CHROME); sGeo(h.M, bevBox(-W * 0.94, W * 0.94, b + 0.02, b + 0.2, -L - 0.06, -L + 0.12, 0.05), CHROME);
+  h.tail(W * 0.74, W * 0.92, yT - 0.42, yT - 0.08); numPlate(h.M, -L - 0.006, 0.86, -1);
+};
+CAR_FACE.gt = h => {
+  const { W, b, yN, yT, L } = h; h.mid('front', [[-W * 0.4, b + 0.13], [W * 0.4, b + 0.13], [W * 0.5, b + 0.27], [W * 0.36, yN - 0.07], [-W * 0.36, yN - 0.07], [-W * 0.5, b + 0.27]], TRIM); for (let k = -7; k <= 7; k++) h.mid('front', [[k * 0.055 - 0.006, b + 0.15], [k * 0.055 + 0.006, b + 0.15], [k * 0.05 + 0.006, yN - 0.085], [k * 0.05 - 0.006, yN - 0.085]], CHROME, 0.013);
+  h.lamp(W * 0.6, W * 0.95, yN - 0.06, yN - 0.01, 0.05, COOL); h.F([[W * 0.6, b + 0.05], [W * 0.88, b + 0.07], [W * 0.86, b + 0.2], [W * 0.66, b + 0.15]], TRIM); sGeo(h.M, bevBox(-W * 0.84, W * 0.84, b - 0.015, b + 0.02, L - 0.3, L + 0.05, 0.012), TRIM);
+  h.R([[W * 0.42, yT - 0.12], [W * 0.92, yT - 0.12], [W * 0.92, yT - 0.055], [W * 0.5, yT - 0.055]], '#3a0a10', 0.005); h.R([[W * 0.46, yT - 0.106], [W * 0.9, yT - 0.106], [W * 0.9, yT - 0.082], [W * 0.5, yT - 0.082]], '#ff2438', 0.011); h.diff(W * 0.72, 0.17); numPlate(h.M, -L - 0.004, yT - 0.28, -1);
+};
+CAR_FACE.electric = h => {
+  const { W, b, yN, yT, L } = h, strip = (v, y, t, c) => { h.mid(v, [[-W * 0.95, y - t * 2.2], [W * 0.95, y - t * 2.2], [W * 0.95, y + t * 2.2], [-W * 0.95, y + t * 2.2]], '#0d0e10', 0.005); cut(h.body, h.LT, v, [[-W * 0.92, y - t], [W * 0.92, y - t], [W * 0.92, y + t], [-W * 0.92, y + t]], 0.011, c, { face: 0.05 }); };
+  strip('front', yN - 0.07, 0.012, '#e6f4ff'); strip('rear', yT - 0.1, 0.016, RED); h.lower(W * 0.7, b + 0.05, b + 0.16); h.F([[W * 0.7, yN - 0.2], [W * 0.9, yN - 0.18], [W * 0.9, yN - 0.13], [W * 0.7, yN - 0.14]], COOL, 0.011); h.mid('rear', [[-W * 0.76, b + 0.02], [W * 0.76, b + 0.02], [W * 0.7, b + 0.14], [-W * 0.7, b + 0.14]], TRIM); numPlate(h.M, -L - 0.004, yT - 0.32, -1);
+};
+CAR_FACE.nova = h => {
+  const { W, b, yN, yT, L } = h; h.F([[W * 0.16, yN - 0.1], [W * 0.96, yN + 0.05], [W * 0.96, yN + 0.13], [W * 0.5, yN + 0.02]], '#0d0e10', 0.005); cutPair(h.body, h.LT, 'front', [[W * 0.2, yN - 0.082], [W * 0.95, yN + 0.066], [W * 0.95, yN + 0.092], [W * 0.5, yN - 0.005]], 0.011, '#cfd8ff', { face: 0.05 }); h.F([[W * 0.3, b + 0.03], [W * 0.92, b + 0.05], [W * 0.88, b + 0.17], [W * 0.46, b + 0.12]], TRIM); h.mid('front', [[-W * 0.24, b + 0.03], [W * 0.24, b + 0.03], [W * 0.12, b + 0.12], [-W * 0.12, b + 0.12]], TRIM);
+  h.mid('rear', [[-W * 0.94, yT - 0.24], [W * 0.94, yT - 0.24], [W * 0.92, yT - 0.04], [-W * 0.92, yT - 0.04]], '#0d0e10', 0.005); for (const [y, x] of [[yT - 0.07, 0.92], [yT - 0.12, 0.7]]) h.mid('rear', [[-W * x, y - 0.011], [W * x, y - 0.011], [W * x, y + 0.011], [-W * x, y + 0.011]], RED, 0.012, h.LT); h.diff(W * 0.84, 0.24);
+};
+
+/* ---------- Extra parts ---------- */
+CAR_EXTRA.kei = ({ SH, M }) => { cut(SH.cab, M, 'top', rectP(-0.7, 0.7, -1.5, 0.6), 0.004, '#f2f3f4', { face: 0.55 }); cutSides(SH.body, M, rectP(-1.6, 1.6, 0.62, 0.66), 0.005, '#f2f3f4'); }; // white roof
+CAR_EXTRA.wagon = ({ SH, M, sp }) => { cutSides(SH.body, M, rectP(-0.85, 0.85, 0.44, 0.475), 0.006, CHROME); sGeo(M, frustum([-0.6, 0.6, -2.26, -1.9], [-0.58, 0.58, -2.38, -2.0], sp.cab[4] - 0.02, sp.cab[4] + 0.035), PAINT); };
+CAR_EXTRA.classic = ({ SH, M, LT, sp }) => {
+  const L = sp.L, W = sp.W; both(s => {
+    const a = sx2(s, W * 0.8, W * 0.965), t = sx2(s, W * 0.9, W * 0.975); sGeo(M, frustum([a[0], a[1], -L + 0.02, -0.95], [t[0], t[1], -L - 0.16, -2.0], 0.86, 1.2), PAINT); sBox(M, s, W * 0.89, W * 0.985, 1.195, 1.215, -L - 0.16, -1.98, CHROME);                 // tail fins
+    for (const [y, r] of [[1.0, 0.06], [0.8, 0.075]]) { sGeo(M, zCyl(s * W * 0.88, y, -L - 0.08, -L + 0.06, r * 1.25, 14), CHROME); sGeo(LT, zCyl(s * W * 0.88, y, -L - 0.2, -L - 0.06, r, 14, r * 0.25).rotateY(Math.PI).translate(s * W * 1.76, 0, 2 * (-L - 0.13)), RED); } });  // bullet lamps
+  cutSides(SH.body, M, [[-L + 0.1, 0.52], [0.7, 0.62], [-0.2, 0.76], [-L + 0.1, 0.78]], 0.005, '#f4f1e6'); cutSides(SH.body, M, [[-L + 0.1, 0.5], [2.3, 0.66], [2.3, 0.685], [-L + 0.1, 0.525]], 0.012, CHROME); cutSides(SH.body, M, [[-L + 0.1, 0.78], [-0.2, 0.76], [-0.2, 0.78], [-L + 0.1, 0.8]], 0.012, CHROME);
+  cut(SH.cab, M, 'top', rectP(-0.8, 0.8, -1.1, 0.4), 0.004, '#f4f1e6', { face: 0.6 }); sGeo(M, box(-0.012, 0.012, 0.98, 1.03, 1.6, 2.4), CHROME); // cream roof, bonnet spear
+};
+CAR_EXTRA.rally = ({ SH, M, wing, sp }) => {
+  wing(0.86, 1.34, -1.92, 0.36, 0.94, PAINT); sGeo(M, frustum([-0.22, 0.22, -0.62, -0.14], [-0.2, 0.2, -0.6, -0.2], 1.45, 1.58), PAINT); sGeo(M, box(-0.17, 0.17, 1.48, 1.56, -0.18, -0.14), '#08090a'); sGeo(M, frustum([-0.3, 0.3, 1.1, 1.62], [-0.27, 0.27, 1.16, 1.6], 0.86, 1.0), PAINT); sGeo(M, box(-0.24, 0.24, 0.9, 0.975, 1.6, 1.625), '#08090a');
+  both(s => { for (const z of [0.84, -1.84]) sBox(M, s, 0.62, 0.98, 0.06, 0.38, z, z + 0.02, '#c01f2c'); }); // mud flaps
+  cutSides(SH.body, M, [[-2.0, 0.5], [0.2, 0.42], [1.1, 0.72], [-2.0, 0.82]], 0.005, '#ffd23f'); cutSides(SH.body, M, [[-2.0, 0.44], [0.3, 0.36], [0.36, 0.4], [-2.0, 0.49]], 0.006, '#f4f4f4');
+  for (const v of ['left', 'right']) { cut(SH.body, M, v, Array.from({ length: 14 }, (_, i) => [0.3 + Math.cos(i / 14 * TAU) * 0.2, 0.64 + Math.sin(i / 14 * TAU) * 0.2]), 0.008, '#f4f4f4'); for (const x of [0.2, 0.36]) { const f = v === 'left' ? 1 : -1; cut(SH.body, M, v, [[x + 0.05, 0.76], [x + 0.05, 0.72], [x - 0.05, 0.72], [x - 0.05, 0.76]], 0.01, TRIM); cut(SH.body, M, v, [[x - 0.05 * f, 0.76], [x - 0.02 * f, 0.76], [x + 0.03 * f, 0.52], [x, 0.52]], 0.01, TRIM); } } // number 77
+};
+CAR_EXTRA.trophy = ({ SH, M, LT, sp }) => {
+  const c = '#2b2e35', y0 = 1.3, y1 = 2.02; both(s => { tube(M, [s * 0.86, y0, -0.72], [s * 0.76, y1, -0.6], 0.04, c); tube(M, [s * 0.76, y1, -0.6], [s * 0.86, y0, -2.35], 0.04, c); tube(M, [s * 0.76, y1, -0.6], [s * 0.72, y1 + 0.02, 0.4], 0.035, c); tube(M, [s * 0.5, 1.0, -1.1], [s * 0.6, 1.7, -1.25], 0.05, '#e0342b'); });
+  tube(M, [-0.76, y1, -0.6], [0.76, y1, -0.6], 0.04, c); tube(M, [-0.86, y0, -0.72], [0.76, y1, -0.6], 0.03, c); for (const z of [-1.45, -2.0]) { sGeo(M, new THREE.TorusGeometry(0.36, 0.17, 8, 20).rotateX(Math.PI / 2 - 0.35).translate(0, 1.36, z), '#17181a'); sGeo(M, new THREE.CylinderGeometry(0.22, 0.22, 0.14, 14).rotateX(-0.35).translate(0, 1.36, z), '#8d9299'); } // cage and two spare wheels
+  sGeo(M, bevBox(-0.74, 0.74, y1 + 0.02, y1 + 0.09, 0.32, 0.44, 0.02), TRIM); for (let k = 0; k < 6; k++) { const x = -0.6 + k * 0.24; sGeo(M, zCyl(x, y1 + 0.16, 0.3, 0.44, 0.1, 14), TRIM); sGeo(LT, zCyl(x, y1 + 0.16, 0.44, 0.452, 0.085, 14), '#ffe9b0'); } // lamp bar
+  cutSides(SH.body, M, [[-2.5, 0.78], [2.4, 0.92], [2.4, 1.0], [-2.5, 0.98]], 0.006, TRIM); cutSides(SH.body, M, [[-2.5, 1.02], [2.4, 1.03], [2.4, 1.06], [-2.5, 1.08]], 0.006, '#e0342b'); both(s => { for (const z of [1.7, -1.7]) { tube(M, [s * 0.4, 0.62, z], [s * 0.88, 0.56, z], 0.05, '#4a4e56'); tube(M, [s * 0.5, 1.0, z - 0.12], [s * 0.82, 0.6, z - 0.08], 0.045, '#e0342b'); } });
+  both(s => sGeo(M, zCyl(s * 0.62, 0.74, -sp.L - 0.12, -sp.L + 0.3, 0.06, 14), CHROME));
+};
+CAR_EXTRA.monster = ({ T, SH, M, GL, LT }) => {
+  cutSides(SH.body, M, [[2.3, 0.62], [2.3, 1.02], [0.7, 0.98], [1.0, 0.86], [0.1, 0.84], [0.6, 0.74], [-0.6, 0.7], [0.7, 0.6]].slice(0, 4), 0.006, '#9dff3a'); for (const [a, b2, c2] of [[2.3, 0.4, 0.94], [1.6, -0.5, 0.8], [1.1, -1.3, 0.68]]) cutSides(SH.body, M, [[a, c2 - 0.07], [a, c2 + 0.07], [b2, c2 + 0.02]], 0.007, a === 1.6 ? '#ffd23f' : '#9dff3a'); // slashes down the sides
+  const up = 0.86; for (const S of [M, GL, LT]) for (let i = 1; i < S.p.length; i += 3) S.p[i] += up; // up it goes
+  const steel = '#8d9299', c = '#2b2e35', r = 0.92, wx = 1.13; T.wheels = []; for (const z of [1.52, -1.52]) for (const s of [1, -1]) T.wheels.push([s * wx, r, z, r]);
+  both(s => { sBox(M, s, 0.42, 0.54, 1.1, 1.26, -2.2, 2.2, c); for (const z of [1.52, -1.52]) { for (const d of [-0.3, 0.3]) { tube(M, [s * 0.52, 1.5, z + d], [s * 0.72, 0.98, z + d * 0.35], 0.055, '#ffd23f'); tube(M, [s * 0.57, 1.36, z + d * 0.84], [s * 0.68, 1.08, z + d * 0.5], 0.085, '#e0342b'); } tube(M, [s * 0.46, 1.16, z * 0.45], [s * 0.7, 0.86, z], 0.04, steel); } });
+  for (const z of [1.52, -1.52]) { tube(M, [-1.0, r, z], [1.0, r, z], 0.1, c); sGeo(M, new THREE.SphereGeometry(0.24, 12, 8).translate(0, r, z), c); tube(M, [0, 1.15, 0], [0, r, z], 0.05, steel); }
+  sGeo(M, bevBox(-0.32, 0.32, 1.02, 1.36, -0.4, 0.5, 0.06), '#4a4d52'); const y = 1.8 + up; for (let k = 0; k < 5; k++) { const x = -0.56 + k * 0.28; sGeo(M, zCyl(x, y + 0.13, 0.2, 0.36, 0.11, 14), TRIM); sGeo(LT, zCyl(x, y + 0.13, 0.36, 0.372, 0.092, 14), '#ffe9b0'); } sGeo(M, box(-0.7, 0.7, y + 0.0, y + 0.05, 0.24, 0.3), TRIM);
+  both(s => { for (let k = 0; k < 2; k++) sGeo(M, zCyl(s * (0.16 + k * 0.13), 1.16 + up * 0.94, 1.0, 1.0 + 0.02, 0.04, 8), CHROME); tube(M, [s * 0.72, 1.18 + up, -0.8], [s * 0.72, 2.1 + up, -0.9], 0.06, CHROME); }); // stacks
+  sGeo(M, bevBox(-0.24, 0.24, 1.18 + up, 1.42 + up, 1.1, 1.7, 0.06), '#b9bfc7'); sGeo(M, bevBox(-0.3, 0.3, 1.42 + up, 1.58 + up, 1.16, 1.62, 0.05), PAINT); sGeo(M, box(-0.24, 0.24, 1.45 + up, 1.55 + up, 1.6, 1.63), '#08090a'); // blower through the bonnet
+};
+CAR_EXTRA.gt = ({ SH, M, sp }) => { sGeo(M, frustum([-0.7, 0.7, -2.4, -2.05], [-0.68, 0.68, -2.46, -2.32], 0.86, 0.95), PAINT); both(s => { sGeo(M, box(...sx2(s, SH.wid(0.7) - 0.01, SH.wid(0.7) + 0.012), 0.5, 0.53, 0.35, 0.95), CHROME); }); cutLine(SH.body, M, 'top', [[-0.16, 0.8], [-0.12, 2.2]], 0.014, '#0c0d0f', 0.004, { face: 0.3 }); cutLine(SH.body, M, 'top', [[0.16, 0.8], [0.12, 2.2]], 0.014, '#0c0d0f', 0.004, { face: 0.3 }); };
+CAR_EXTRA.electric = ({ SH, M, GL, sp }) => { cut(SH.cab, GL, 'top', rectP(-0.5, 0.5, -0.86, -0.02), 0.006, '#1a2330', { face: 0.7 }); cutSides(SH.body, M, rectP(-0.9, 0.95, 0.3, 0.33), 0.012, CHROME); sGeo(M, frustum([-0.74, 0.74, -2.34, -2.05], [-0.72, 0.72, -2.4, -2.28], 0.92, 0.975), TRIM); };
+CAR_EXTRA.nova = ({ SH, M, LT, wing, sp }) => {
+  wing(1.02, 1.12, -2.18, 0.46, 0.7, TRIM); sGeo(M, frustum([-0.03, 0.03, -2.2, -0.4], [-0.012, 0.012, -2.26, -1.0], 0.72, 1.1), PAINT); sGeo(M, bevBox(-0.98, 0.98, sp.bot - 0.025, sp.bot + 0.015, sp.L - 0.34, sp.L + 0.08, 0.01), TRIM);
+  both(s => { sBox(M, s, 0.9, 0.96, sp.bot + 0.01, sp.bot + 0.14, sp.L - 0.32, sp.L - 0.02, TRIM); sBox(M, s, SH.wid(0) - 0.05, SH.wid(0) + 0.06, sp.bot - 0.02, sp.bot + 0.03, -0.95, 0.95, TRIM); }); cutSides(SH.body, LT, [[-0.86, 0.27], [0.86, 0.23], [0.86, 0.245], [-0.86, 0.288]], 0.013, '#a77bff', { face: 0.05 }); // a thin light along each side
+};
+
+/* ---------- Cars with a body of their own ---------- */
+CAR_CUSTOM.roadster = (T, M, GL, LT) => { // open two-seater: the shell with a cockpit sunk into it
+  const sp = CAR_SPECS.roadster, SH = carShell(sp), B = SH.body, L = sp.L, W = sp.W, gap = '#101113', leather = '#7a3b22'; T.sp = sp; T.SH = SH; for (const a of ['p', 'n', 'c']) M[a].push(...B[a]);
+  T.wheels = []; for (const z of SH.AX) for (const s of [1, -1]) T.wheels.push([s * (SH.wid(z) - 0.012 - 0.15 * SH.wr / 0.42), SH.wr, z, SH.wr]);
+  const by = z => Math.min(SH.belt(z), Math.max(SH.hood(z), 0.7)); lineSides(B, M, [[0.5, by(0.5)], [0.5, 0.36], [-0.62, 0.36], [-0.62, by(-0.62)]], 0.012, gap); both(s => sBox(M, s, SH.wid(-0.45) - 0.01, SH.wid(-0.45) + 0.014, 0.62, 0.65, -0.52, -0.36, CHROME, 0.006));
+  cutLine(B, M, 'top', [[-0.66, 0.56], [-0.6, L - 0.3], [0.6, L - 0.3], [0.66, 0.56]], 0.012, gap, 0.004, { face: 0.3 }); cutLine(B, M, 'top', [[-0.6, -1.0], [-0.56, -L + 0.12], [0.56, -L + 0.12], [0.6, -1.0]], 0.012, gap, 0.004, { face: 0.3 });
+  cutSides(B, M, rectP(-0.78, 0.78, sp.bot - 0.05, sp.bot + 0.085), 0.012, TRIM, { face: 0.05 }); both(s => { sGeo(M, zCyl(s * 0.5, sp.bot + 0.115, -L - 0.035, -L + 0.2, 0.055, 14), CHROME); sGeo(M, zCyl(s * 0.5, sp.bot + 0.115, -L - 0.04, -L - 0.03, 0.043, 14), '#0b0b0d'); });
+  dressFace('sport', sp, SH, M, GL, LT, (z, y, s) => numPlate(M, z, y, s));
+  both(s => { const x = s * 0.36; sGeo(M, bevBox(x - 0.25, x + 0.25, 0.5, 0.62, -0.58, -0.04, 0.05), leather); sGeo(M, bevBox(x - 0.24, x + 0.24, 0.0, 0.62, -0.08, 0.08, 0.06).rotateX(-0.2).translate(0, 0.56, -0.66), leather); sGeo(M, bevBox(x - 0.13, x + 0.13, 0.0, 0.16, -0.05, 0.05, 0.05).rotateX(-0.2).translate(0, 1.13, -0.78), leather); sGeo(M, new THREE.TorusGeometry(0.2, 0.026, 6, 14, Math.PI).translate(x, 0.88, -0.92), CHROME); });
+  sGeo(M, box(-0.05, 0.05, 0.5, 0.66, -0.6, 0.36), '#22242a'); sGeo(M, bevBox(-0.78, 0.78, 0.66, 0.85, 0.28, 0.5, 0.05), '#22242a'); sGeo(M, new THREE.TorusGeometry(0.16, 0.02, 6, 18).rotateX(-0.45).translate(0.36, 0.86, 0.18), '#17181b');
+  both(s => tube(M, [s * 0.74, 0.8, 0.56], [s * 0.6, 1.2, 0.2], 0.024, CHROME)); tube(M, [-0.6, 1.2, 0.2], [0.6, 1.2, 0.2], 0.022, CHROME); // windscreen
+  { const g = frustum([-0.73, 0.73, 0.54, 0.556], [-0.59, 0.59, 0.196, 0.212], 0.82, 1.19); sGeo(GL, g, '#26364a'); } both(s => { const x = s * 0.86; sGeo(M, bevBox(x - 0.075, x + 0.075, 0.84, 0.95, 0.28, 0.38, 0.03), PAINT); sGeo(GL, box(x - 0.06, x + 0.06, 0.855, 0.935, 0.274, 0.28), '#3a4a5c'); });
+  sGeo(M, bevBox(-0.68, 0.68, 0.84, 0.95, -1.22, -0.88, 0.05), '#2a1d18'); // the folded roof
+};
+CAR_CUSTOM.hotrod = (T, M, GL, LT) => {
+  const steel = '#8d9299', iron = '#3a3d42'; T.wheels = [[0.8, 0.35, 1.58, 0.35], [-0.8, 0.35, 1.58, 0.35], [0.84, 0.5, -1.08, 0.5], [-0.84, 0.5, -1.08, 0.5]];
+  loft(M, [[-1.72, 0.4, 0.46, 0.78], [-1.5, 0.52, 0.42, 0.92], [-1.1, 0.6, 0.4, 1.02], [-0.5, 0.63, 0.4, 1.04], [0.1, 0.6, 0.4, 1.04], [0.34, 0.5, 0.42, 1.02]], PAINT); sGeo(M, bevBox(-0.48, 0.48, 1.03, 1.055, -1.02, 0.12, 0.01), '#141518');
+  sGeo(M, bevBox(-0.5, 0.5, 0, 0.42, -0.07, 0.07, 0.05).rotateX(-0.16).translate(0, 1.0, -0.98), '#7a1f22'); for (let k = -3; k <= 3; k++) sGeo(M, box(k * 0.13 - 0.006, k * 0.13 + 0.006, 1.04, 1.4, -0.93, -0.9).rotateX(0), '#5a1518');
+  both(s => { sBox(M, s, 0.26, 0.34, 0.36, 0.46, -1.9, 1.72, iron); tube(M, [s * 0.5, 1.04, 0.2], [s * 0.46, 1.36, 0.06], 0.02, CHROME); }); tube(M, [-0.46, 1.36, 0.06], [0.46, 1.36, 0.06], 0.02, CHROME); sGeo(GL, frustum([-0.49, 0.49, 0.19, 0.2], [-0.45, 0.45, 0.055, 0.065], 1.05, 1.35), '#26364a');
+  sGeo(M, new THREE.TorusGeometry(0.17, 0.02, 6, 18).rotateX(-0.5).translate(0.26, 1.16, -0.16), '#17181b'); tube(M, [0.26, 1.15, -0.15], [0.26, 0.95, 0.12], 0.02, steel);
+  // the engine
+  sGeo(M, bevBox(-0.19, 0.19, 0.44, 0.84, 0.4, 1.12, 0.03), iron); both(s => { sGeo(M, bevBox(-0.1, 0.1, 0, 0.17, 0.42, 1.1, 0.02).rotateZ(-s * 0.75).translate(s * 0.17, 0.72, 0), steel); sGeo(M, bevBox(-0.075, 0.075, 0.17, 0.26, 0.44, 1.08, 0.03).rotateZ(-s * 0.75).translate(s * 0.17, 0.72, 0), CHROME);
+    for (let k = 0; k < 4; k++) { const z = 0.52 + k * 0.16; tube(M, [s * 0.3, 0.74, z], [s * 0.5, 0.62, z - 0.04], 0.034, '#d9d2c4'); tube(M, [s * 0.5, 0.62, z - 0.04], [s * 0.58, 0.46, z - 0.18], 0.034, '#d9d2c4'); } tube(M, [s * 0.58, 0.44, 0.95], [s * 0.66, 0.42, -0.5], 0.055, CHROME); tube(M, [s * 0.66, 0.42, -0.5], [s * 0.7, 0.4, -0.66], 0.07, CHROME); });
+  sGeo(M, bevBox(-0.15, 0.15, 0.88, 1.12, 0.5, 1.04, 0.04), '#b9bfc7'); for (let k = 0; k < 5; k++) sGeo(M, box(-0.155, 0.155, 0.92 + k * 0.04, 0.932 + k * 0.04, 0.52, 1.02), steel); sGeo(M, bevBox(-0.2, 0.2, 1.12, 1.3, 0.54, 0.98, 0.04), PAINT); both(s => sBox(M, s, 0.02, 0.17, 1.15, 1.27, 0.975, 0.99, '#08090a'));
+  for (const [y, r] of [[0.98, 0.1], [0.58, 0.11], [0.78, 0.06]]) sGeo(M, zCyl(0, y, 1.1, 1.17, r, 16), TRIM); sBox(M, 1, 0.05, 0.1, 0.56, 0.98, 1.12, 1.15, '#101113'); sBox(M, -1, 0.05, 0.1, 0.56, 0.98, 1.12, 1.15, '#101113');
+  // radiator, axles, lamps, tank
+  sGeo(M, bevBox(-0.3, 0.3, 0.44, 1.02, 1.24, 1.36, 0.06), PAINT); sGeo(M, box(-0.22, 0.22, 0.5, 0.96, 1.355, 1.366), '#0b0c0e'); for (let k = -4; k <= 4; k++) sGeo(M, box(k * 0.048 - 0.007, k * 0.048 + 0.007, 0.5, 0.96, 1.36, 1.376), CHROME);
+  tube(M, [-0.72, 0.36, 1.58], [0.72, 0.36, 1.58], 0.04, CHROME); tube(M, [-0.76, 0.5, -1.08], [0.76, 0.5, -1.08], 0.06, iron); sGeo(M, new THREE.SphereGeometry(0.17, 12, 8).translate(0, 0.5, -1.08), iron);
+  both(s => { tube(M, [s * 0.6, 0.36, 1.58], [s * 0.36, 0.42, 0.5], 0.025, CHROME); tube(M, [s * 0.32, 0.46, 1.4], [s * 0.42, 0.8, 1.36], 0.022, CHROME); sGeo(M, zCyl(s * 0.42, 0.86, 1.28, 1.46, 0.105, 16, 0.06), CHROME); sGeo(LT, zCyl(s * 0.42, 0.86, 1.455, 1.472, 0.088, 16), LAMP); sGeo(M, zCyl(s * 0.34, 0.62, -1.78, -1.68, 0.07, 14), CHROME); sGeo(LT, zCyl(s * 0.34, 0.62, -1.795, -1.775, 0.055, 14), RED); });
+  sGeo(M, xCyl(-0.3, 0.3, 0.52, -1.86, 0.13, 16), CHROME); numPlate(M, -1.99, 0.52, -1); both(s => tube(M, [s * 0.28, 0.42, -1.8], [s * 0.28, 0.52, -1.95], 0.02, iron));
+};
+CAR_CUSTOM.formula = (T, M, GL, LT) => {
+  const c = TRIM, w2 = '#f4f4f4'; T.wideK = 1.25; T.wheels = [[0.8, 0.36, 1.62, 0.36], [-0.8, 0.36, 1.62, 0.36], [0.79, 0.38, -1.52, 0.38], [-0.79, 0.38, -1.52, 0.38]];
+  loft(M, [[2.5, 0.07, 0.24, 0.32], [2.2, 0.13, 0.22, 0.4], [1.6, 0.2, 0.19, 0.52], [1.0, 0.27, 0.16, 0.62], [0.42, 0.34, 0.13, 0.68]], PAINT); loft(M, [[0.42, 0.34, 0.13, 0.46], [-0.62, 0.36, 0.13, 0.46]], c); both(s => { sBox(M, s, 0.27, 0.36, 0.3, 0.7, -0.62, 0.43, PAINT, 0.03); });
+  loft(M, [[-0.6, 0.33, 0.13, 0.9], [-0.95, 0.31, 0.14, 0.84], [-1.6, 0.18, 0.18, 0.62], [-2.1, 0.08, 0.24, 0.44]], PAINT); loft(M, [[-0.56, 0.13, 0.7, 1.04], [-0.9, 0.12, 0.7, 1.0], [-1.7, 0.03, 0.5, 0.78]], PAINT); sGeo(M, box(-0.09, 0.09, 0.88, 1.01, -0.56, -0.545), '#08090a');
+  both(s => { loft(M, [[0.36, 0.16, 0.2, 0.46], [0.0, 0.23, 0.14, 0.5], [-0.9, 0.2, 0.14, 0.42], [-1.6, 0.07, 0.15, 0.3]], PAINT, s * 0.54); sBox(M, s, 0.42, 0.66, 0.23, 0.43, 0.35, 0.372, '#08090a'); sBox(M, s, 0.5, 0.52, 0.72, 0.82, 0.2, 0.3, PAINT); tube(M, [s * 0.34, 0.66, 0.25], [s * 0.5, 0.77, 0.25], 0.012, c); }); // sidepods and mirrors
+  sGeo(M, bevBox(-0.8, 0.8, 0.09, 0.125, -1.95, 0.55, 0.01), c); sGeo(M, bevBox(-0.36, 0.36, 0.09, 0.13, 0.5, 1.4, 0.01), c);
+  for (const [y, z, d, k] of [[0.13, 2.42, 0.3, c], [0.2, 2.28, 0.14, PAINT], [0.27, 2.17, 0.12, PAINT]]) sGeo(M, bevBox(-0.93, 0.93, -0.012, 0.014, -d / 2, d / 2, 0.006).rotateX(0.14).translate(0, y, z), k); both(s => { sBox(M, s, 0.92, 0.95, 0.1, 0.36, 2.08, 2.6, PAINT); sBox(M, s, 0.08, 0.11, 0.13, 0.28, 2.3, 2.45, c); sBox(LT, s, 0.93, 0.952, 0.28, 0.33, 2.59, 2.605, COOL); });
+  for (const [y, z, d, k] of [[0.86, -2.2, 0.3, c], [0.98, -2.36, 0.18, PAINT], [0.42, -2.25, 0.16, c]]) sGeo(M, bevBox(-0.56, 0.56, -0.014, 0.016, -d / 2, d / 2, 0.007).rotateX(-0.22).translate(0, y, z), k); both(s => { sBox(M, s, 0.55, 0.58, 0.36, 1.06, -2.48, -1.98, PAINT); sBox(M, s, 0.03, 0.05, 0.42, 0.84, -2.24, -2.08, c); }); // rear wing
+  sGeo(LT, box(-0.05, 0.05, 0.27, 0.42, -2.16, -2.12), RED); both(s => sBox(LT, s, 0.555, 0.575, 0.86, 1.0, -2.495, -2.48, RED));
+  both(s => { for (const [z, y] of [[1.62, 0.36], [-1.52, 0.38]]) { const f = z > 0 ? 0.2 : 0.18; for (const d of [-0.28, 0.26]) { tube(M, [s * f, y - 0.1, z + d], [s * 0.7, y - 0.1, z], 0.014, c); tube(M, [s * f, y + 0.1, z + d * 0.8], [s * 0.7, y + 0.12, z], 0.014, c); } tube(M, [s * f, y + 0.12, z - 0.02], [s * 0.7, y - 0.08, z], 0.014, c); } });
+  sGeo(M, new THREE.TorusGeometry(0.31, 0.03, 8, 20, Math.PI).rotateX(-Math.PI / 2).rotateY(Math.PI).translate(0, 0.94, -0.18), c); both(s => tube(M, [s * 0.31, 0.94, -0.18], [s * 0.3, 0.72, -0.56], 0.03, c)); tube(M, [0, 0.94, 0.13], [0, 0.64, 0.42], 0.024, c); // the halo
+  sGeo(M, bevBox(-0.13, 0.13, 0.6, 0.72, 0.16, 0.2, 0.02), '#22242a'); sGeo(M, bevBox(-0.2, 0.2, 0.4, 0.86, -0.62, -0.5, 0.05), '#22242a'); sGeo(M, zCyl(0, 0.33, -2.24, -1.95, 0.05, 12), CHROME); for (const x of [-0.06, 0.06]) sGeo(M, box(x - 0.022, x + 0.022, 0.55, 0.553, 1.2, 1.9), w2);
+};
+
+/* ---------- From far away: a few boxes of the same size ---------- */
+function farBoxes(n) {
+  const sp = n.spec, up = n.kind === 'monster' ? 0.86 : 0;
+  return paint => {
+    const P = [], A = [], add = (g, c) => P.push({ geo: g, color: c }), lit = (g, c) => A.push({ geo: g, color: c }), glass = '#1f2a3a', dark = '#26282f'; let W, wz, r, wx, L;
+    if (sp) {
+      L = sp.L; W = sp.W; [wz, r] = sp.wheel; wx = W - 0.14; const y = z => Math.max(curve(sp.belt)(z), sp.bed ? 0 : curve(sp.hood)(z)) + up, b = sp.bot + 0.06 + up, f = L * 0.5;
+      add(frustum([-W, W, -L, -f], [-W * 0.95, W * 0.95, -L + 0.06, -f], b, (y(-L) + y(-f)) / 2), paint); add(box(-W, W, b, y(0), -f, f), paint); add(frustum([-W, W, f, L], [-W * 0.95, W * 0.95, f, L - 0.22], b, (y(L) + y(f)) / 2), paint);
+      if (sp.cab) { const [r0, r1, f1, f0, H, wb, wt] = sp.cab; add(frustum([-wb, wb, r0, f0], [-wt, wt, r1, f1], y(0) - 0.03, H - 0.05 + up), glass); add(box(-wt, wt, H - 0.05 + up, H + 0.02 + up, r1, f1), n.kind === 'classic' || n.kind === 'kei' ? '#f2f0e6' : paint); } else add(box(-W * 0.8, W * 0.8, 0.72, 0.78, -0.8, 0.45), '#22242a');
+      for (const s of [-1, 1]) { const x = sx2(s, W * 0.5, W * 0.9); lit(box(x[0], x[1], y(L) - 0.14, y(L) - 0.04, L - 0.06, L + 0.01), LAMP); lit(box(x[0], x[1], y(-L) - 0.16, y(-L) - 0.06, -L - 0.01, -L + 0.06), RED); }
+      if (n.kind === 'rally' || n.kind === 'nova') { const h = n.kind === 'rally' ? 1.34 : 1.12; add(box(-0.9, 0.9, h - 0.03, h + 0.02, -L + 0.02, -L + 0.38), n.kind === 'rally' ? paint : dark); for (const s of [-1, 1]) add(box(...sx2(s, 0.5, 0.56), 0.7, h, -L + 0.15, -L + 0.25), dark); }
+      if (n.kind === 'classic') for (const s of [-1, 1]) add(frustum([...sx2(s, 0.82, 1.0), -L, -1], [...sx2(s, 0.92, 1.0), -L - 0.15, -2], 0.88, 1.2), paint);
+      if (n.kind === 'trophy') { add(box(-0.8, 0.8, 1.96, 2.02, -0.66, 0.4), dark); add(box(-0.45, 0.45, 1.1, 1.5, -2.2, -1.1), '#17181a'); }
+      if (n.kind === 'monster') { r = 0.92; wz = 1.52; wx = 1.13; add(box(-0.5, 0.5, 1.0, 1.3, -2.1, 2.1), dark); }
+    } else if (n.kind === 'hotrod') {
+      L = 1.8; add(frustum([-0.6, 0.6, -1.7, 0.34], [-0.56, 0.56, -1.4, 0.3], 0.42, 1.04), paint); add(box(-0.48, 0.48, 1.04, 1.4, -1.05, -0.9), '#7a1f22'); add(box(-0.28, 0.28, 0.45, 1.12, 0.4, 1.12), '#8d9299'); add(box(-0.2, 0.2, 1.12, 1.3, 0.54, 0.98), paint); add(box(-0.3, 0.3, 0.44, 1.02, 1.24, 1.36), paint); for (const s of [-1, 1]) { lit(box(...sx2(s, 0.33, 0.51), 0.78, 0.94, 1.4, 1.47), LAMP); lit(box(...sx2(s, 0.28, 0.4), 0.56, 0.68, -1.8, -1.74), RED); }
+      return { P, L: A, wheelPos: [[0.8, 0.35, 1.58], [-0.8, 0.35, 1.58], [0.84, 0.46, -1.08], [-0.84, 0.46, -1.08]], wScale: 0.96 };
+    } else { // the formula racer
+      add(frustum([-0.36, 0.36, -2.0, 2.4], [-0.2, 0.2, -1.4, 0.6], 0.13, 0.66), paint); add(box(-0.12, 0.12, 0.6, 1.02, -1.3, -0.55), paint); add(box(-0.76, 0.76, 0.12, 0.46, -1.3, 0.35), paint); add(box(-0.93, 0.93, 0.1, 0.24, 2.1, 2.55), dark); add(box(-0.57, 0.57, 0.8, 1.02, -2.45, -2.05), paint); lit(box(-0.05, 0.05, 0.27, 0.42, -2.16, -2.12), RED); for (const s of [-1, 1]) lit(box(...sx2(s, 0.9, 0.95), 0.26, 0.34, 2.55, 2.6), COOL);
+      return { P, L: A, wheelPos: [[0.8, 0.36, 1.62], [-0.8, 0.36, 1.62], [0.79, 0.38, -1.52], [-0.79, 0.38, -1.52]], wScale: 0.88 };
+    }
+    return { P, L: A, wheelPos: [[wx, r, wz], [-wx, r, wz], [wx, r, -wz], [-wx, r, -wz]], wScale: r / 0.42 };
+  };
+}
+
+/* ---------- Signing them up ---------- */
+for (const n of NEW_CARS) {
+  KIND_STATS[n.kind] = n.stats; VDIM[n.kind] = n.dim; if (n.spec) { n.spec.id = n.kind; CAR_SPECS[n.kind] = n.spec; }
+  RIM_OF[n.kind] = n.rim; CAR_KINDS.push(n.kind); RIDE_NAMES[n.kind] = n.short; ENGINE_OF[n.kind] = n.engine; BOX_MODELS[n.kind] = farBoxes(n);
+  const b = NEW_BODIES[n.kind]; if (b) PARTS.body.push({ id: n.kind, name: n.name, cost: b.cost, lvl: b.lvl, mul: b.mul, blurb: b.blurb });
+}
+
 /* ---- 35-property.js ---- */
 /* =====================================================================
    Property, garages and dealerships
@@ -7988,7 +8562,8 @@ const VEH_SHOP = {
     { kind: 'limo', name: 'Grand Limo', cost: 70000, blurb: 'Arrive in style.' },
     { kind: 'supercar', name: 'Apex Hyper', cost: 110000, blurb: 'Brutal acceleration.' },
     { kind: 'hyper', name: 'Phantom X', cost: 450000, lvl: 8, blurb: 'Over 430 km/h on nitro: fast enough for ghost mode.' },
-  ] },
+    ...NEW_CARS.map(n => ({ kind: n.kind, name: n.name, cost: n.cost, lvl: n.lvl, blurb: n.blurb })), // (34-showroom.js)
+  ].sort((a, b) => a.cost - b.cost) },
   moto: { name: 'Dustline Moto', sub: 'Motorbikes lean into the turns; ATVs and dirt bikes grip on hills and off-road.', items: [
     { kind: 'dirtbike', name: 'Mudhawk Dirt Bike', cost: 9000, blurb: 'Light, tough, made for trails.' },
     { kind: 'atv', name: 'Grizzly ATV', cost: 14000, blurb: 'Four-wheel grip on sand, grass and steep hills.' },
@@ -8196,6 +8771,8 @@ const DEALERS = [];
   frameSign(o, 0, 8.2, 6.65, 16, 2.0, [['POLYROAD MOTORS', '900 54px Overpass, Arial Black, sans-serif'], ['NEW CARS · WALK IN', '700 24px Overpass, Arial, sans-serif']], { bg: '#1d3557', border: '#3d8bff' });
   [['hyper', '#26282f', -10, -6, 0.6], ['supercar', '#ffcf2e', -3.5, -7.5, 0.25], ['sport', '#e63946', 3.5, -7.5, -0.25], ['muscle', '#2d8cf0', 10, -6, -0.6], ['limo', '#18181c', -10, 2.5, 1.57], ['hatch', '#ffcf2e', 10, 2.5, -1.57]].forEach(([k, c2, x, z, a]) => { const p = toWorld(o, x, z); showVehicle(k, c2, p[0], p[1], a, o.y + 0.2); });
   [['suv', '#2a9d8f', -14, 12], ['pickup', '#f4f1de', 14, 12]].forEach(([k, c2, x, z]) => { const p = toWorld(o, x, z); showVehicle(k, c2, p[0], p[1], 0, o.y); });
+  // the newer cars, along both sides of the lot (34-showroom.js)
+  [['roadster', -27, 8, 1.1], ['classic', -27, 0.5, 1.1], ['gt', -27, -7, 1.1], ['hotrod', -27, -14.5, 1.1], ['electric', 27, 8, -1.1], ['rally', 27, 0.5, -1.1], ['trophy', 27, -7, -1.1], ['monster', 27, -15.5, -1.1], ['nova', -23, 24, 2.4], ['formula', 23, 24, -2.4]].forEach(([k, x, z, a]) => { const p = toWorld(o, x, z); showVehicle(k, NEW_CARS.find(n => n.kind === k).color, p[0], p[1], a, o.y + 0.06); });
   const desk = toWorld(o, 0, 1.2), del = toWorld(o, 0, 16);
   DEALERS.push({ id: 'cars', shop: 'cars', x: desk[0], z: desk[1], delivery: { x: del[0], z: del[1], yaw: 0 }, name: VEH_SHOP.cars.name });
 }
@@ -8368,6 +8945,7 @@ function renderEstate() {
   $('esTitle').textContent = title; $('esSub').textContent = sub; $('esItems').innerHTML = items; $('esFoot').innerHTML = foot;
 }
 const SHOP_COLORS = { hatch: '#ffcf2e', sedan: '#8e9aaf', pickup: '#f4f1de', suv: '#2a9d8f', muscle: '#2d8cf0', sport: '#e63946', limo: '#18181c', supercar: '#ff8a1f', hyper: '#26282f', dirtbike: '#ffcf2e', atv: '#2a9d8f', bike: '#e63946', buggy: '#ff8a1f', jetski: '#ffcf2e', speedboat: '#2d8cf0', racerboat: '#e63946' };
+for (const n of NEW_CARS) SHOP_COLORS[n.kind] = n.color;
 function buyProperty(P) {
   if (ownsProp(P.id)) return;
   if (!canAfford(P.price)) { toast('Not enough cash: ' + P.name + ' costs ' + fmtMoney(P.price) + '. Heists pay best.', 3.5); return; }
@@ -10180,12 +10758,12 @@ function attachCarExtras(v) { v.root.add(headL); v.root.add(headT); for (const f
 function detachCarExtras() { for (const o of flames) if (o.parent) o.parent.remove(o); scene.add(headL); scene.add(headT); headL.intensity = 0; }
 scene.add(headL); scene.add(headT);
 // riding something open (a bike, an ATV, a jetski, a boat): you sit on it, hands on the bars
-const _seat = new THREE.Vector3();
+const _seat = new THREE.Vector3(), astride = v => !!v.st.rider && v.st.rider.sit !== 'car'; // on it, not in it
 function poseRider(v) {
   const r = PM.root, R = v.st.rider; r.visible = true;
-  v.root.updateMatrixWorld(); _seat.set(0, R.y, R.z); v.root.localToWorld(_seat);
-  r.position.copy(_seat); r.position.y -= 0.85 * (R.sit === 'boat' ? 0.95 : 1); r.quaternion.copy(v.root.quaternion);
-  const bike = R.sit === 'bike', boat = R.sit === 'boat';
+  v.root.updateMatrixWorld(); _seat.set(R.x || 0, R.y, R.z); v.root.localToWorld(_seat);
+  r.position.copy(_seat); r.position.y -= 0.85 * (R.sit === 'boat' || R.sit === 'car' ? 0.95 : 1); r.quaternion.copy(v.root.quaternion);
+  const bike = R.sit === 'bike', boat = R.sit === 'boat' || R.sit === 'car'; // (legs out in front)
   PM.legL.rotation.set(boat ? -1.5 : -1.15, 0, bike ? 0.25 : 0.12); PM.legR.rotation.set(boat ? -1.5 : -1.15, 0, bike ? -0.25 : -0.12);
   PM.armL.rotation.set(boat ? -1.0 : -1.25, 0, 0.18); PM.armR.rotation.set(boat ? -1.0 : -1.25, 0, -0.18);
   PM.shinL.rotation.x = PM.shinR.rotation.x = boat ? 0.25 : 1.15; PM.foreL.rotation.x = PM.foreR.rotation.x = -0.3;
@@ -10377,6 +10955,7 @@ function vehicleTakeover(v) {
   } else if (!v.personal && !v.parkedOk) { crime('stealParked', v.x, v.z); v.parkedOk = true; }
 }
 function enterVehicle(v) {
+  engineStart(v, !!v.driver || vspeed(v) > 1); // the door shuts and a parked car's starter turns over
   vehicleTakeover(v);
   v.driver = 'player'; v.ai = { mode: 'player' }; v.parked = false; v.siren = false; v.parkBrake = false;
   if (v.police) { v.police = false; v.wasPolice = true; }
@@ -10404,7 +10983,7 @@ function exitVehicle(force) {
   player.vx = 0; player.vz = 0; player.vy = 0;
   player.yaw = v.yaw; player.camYaw = v.yaw; player.camPitch = 0.15;
   // climbing out: from the seat to beside the door, standing up (not when you bail out at speed, or off a boat)
-  if (!force && sp < 4 && !v.st.boat && !v.dead) { const sx = v.x + (ex - v.x) * 0.3, sz = v.z + (ez - v.z) * 0.3; player.carAnim = { kind: 'out', t: 0, dur: v.st.rider ? 0.3 : 0.45, sx, sz, ex, ez }; player.x = sx; player.z = sz; }
+  if (!force && sp < 4 && !v.st.boat && !v.dead) { const sx = v.x + (ex - v.x) * 0.3, sz = v.z + (ez - v.z) * 0.3; player.carAnim = { kind: 'out', t: 0, dur: astride(v) ? 0.3 : 0.45, sx, sz, ex, ez }; player.x = sx; player.z = sz; }
   if (sp > 4 && !force && !v.dead && !stored) toast('Car parked.', 1.5);
   bankDrift(); hudDirty = true; snapCam = true;
   audioQuiet();
@@ -10414,7 +10993,7 @@ function startCarEnter(v) {
   if (player.carAnim) { finishCarAnim(); return; }
   if (v.st.boat || player.swim || vspeed(v) > 3) { enterVehicle(v); return; } // a boat you step aboard; a moving car you dive into
   vehicleTakeover(v); parkVehicle(v);
-  const rider = !!v.st.rider, left = [Math.cos(v.yaw), -Math.sin(v.yaw)], fw = [Math.sin(v.yaw), Math.cos(v.yaw)], off = rider ? 0.6 : v.halfW + 0.35, fwd = rider ? -0.1 : 0.25, seat = rider ? 0 : v.halfW * 0.3;
+  const rider = astride(v), left = [Math.cos(v.yaw), -Math.sin(v.yaw)], fw = [Math.sin(v.yaw), Math.cos(v.yaw)], off = rider ? 0.6 : v.halfW + 0.35, fwd = rider ? -0.1 : 0.25, seat = rider ? 0 : v.halfW * 0.3;
   player.carAnim = { kind: 'in', v, t: 0, dur: rider ? 0.4 : 0.6, rider, x0: player.x, z0: player.z, vx: v.x, vz: v.z,
     dx: v.x + left[0] * off + fw[0] * fwd, dz: v.z + left[1] * off + fw[1] * fwd, sx: v.x + left[0] * seat, sz: v.z + left[1] * seat };
   player.vx = player.vz = 0; player.aiming = false; player.sprint = false;
@@ -10650,8 +11229,7 @@ function updateDriving(dt) {
   skidMarks(v, inp, dt);
   flames.forEach(f => { f.visible = v.boost; if (v.boost) f.scale.set(1, 1, 0.8 + Math.random() * 0.8); });
   headL.intensity = (HEADLIGHTS === 'on' ? Math.max(nightF, 0.7) : HEADLIGHTS === 'off' ? 0 : nightF) * 2.2; // (auto, on or off from the phone pause menu)
-  const S = v.st, gearSpan = (S.top + S.nTop) / 5, rpm = spd < 1 ? 0.1 : ((spd % gearSpan) / gearSpan) * 0.75 + 0.25;
-  audioSet(rpm, inp.thr || v.boost ? 1 : 0.3, drifting ? Math.min(1, v.slip * 1.5) : 0, clamp((spd - 20) / 60, 0, 1));
+  carSound(v, inp, dt, drifting); // (22-enginesound.js)
   // tank turret follows the camera
   if (v.kind === 'tank' && v.vis.turret) { v.turretYaw = angDiff(v.yaw, camYaw + camOffYaw()); v.vis.turret.rotation.y = v.turretYaw; }
 }
@@ -11334,9 +11912,9 @@ function wheelPoint(dx, dy) {
 
 /* ---- 62-arms.js ---- */
 /* =====================================================================
-   Gun upgrades and gear: every gun has three upgraded versions (Mk I,
-   Mk II, Mk III), attachments that change its stats, and wearable gear
-   (helmets, body armor, boots) in three tiers. Higher tiers unlock as you
+   Gun upgrades and gear: every gun has five upgraded versions (Mk I to
+   Mk V), attachments that change its stats, and wearable gear
+   (helmets, body armor, boots) in five tiers. Higher tiers unlock as you
    clear the campaign's operations (19-campaign.js); you buy them with cash
    at the Armory (from any GunStop or a military base).
    ===================================================================== */
@@ -11345,6 +11923,8 @@ const TIERS = [
   { name: 'Mk I', color: '#5fe07a', dmg: 1.25, rate: 0.93, mag: 1.15, reload: 0.9, spread: 0.92, cost: 2, op: 1 },
   { name: 'Mk II', color: '#3d8bff', dmg: 1.55, rate: 0.86, mag: 1.3, reload: 0.8, spread: 0.85, cost: 5, op: 2 },
   { name: 'Mk III', color: '#c17bff', dmg: 1.9, rate: 0.78, mag: 1.5, reload: 0.7, spread: 0.75, cost: 10, op: 3 },
+  { name: 'Mk IV', color: '#ff9a2e', dmg: 2.3, rate: 0.73, mag: 1.7, reload: 0.62, spread: 0.68, cost: 18, op: 6 },
+  { name: 'Mk V', color: '#ff3b6b', dmg: 2.8, rate: 0.68, mag: 2, reload: 0.55, spread: 0.6, cost: 30, op: 8 },
 ];
 const GUNS = ['pistol', 'smg', 'shotgun', 'rifle', 'sniper', 'rocket'];
 // attachments: each changes a few stats (multipliers), bought once per gun
@@ -11365,16 +11945,22 @@ const GEAR = [
   { id: 'helm1', slot: 'head', tier: 1, name: 'Combat Helmet', cost: 4000, op: 0, fx: { dr: 0.05 } },
   { id: 'helm2', slot: 'head', tier: 2, name: 'Combat Helmet Mk II', cost: 12000, op: 2, fx: { dr: 0.09 } },
   { id: 'helm3', slot: 'head', tier: 3, name: 'Combat Helmet Mk III', cost: 30000, op: 4, fx: { dr: 0.13 } },
+  { id: 'helm4', slot: 'head', tier: 4, name: 'Combat Helmet Mk IV', cost: 65000, op: 7, fx: { dr: 0.16 } },
+  { id: 'helm5', slot: 'head', tier: 5, name: 'Combat Helmet Mk V', cost: 130000, op: 9, fx: { dr: 0.2 } },
   { id: 'vest1', slot: 'body', tier: 1, name: 'Kevlar Vest', cost: 5000, op: 0, fx: { hp: 20 } },
   { id: 'vest2', slot: 'body', tier: 2, name: 'Kevlar Vest Mk II', cost: 15000, op: 2, fx: { hp: 40, dr: 0.04 } },
   { id: 'vest3', slot: 'body', tier: 3, name: 'Kevlar Vest Mk III', cost: 36000, op: 4, fx: { hp: 70, dr: 0.07 } },
+  { id: 'vest4', slot: 'body', tier: 4, name: 'Kevlar Vest Mk IV', cost: 80000, op: 7, fx: { hp: 100, dr: 0.09 } },
+  { id: 'vest5', slot: 'body', tier: 5, name: 'Kevlar Vest Mk V', cost: 160000, op: 9, fx: { hp: 140, dr: 0.12 } },
   { id: 'boots1', slot: 'feet', tier: 1, name: 'Trail Boots', cost: 3000, op: 0, fx: { speed: 0.06 } },
   { id: 'boots2', slot: 'feet', tier: 2, name: 'Trail Boots Mk II', cost: 9000, op: 2, fx: { speed: 0.1, fall: 0.6 } },
   { id: 'boots3', slot: 'feet', tier: 3, name: 'Trail Boots Mk III', cost: 22000, op: 4, fx: { speed: 0.15, fall: 0.3 } },
+  { id: 'boots4', slot: 'feet', tier: 4, name: 'Trail Boots Mk IV', cost: 50000, op: 7, fx: { speed: 0.18, fall: 0.15 } },
+  { id: 'boots5', slot: 'feet', tier: 5, name: 'Trail Boots Mk V', cost: 100000, op: 9, fx: { speed: 0.22, fall: 0 } },
 ];
 const GEAR_BY_ID = Object.fromEntries(GEAR.map(g => [g.id, g]));
 const GEAR_SLOTS = { head: 'Helmet', body: 'Body armor', feet: 'Boots' };
-const GEAR_COLORS = ['#5b6338', '#3d4250', '#1d2028'];
+const GEAR_COLORS = ['#5b6338', '#3d4250', '#1d2028', '#8a4a12', '#6d1230'];
 
 /* ---------- Stats ---------- */
 const wtier = id => { const t = SAVE.arms.tier[id] | 0; return t >= 0 && t < TIERS.length ? t : 0; };
@@ -11398,7 +11984,7 @@ const wname = id => { const w = W[id]; if (!w) return ''; const t = GUNS.include
 const wcolor = id => GUNS.includes(id) ? TIERS[wtier(id)].color : '';
 function gearFx(eq) {
   const fx = { hp: 0, dr: 0, speed: 0, fall: 1 };
-  for (const slot in GEAR_SLOTS) { const g = GEAR_BY_ID[(eq || SAVE.gear.eq)[slot]]; if (!g || !SAVE.gear.owned.includes(g.id)) continue; fx.hp += g.fx.hp || 0; fx.dr += g.fx.dr || 0; fx.speed += g.fx.speed || 0; if (g.fx.fall) fx.fall *= g.fx.fall; }
+  for (const slot in GEAR_SLOTS) { const g = GEAR_BY_ID[(eq || SAVE.gear.eq)[slot]]; if (!g || !SAVE.gear.owned.includes(g.id)) continue; fx.hp += g.fx.hp || 0; fx.dr += g.fx.dr || 0; fx.speed += g.fx.speed || 0; if (g.fx.fall !== undefined) fx.fall *= g.fx.fall; }
   return fx;
 }
 const maxHp = () => 100 + gearFx().hp;
@@ -11650,7 +12236,8 @@ function updateHeli(h, dt, t) {
    ===================================================================== */
 const COP_WEAP = { pistol: { dmg: 6, rate: 0.9, acc: 0.34, range: 70 }, smg: { dmg: 4, rate: 0.22, acc: 0.2, range: 60 }, rifle: { dmg: 7, rate: 0.45, acc: 0.3, range: 110 },
   // the campaign's enemy soldiers
-  heavy: { dmg: 4, rate: 0.16, acc: 0.2, range: 75 }, esniper: { dmg: 17, rate: 2.8, acc: 0.5, range: 230 }, boss: { dmg: 8, rate: 0.2, acc: 0.3, range: 130 } };
+  heavy: { dmg: 4, rate: 0.16, acc: 0.2, range: 75 }, esniper: { dmg: 17, rate: 2.8, acc: 0.5, range: 230 }, boss: { dmg: 8, rate: 0.2, acc: 0.3, range: 130 },
+  elite: { dmg: 7, rate: 0.3, acc: 0.3, range: 135 }, erocket: { dmg: 0, rate: 4.2, acc: 1, range: 160, rocket: true } };
 function spawnCop(x, z, weapon, unit) {
   const p = spawnPed(x, z, { cop: true, gun: true, weapon: weapon || 'pistol', outfit: makeOutfit(weapon === 'rifle' ? 'swat' : 'cop'), hp: weapon === 'rifle' ? 90 : 60 });
   if (!p) return null;
@@ -11894,16 +12481,20 @@ let lastLevel = SAVE.level;
 function award(money, xp, label) {
   money = Math.round(money); xp = Math.round(xp);
   SAVE.money += money; if (money > 0) SAVE.stats.earned += money; SAVE.xp += xp;
-  const unlocked = [];
+  const unlocked = []; let bonus = 0;
   while (SAVE.level < MAX_LEVEL && SAVE.xp >= xpNeed(SAVE.level)) {
-    SAVE.xp -= xpNeed(SAVE.level); SAVE.level++;
+    SAVE.xp -= xpNeed(SAVE.level); SAVE.level++; if (label) bonus += LEVEL_BONUS * SAVE.level;
     for (const k in PARTS) for (const p of PARTS[k]) if (p.lvl === SAVE.level && p.cost) unlocked.push(p.name);
     for (const k in PERF) PERF[k].lvl.forEach((l, i) => { if (l === SAVE.level && i > 0) unlocked.push(PERF[k].name + ' ' + PERF[k].stages[i]); });
     for (const w of WEAPONS) if (w.lvl === SAVE.level && w.price) unlocked.unshift(w.name);
     for (const h of HEISTS) if (h.lvl === SAVE.level) unlocked.unshift('Heist: ' + h.name);
+    for (const p of PLANES) if (p.lvl === SAVE.level) unlocked.unshift(p.name);
+    for (const d in VEH_SHOP) for (const it of VEH_SHOP[d].items) if (it.lvl === SAVE.level) unlocked.unshift(it.name);
   }
   if (SAVE.level > lastLevel) {
-    banner('LEVEL UP', 'LEVEL ' + SAVE.level, unlocked.length ? 'Unlocked: ' + unlocked.slice(0, 5).join(', ') + (unlocked.length > 5 ? ' and more' : '') : 'Keep going to unlock more');
+    if (bonus) { SAVE.money += bonus; SAVE.stats.earned += bonus; } // a little something for getting there
+    const rank = rankOf(SAVE.level), up = rank !== rankOf(lastLevel);
+    banner(up ? 'NEW RANK: ' + rank.toUpperCase() : 'LEVEL UP', 'LEVEL ' + SAVE.level, (bonus ? 'Bonus ' + fmtMoney(bonus) + '. ' : '') + (unlocked.length ? 'Unlocked: ' + unlocked.slice(0, 5).join(', ') + (unlocked.length > 5 ? ' and more' : '') : 'Keep going to unlock more'));
     blip(520, 0.35, 'triangle', 0.18); setTimeout(() => blip(780, 0.4, 'triangle', 0.18), 160);
   }
   lastLevel = SAVE.level;
@@ -14755,19 +15346,20 @@ const RIDE_SEATS = {
   van: [[-0.5, 0.8, 1.3], [0.55, 0.8, 0.1], [-0.55, 0.8, 0.1], [0.55, 0.8, -1.1], [-0.55, 0.8, -1.1]],
   bus: [[-0.6, 1.0, 3.0], [0.6, 1.0, 1.5], [-0.6, 1.0, 1.5], [0.6, 1.0, 0], [-0.6, 1.0, 0], [0.6, 1.0, -1.5], [-0.6, 1.0, -1.5]],
   bike: [[0, 0.68, -0.78]], dirtbike: [[0, 0.78, -0.72]], atv: [[0, 0.74, -0.72]], jetski: [[0, 0.45, -0.92]],
+  roadster: [[-0.36, 0.4, -0.32]], hotrod: [[-0.3, 0.62, -0.62]], formula: [], // (a single-seater)
   speedboat: [[0.55, 0.38, -1.4], [-0.55, 0.38, -1.4], [0.55, 0.38, 0.4]], racerboat: [[0.5, 0.42, -2.1]],
   heli: [[0.55, -0.4, 0.7], [-0.6, -0.4, -0.6], [0.6, -0.4, -0.6]],
 };
-const RIDE_OPEN = new Set(['bike', 'dirtbike', 'atv', 'jetski', 'speedboat', 'racerboat']); // you can see who's sitting on these
+const RIDE_OPEN = new Set(['bike', 'dirtbike', 'atv', 'jetski', 'speedboat', 'racerboat', 'roadster', 'hotrod']); // you can see who's sitting on these
 function rideSeats(kind) {
   if (RIDE_SEATS[kind]) return RIDE_SEATS[kind];
-  if (['sport', 'supercar', 'hyper', 'muscle', 'pickup', 'armored', 'buggy'].includes(kind)) return RIDE_SEATS.two;
+  if (['sport', 'supercar', 'hyper', 'muscle', 'pickup', 'armored', 'buggy', 'classic', 'gt', 'trophy', 'monster', 'nova'].includes(kind)) return RIDE_SEATS.two;
   if (['van', 'limo', 'boxtruck'].includes(kind)) return RIDE_SEATS.van;
   if (kind === 'tank') return [];
   return RIDE_SEATS.car;
 }
 // sitting: [leg angle, arm angle] (boats: legs out straight)
-const rideSit = kind => KIND_STATS[kind] && KIND_STATS[kind].boat ? [-1.5, -0.6] : [-1.2, -0.7];
+const rideSit = kind => KIND_STATS[kind] && (KIND_STATS[kind].boat || (KIND_STATS[kind].rider || {}).sit === 'car') ? [-1.5, -0.6] : [-1.2, -0.7];
 let DOORS_LOCKED = false;
 const RIDE = { lost: 0, riders: new Map(), waitSaid: false };
 const RIDE_WAIT = 15; // seconds we stay in the seat while the driver (or we) reconnect
@@ -14936,8 +15528,8 @@ const _rideD = new THREE.Vector3();
 function rideDrawDriver(r) {
   const R = KIND_STATS[r.st.k] && KIND_STATS[r.st.k].rider;
   if (!R || !r.car) { netReleaseHuman(r); return; }
-  r.car.root.updateMatrixWorld(); r.car.root.localToWorld(_rideD.set(0, R.y, R.z));
-  rideSitHuman(r, _rideD.x, _rideD.y - 0.85 * (R.sit === 'boat' ? 0.95 : 1), _rideD.z, r.yaw, R.sit === 'boat' ? [-1.5, -1.0] : [-1.15, -1.25]);
+  r.car.root.updateMatrixWorld(); r.car.root.localToWorld(_rideD.set(R.x || 0, R.y, R.z));
+  rideSitHuman(r, _rideD.x, _rideD.y - 0.85 * (R.sit === 'boat' || R.sit === 'car' ? 0.95 : 1), _rideD.z, r.yaw, R.sit === 'boat' || R.sit === 'car' ? [-1.5, -1.0] : [-1.15, -1.25]);
 }
 // drivers hear who got in and out
 function updateRideNet() {
@@ -14959,7 +15551,7 @@ function netRideName(st) { const p = rideTarget(st.rd); if (p && p === NET.me) r
    players online.
    ===================================================================== */
 const CHEAT = { god: false, nitro: false, moon: false, slow: false, ghost: false };
-const SPAWNABLE = ['sedan', 'hatch', 'sport', 'muscle', 'suv', 'supercar', 'pickup', 'van', 'limo', 'bus', 'boxtruck', 'taxi', 'police', 'armored', 'tank', 'buggy', 'hyper', 'bike', 'dirtbike', 'atv', 'jetski', 'speedboat', 'racerboat'];
+const SPAWNABLE = ['sedan', 'hatch', 'sport', 'muscle', 'suv', 'supercar', 'pickup', 'van', 'limo', 'bus', 'boxtruck', 'taxi', 'police', 'armored', 'tank', 'buggy', 'hyper', 'bike', 'dirtbike', 'atv', 'jetski', 'speedboat', 'racerboat', ...NEW_CARS.map(n => n.kind)];
 
 function cheatToggle(flag, name) { CHEAT[flag] = !CHEAT[flag]; return name + (CHEAT[flag] ? ' ON' : ' OFF'); }
 function cheatRepair(v) { if (!v || v.dead) return; v.hp = v.maxHp; v.burn = 0; rebuildVehicleVis(v); }
@@ -15004,7 +15596,7 @@ const CHEATS = {
   MOONJUMP: ['low gravity for big jumps (again to turn off)', () => cheatToggle('moon', 'Moon gravity')],
   SLOWMO: ['slow motion (again to turn off)', () => { const m = cheatToggle('slow', 'Slow motion'); timeScale = CHEAT.slow ? 0.5 : 1; return m; }],
   LEVELUP: ['jump up one level', () => { if (SAVE.level >= MAX_LEVEL) return 'Already at the top level'; award(0, Math.max(1, xpNeed(SAVE.level) - SAVE.xp), ''); return 'Level up!'; }],
-  MAXLEVEL: ['straight to level ' + MAX_LEVEL, () => { for (let k = 0; k < 40 && SAVE.level < MAX_LEVEL; k++) award(0, Math.max(1, xpNeed(SAVE.level) - SAVE.xp), ''); return 'Level ' + SAVE.level + ': everything unlocked'; }],
+  MAXLEVEL: ['straight to level ' + MAX_LEVEL, () => { for (let k = 0; k < 100 && SAVE.level < MAX_LEVEL; k++) award(0, Math.max(1, xpNeed(SAVE.level) - SAVE.xp), ''); return 'Level ' + SAVE.level + ': everything unlocked'; }],
   ALLPARTS: ['own every garage part and upgrade', () => { for (const [cat] of STYLE_CATS) SAVE.owned[cat] = PARTS[cat].map(p => p.id); for (const [cat] of PERF_CATS) SAVE.owned[cat] = [0, 1, 2, 3, 4]; return 'Every part is in your garage now'; }],
   DAYTIME: ['jump to midday', () => { tod = 0.5; SAVE.tod = tod; return 'Midday'; }],
   NIGHTTIME: ['jump to midnight', () => { tod = 0.0; SAVE.tod = tod; return 'Midnight'; }],
@@ -16261,7 +16853,7 @@ function findInteraction() {
   { const bi = bldInteraction(px, pz, foot); if (bi) return bi; } // a building's door (38-buildings.js)
   { const si = stealInteraction(); if (si) return si; } // something to steal (39-steal.js)
   if (foot) { const rp = rideInteraction(); if (rp) return rp; }
-  if (foot) { const v = nearestEnterable(); if (v) return { key: 'F', main: v.driver === 'ai' || (v.police && v.crew > 0) ? 'Steal this ' + (v.police ? 'police ' : '') + vehName(v) : (v.st.rider && !v.st.boat || v.st.jetski ? 'Get on the ' : 'Get in the ') + vehName(v), sub: v.owned ? 'Yours · ' + (v.st.boat ? 'W/S throttle, A/D steer' : v.st.bike ? 'leans into turns · crash hard and you fall off' : 'from your collection') : v.personal ? 'Your car' : v.police || v.wasPolice ? 'Stealing police vehicles brings more heat' : v.driver === 'ai' ? 'Pulling the driver out is a crime' : '', kind: 'car' }; }
+  if (foot) { const v = nearestEnterable(); if (v) return { key: 'F', main: v.driver === 'ai' || (v.police && v.crew > 0) ? 'Steal this ' + (v.police ? 'police ' : '') + vehName(v) : (astride(v) && !v.st.boat || v.st.jetski ? 'Get on the ' : 'Get in the ') + vehName(v), sub: v.owned ? 'Yours · ' + (v.st.boat ? 'W/S throttle, A/D steer' : v.st.bike ? 'leans into turns · crash hard and you fall off' : 'from your collection') : v.personal ? 'Your car' : v.police || v.wasPolice ? 'Stealing police vehicles brings more heat' : v.driver === 'ai' ? 'Pulling the driver out is a crime' : '', kind: 'car' }; }
   return null;
 }
 const vehName = v => ({ sedan: 'sedan', hatch: 'hatchback', pickup: 'pickup', taxi: 'taxi', sport: 'sports car', police: 'cruiser', van: 'van', armored: 'armored truck', tank: 'tank', personal: 'car',
@@ -16302,7 +16894,7 @@ function updatePrompt() {
 function updateHudText() {
   if (!hudDirty) return; hudDirty = false;
   $('moneyTxt').textContent = moneyText();
-  $('lvlNum').textContent = SAVE.level;
+  $('lvlNum').textContent = SAVE.level; $('rankTxt').textContent = rankOf(SAVE.level);
   const need = xpNeed(SAVE.level);
   $('xpTxt').textContent = SAVE.level >= MAX_LEVEL ? 'MAX' : fmtNum(SAVE.xp) + ' / ' + fmtNum(need) + ' XP';
   $('xpFill').style.width = (SAVE.level >= MAX_LEVEL ? 100 : SAVE.xp / need * 100) + '%';
@@ -16716,7 +17308,7 @@ function openStats() {
   statsFrom = state; state = 'stats'; $('statsScr').hidden = false; $('pause').hidden = true;
   if (document.exitPointerLock && MOUSE.locked) document.exitPointerLock();
   const s = SAVE.stats, mins = Math.floor((s.played || 0) / 60);
-  const rows = [['KILLS', fmtNum(s.kills)], ['COPS TAKEN DOWN', fmtNum(s.copsKilled)], ['POLICE VEHICLES DESTROYED', fmtNum(s.policeWrecked)], ['HEISTS COMPLETED', fmtNum(s.heists)], ['TOTAL MONEY EARNED', fmtMoney(s.earned), true], ['HIGHEST WANTED SURVIVED', (s.maxWanted || 0) + ' ★'], ['POLICE ESCAPES', fmtNum(s.escapes || 0)], ['SURVIVAL BONUSES', fmtNum(s.survivals || 0)],['STORES ROBBED', fmtNum(s.stores || 0)], ['CARS STOLEN', fmtNum(s.stolen)], ['CHALLENGES WON', fmtNum(s.wins)], ['BIG JUMPS', fmtNum(s.jumps)], ['DISTANCE', (s.dist / 1000).toFixed(1) + ' km'], ['DEATHS', fmtNum(s.deaths)], ['TIME PLAYED', Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm']];
+  const rows = [['LEVEL AND RANK', SAVE.level + ' · ' + rankOf(SAVE.level), true], ['KILLS', fmtNum(s.kills)], ['COPS TAKEN DOWN', fmtNum(s.copsKilled)], ['POLICE VEHICLES DESTROYED', fmtNum(s.policeWrecked)], ['HEISTS COMPLETED', fmtNum(s.heists)], ['TOTAL MONEY EARNED', fmtMoney(s.earned), true], ['HIGHEST WANTED SURVIVED', (s.maxWanted || 0) + ' ★'], ['POLICE ESCAPES', fmtNum(s.escapes || 0)], ['SURVIVAL BONUSES', fmtNum(s.survivals || 0)],['STORES ROBBED', fmtNum(s.stores || 0)], ['CARS STOLEN', fmtNum(s.stolen)], ['CHALLENGES WON', fmtNum(s.wins)], ['BIG JUMPS', fmtNum(s.jumps)], ['DISTANCE', (s.dist / 1000).toFixed(1) + ' km'], ['DEATHS', fmtNum(s.deaths)], ['TIME PLAYED', Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm']];
   $('pStats').innerHTML = rows.map(([a, b, big]) => '<div class="pstat' + (big ? ' big' : '') + '"><small>' + a + '</small><b>' + b + '</b></div>').join('');
 }
 function closeStats() { $('statsScr').hidden = true; if (statsFrom === 'paused') { state = 'paused'; $('pause').hidden = IS_TOUCH; } else state = 'play'; } // (phones: their own pause sheet comes back by itself)
@@ -16893,7 +17485,7 @@ for (const k in CTL) {
 $('mPause').addEventListener('pointerdown', e => { e.preventDefault(); haptic(6); if (state === 'play') pauseGame(); });
 $('tHide').addEventListener('pointerdown', e => { e.preventDefault(); haptic(6); hideGps(); });
 $('mSpeed').addEventListener('pointerdown', e => { e.preventDefault(); mobHorn(); });
-function mobHorn() { if (player.mode !== 'car' || !player.veh) return; hornSound(player.x, player.z); alarm(player.x, player.z, 25, 'horn'); haptic(15); }
+function mobHorn() { if (player.mode !== 'car' || !player.veh) return; hornSound(player.x, player.z, player.veh.kind); alarm(player.x, player.z, 25, 'horn'); haptic(15); }
 
 /* ---------- The floating pad, looking round and gestures (touches on the game view) ---------- */
 const padWanted = () => (player.mode !== 'car' || MOB.set.style === 'pad') && !player.ride;
@@ -17760,6 +18352,7 @@ function frame(now) {
     if (!player.dead && player.dmgT > 6 && player.hp < maxHp() * 0.5) player.hp = Math.min(maxHp() * 0.5, player.hp + 4 * dt);
     updateSky(dt, true, player.x, player.y, player.z);
     updateCamera(rdt);
+    otherCars(rdt); // the engines of the cars around you (22-enginesound.js)
     poseplayer(dt);
   } else if (state === 'title') {
     titleT += rdt;
