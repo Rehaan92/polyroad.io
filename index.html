@@ -264,6 +264,41 @@ body.touch #nrInv{bottom:calc(150px + env(safe-area-inset-bottom,0px));max-width
 /* ---------- Garage & shop panels ---------- */
 #garage,#shop,#board,#hangar,#mbScr,#armory,#estScr,#tuneScr{position:fixed;inset:0;pointer-events:none;}
 #shop,#board,#hangar,#mbScr,#armory,#estScr,#tuneScr{background:rgba(8,10,26,.55);}
+
+/* ---------- The planning board and a planned heist ---------- */
+.hp-card{width:min(1120px,calc(100% - 24px))!important;height:min(780px,calc(100% - 24px));display:flex;flex-direction:column;gap:12px;overflow:hidden!important;}
+.hp-body{flex:1;min-height:0;display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;}
+#bList,#bPlan{overflow-y:auto;min-height:0;scrollbar-width:thin;}
+#bList{display:flex;flex-direction:column;gap:6px;padding-right:4px;}
+.hp-li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;flex:none;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.04);color:var(--ink);text-align:left;font:700 14px var(--ui);cursor:pointer;}
+.hp-li small{grid-column:1/-1;color:var(--ink-dim);font-size:12px;font-weight:600;} .hp-li small.ok{color:var(--cash);} .hp-li.on{border-color:#ffd23f;background:rgba(255,210,63,.1);} .hp-li.lock{opacity:.6;}
+.hp-pay{font:700 13px var(--mono);color:var(--cash);white-space:nowrap;}
+.hp-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;} .hp-top h3{margin:0;padding-top:3px;font:400 24px/1.2 var(--display);} .hp-diff{font-size:12px;font-weight:700;color:#ff9a2e;letter-spacing:.06em;} .hp-diff i{font-style:normal;color:rgba(255,255,255,.18);}
+.hp-back{display:none;border:0;background:none;color:var(--teal);font:700 14px var(--ui);padding:10px 0;cursor:pointer;}
+.hp-d{margin:6px 0 12px;color:var(--ink-dim);font-size:13px;line-height:1.45;max-width:75ch;}
+.hp-wall{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:10px;} .hp-wall canvas{width:100%;height:auto;display:block;border:4px solid #f4f1de;box-sizing:border-box;}
+.hp-pics{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:8px;height:0;min-height:100%;} .hp-pics img,.hp-pics span{width:100%;height:100%;object-fit:cover;border:4px solid #f4f1de;box-sizing:border-box;background:#22263f;display:grid;place-items:center;color:var(--ink-dim);font:900 26px var(--ui);min-height:0;}
+.hp-intel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;font-size:13px;line-height:1.4;color:var(--ink-dim);} .hp-intel>div{padding:9px 11px;border-radius:10px;background:rgba(255,210,63,.07);} .hp-intel small{display:block;font:800 10px var(--ui);letter-spacing:.14em;color:#ffd23f;margin-bottom:3px;} .hp-intel b{color:var(--ink);}
+.hp-h{margin:16px 0 7px;font:800 12px var(--ui);letter-spacing:.12em;} .hp-h em{font-style:normal;font-weight:600;letter-spacing:0;color:var(--ink-dim);margin-left:6px;}
+.hp-sets,.hp-pills{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px;}
+.hp-set,.hp-pill{display:flex;flex-direction:column;gap:3px;padding:9px 11px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.04);color:var(--ink);text-align:left;cursor:pointer;font:700 14px var(--ui);}
+.hp-set small,.hp-pill small{color:var(--ink-dim);font-size:12px;font-weight:500;line-height:1.35;} .hp-pill i{font:700 12px var(--mono);color:#ffd23f;margin-left:4px;}
+.hp-set em{font:800 12px var(--ui);color:var(--teal);margin-top:auto;padding-top:3px;} .hp-set.ok{border-color:rgba(95,224,122,.5);background:rgba(95,224,122,.08);} .hp-set.ok em{color:var(--cash);}
+.hp-pill.on{border-color:var(--teal);background:rgba(46,230,196,.12);} .hp-set[disabled]:not(.ok),.hp-pill[disabled]{opacity:.5;cursor:not-allowed;} .hp-set:not([disabled]):hover,.hp-pill:not([disabled]):hover,.hp-li:hover{background:rgba(255,255,255,.09);}
+#bFoot .btn[disabled]{background:#3a3f63;color:var(--ink-dim);cursor:not-allowed;} #bFoot .btn.ghost[disabled]{background:none;opacity:.5;}
+@media (max-width:760px){.hp-body{grid-template-columns:1fr;} #bPlan{display:none;} #board.detail #bList{display:none;} #board.detail #bPlan{display:block;} .hp-back{display:block;flex-basis:100%;text-align:left;} .hp-intel,.hp-wall{grid-template-columns:1fr;} .hp-pics{grid-template-rows:none;grid-template-columns:repeat(3,1fr);height:84px;min-height:0;} .hp-card{padding:14px!important;} #bFoot{flex-wrap:wrap;} #bFoot .btn.primary{flex-basis:100%;}}
+@media (max-height:480px){.hp-card{padding:12px 14px!important;gap:8px;} .hp-card h2{font-size:22px!important;} .hp-body{grid-template-columns:200px minmax(0,1fr);gap:12px;} #bFoot .btn{padding:10px 8px;font-size:14px;min-height:44px;}}
+#hjHud{position:absolute;top:calc(196px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;pointer-events:none;}
+#hjEye,#hjBag{display:flex;flex-direction:column;gap:4px;padding:6px 10px;border-radius:10px;background:var(--panel);width:120px;box-sizing:border-box;}
+#hjHud small{font:800 10px/1 var(--ui);letter-spacing:.1em;color:var(--ink-dim);white-space:nowrap;} #hjHud span{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;} #hjHud i{display:block;height:100%;width:0;background:#dfe8ff;}
+#hjEye.mid i{background:#ffc93c;} #hjEye.mid small{color:#ffc93c;} #hjEye.bad i{background:#ff3b4e;} #hjEye.bad small{color:#ff8a94;} #hjBag i{background:var(--cash);}
+#hjCops{padding:8px 12px;border-radius:10px;background:#c81e33;color:#fff;font:900 14px var(--ui);letter-spacing:.06em;white-space:nowrap;font-variant-numeric:tabular-nums;}
+#hjEye[hidden],#hjBag[hidden],#hjCops[hidden],#hjHud[hidden],#hjWire[hidden]{display:none;}
+#obj,#hjHud{transition:opacity .2s;} body.cine #obj,body.cine #hjHud{opacity:0;}
+#hjWire{position:absolute;bottom:calc(196px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(320px,70vw);height:20px;border-radius:10px;background:rgba(13,16,38,.9);border:2px solid rgba(255,255,255,.35);overflow:hidden;} #hjZone{position:absolute;top:0;bottom:0;width:22%;background:#2ea85a;} #hjNeedle{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;}
+#hjFade{position:fixed;inset:0;z-index:60;background:#000;opacity:0;pointer-events:none;}
+#hjBars i{position:fixed;left:0;right:0;height:0;background:#000;z-index:4;pointer-events:none;transition:height .45s;} #hjBars i:first-child{top:0;} #hjBars i:last-child{bottom:0;} #hjBars.on i{height:9vh;}
+body.touch #hjHud{top:calc(84px + env(safe-area-inset-top,0px));} body.touch #hjEye,body.touch #hjBag{width:104px;padding:5px 8px;} body.touch #hjCops{padding:6px 9px;font-size:12px;} body.touch #hjWire{bottom:calc(150px + env(safe-area-inset-bottom,0px));}
 #tuneScr .s-card{width:min(900px,calc(100% - 32px));display:flex;flex-direction:column;gap:10px;}
 #tuneScr .ar-body{grid-template-columns:minmax(170px,250px) 1fr;}
 .tu-veh{position:relative;padding-left:22px!important}.tu-chip{position:absolute;left:8px;top:10px;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.4)}
@@ -639,6 +674,8 @@ body.touch #title .kgroups{display:none;}
     <div id="txComfWrap" hidden><small class="tx-cl">COMFORT</small><div class="o-bar"><i id="txComf"></i></div></div>
   </div>
   <div id="obj" class="panel" hidden><div class="o-top" id="oTop">HEIST</div><div class="o-main" id="oMain"></div><div class="o-sub" id="oSub"></div><div class="o-bar" id="oBarWrap" hidden><i id="oBar"></i></div></div>
+  <div id="hjHud" hidden><div id="hjCops" hidden></div><div id="hjEye"><small id="hjEyeT">HIDDEN</small><span><i id="hjEyeBar"></i></span></div><div id="hjBag" hidden><small id="hjBagT">BAG</small><span><i id="hjBagBar"></i></span></div></div>
+  <div id="hjWire" hidden><i id="hjZone"></i><b id="hjNeedle"></b></div>
   <div id="count" hidden>3</div>
   <div id="drift" hidden><b id="driftPts">0</b><span id="driftMul">DRIFT ×1</span></div>
   <div id="popups"></div>
@@ -839,6 +876,7 @@ body.touch #title .kgroups{display:none;}
     <span><i style="background:var(--drift)"></i>Drift</span>
     <span><i style="background:var(--jump)"></i>Jump ring</span>
     <span><i style="background:#b26bff"></i>Hideout (opens while wanted)</span>
+    <span><i style="background:#ffd23f;border-radius:2px;color:#10131f;font:900 9px/11px Overpass,sans-serif;text-align:center;font-style:normal">C</i>Crew hideout (planning board)</span>
     <span><i style="background:#ffffff;border-radius:2px;color:#10131f;font:900 9px/11px Overpass,sans-serif;text-align:center;font-style:normal">R</i>Race stadium</span>
     <span>Click the map to set a waypoint · M or Esc to close</span>
   </div>
@@ -926,13 +964,14 @@ body.touch #title .kgroups{display:none;}
 </div>
 
 <div id="board" hidden>
-  <div class="s-card">
-    <h2>Heist board</h2>
-    <div class="s-sub">Pick a job. Get to the target, grab the loot, then get the loot to any safe house to get paid.</div>
-    <div class="s-list" id="bList"></div>
-    <div class="g-foot"><button class="btn ghost" id="bExit">Close · Esc</button></div>
+  <div class="s-card hp-card">
+    <h2>Planning board</h2>
+    <div class="hp-body"><div id="bList"></div><div id="bPlan"></div></div>
+    <div class="g-foot" id="bFoot"></div>
   </div>
 </div>
+<div id="hjFade" aria-hidden="true"></div>
+<div id="hjBars" aria-hidden="true"><i></i><i></i></div>
 
 <div id="mPauseScr" hidden><div class="m-sheet"><h2>Paused</h2><div class="m-grid" id="mPauseGrid"></div></div></div>
 <div id="mSetScr" hidden><div class="m-sheet"><h2>Settings</h2><div id="mSetBody"></div><div class="m-foot"><button class="btn primary" id="mSetDone">Done</button></div></div></div>
@@ -1151,7 +1190,7 @@ function freshSave() {
     stats: { dist: 0, jumps: 0, drifts: 0, wins: 0, kills: 0, copsKilled: 0, policeWrecked: 0, heists: 0, earned: 0, maxWanted: 0, deaths: 0, played: 0, stolen: 0, stores: 0 },
     heistCd: {}, storeCd: {}, planes: [], plane: null,
     arms: { tier: {}, mods: [], eq: {} }, gear: { owned: [], eq: {} }, camp: 0,
-    homes: { owned: [], home: null }, fleet: [], scores: {}, jobs: {}, inv: [], robbed: {}, house: null,
+    homes: { owned: [], home: null }, fleet: [], scores: {}, jobs: {}, inv: [], robbed: {}, house: null, plans: {},
     race: { best: {}, races: 0, wins: 0, podiums: 0, champs: 0, champ: null, set: {} },
   };
 }
@@ -1175,6 +1214,11 @@ function mergeSave(d) {
   out.gear = obj(d.gear); out.gear = { owned: strs(out.gear.owned, 40), eq: obj(out.gear.eq) };
   out.camp = Number.isInteger(d.camp) ? Math.max(0, Math.min(10, d.camp)) : 0;
   out.scores = {}; for (const [k, v] of Object.entries(obj(d.scores))) if (v && typeof v === 'object' && /^[SABCD]$/.test(v.grade) && isFinite(v.time)) out.scores[k.slice(0, 16)] = { grade: v.grade, time: +v.time, runs: Number.isInteger(v.runs) ? v.runs : 1 };
+  // heist plans (84-heistplan.js): setup jobs done, the choices made, the best rating
+  out.plans = {}; for (const [k, v] of Object.entries(obj(d.plans)).slice(0, 20)) if (/^[a-z]{3,12}$/.test(k) && v && typeof v === 'object') {
+    const w = (s, n) => typeof s === 'string' && /^[a-zA-Z]*$/.test(s) ? s.slice(0, n) : '', H = Array.isArray(v.h) && v.h.length === 5 && v.h.slice(0, 3).every(n => typeof n === 'number' && isFinite(n) && Math.abs(n) < 4000) && w(v.h[3], 14) ? [v.h[0], v.h[1], v.h[2], w(v.h[3], 14), /^#[0-9a-f]{6}$/i.test(v.h[4]) ? v.h[4] : '#26282f'] : null;
+    out.plans[k] = { s: [...new Set(strs(v.s, 8).filter(x => /^(photo|keycard|uniform|car|hidden|gear|line)$/.test(x)))].slice(0, 3), a: w(v.a, 10) || 'stealth', e: w(v.e, 10), g: w(v.g, 10) || 'own', c: w(v.c, 10) || 'none', tm: w(v.tm, 6) || 'night', tw: w(v.tw, 10), sp: Number.isInteger(v.sp) ? Math.max(0, Math.min(59, v.sp)) : 0, k: w(v.k, 14), h: H, n: Number.isInteger(v.n) ? Math.max(0, Math.min(9999, v.n)) : 0, b: /^[SABCD]$/.test(v.b) ? v.b : '' };
+  }
   out.homes = obj(d.homes); out.homes = { owned: strs(out.homes.owned, 20), home: typeof out.homes.home === 'string' ? out.homes.home : null };
   out.fleet = Array.isArray(d.fleet) ? d.fleet.filter(f => f && typeof f === 'object' && typeof f.id === 'string' && typeof f.kind === 'string' && typeof f.at === 'string').slice(0, 60).map(f => ({ id: f.id.slice(0, 24), kind: f.kind.slice(0, 16), at: f.at.slice(0, 16), s: Number.isInteger(f.s) ? Math.max(0, Math.min(2, f.s)) : 0, color: typeof f.color === 'string' ? f.color.slice(0, 9) : '#e63946',
     up: Object.fromEntries(['eng', 'acc', 'han', 'brk', 'dur'].map(k => [k, Math.max(0, Math.min(4, Math.floor(Number((f.up || {})[k]) || 0)))])), cond: typeof f.cond === 'number' && isFinite(f.cond) ? Math.max(0, Math.min(1, f.cond)) : 1 })) : [];
@@ -3673,6 +3717,7 @@ function updateHideouts(dt) {
     if (Math.abs(h.x - player.x) > 500 || Math.abs(h.z - player.z) > 500) { if (h.open) { h.open = 0; h.door.scale.y = 1; h.doorCol.top = h.doorTop; } continue; }
     // open for a chase; once you're inside it shuts behind you, and opens again when you head for it or the chase ends
     let want = wanted;
+    if (h === HQ && Math.hypot(h.doorX - pp.x, h.doorZ - pp.z) < 24) want = true; // (the crew's own place: 84-heistplan.js)
     if (inside === h) { const lz = hideLocal(h, pp.x, pp.z)[1]; want = !wanted || lz > HD - 6; }
     const target = want ? 1 : 0;
     h.open += clamp(target - h.open, -dt * 1.4, dt * 1.6);
@@ -4121,7 +4166,8 @@ function laserTripped() {
   CASINO.zapT = 1.4;
   damagePlayer(12, 'laser'); blip(140, 0.3, 'sawtooth', 0.12);
   for (let k = 0; k < 14; k++) spawnP(player.x, player.y + 1, player.z, mrr(-2, 2), mrr(1, 3), mrr(-2, 2), 0.4, 0.1, 0, [1, 0.3, 0.3], 1, 8);
-  if (!HEIST.alarm) { HEIST.alarm = true; setWantedAtLeast(4); toast('LASER TRIPPED! The alarm is going off.', 3.5); }
+  if (RAID.on && !HEIST.alarm) raidAlarm('You tripped a laser.');
+  else if (!HEIST.alarm) { HEIST.alarm = true; setWantedAtLeast(4); toast('LASER TRIPPED! The alarm is going off.', 3.5); }
   else toast('Zap! Watch the lasers.', 1.5);
 }
 // keypads on the security computers
@@ -4149,7 +4195,8 @@ function keypadInput(k) {
     } else {
       HEIST.wrong = (HEIST.wrong || 0) + 1; keypadCode = '';
       renderKeypad('ACCESS DENIED', 'bad'); blip(200, 0.25, 'square', 0.08);
-      if (HEIST.wrong >= 3 && !HEIST.alarm) { HEIST.alarm = true; setWantedAtLeast(3); setTimeout(closeKeypad, 700); toast('Too many wrong codes. The alarm is ringing!', 3.5); }
+      if (HEIST.wrong >= 3 && RAID.on && !HEIST.alarm) { setTimeout(closeKeypad, 700); raidAlarm('Too many wrong codes.'); }
+      else if (HEIST.wrong >= 3 && !HEIST.alarm) { HEIST.alarm = true; setWantedAtLeast(3); setTimeout(closeKeypad, 700); toast('Too many wrong codes. The alarm is ringing!', 3.5); }
       else setTimeout(() => { if (keypadItem) renderKeypad(); }, 700);
     }
     return;
@@ -10718,6 +10765,7 @@ function spawnWalker(px, pz) {
   p.blk = b; p.u = u; p.dir = Math.random() < 0.5 ? 1 : -1;
 }
 function alarm(x, z, radius, kind) {
+  raidNoise(x, z, radius);
   for (const p of PEDS) {
     if (p.dead || p.cop || p.fly > 0) continue;
     const d = Math.hypot(p.x - x, p.z - z); if (d > radius) continue;
@@ -10795,7 +10843,8 @@ function updatePed(p, dt, px, pz) {
   if (ADM.dance && !p.soldier) { p.amp = 0; p.aim = p.cower = false; return; } // everyone's dancing (91-admin.js)
   if (!p.cop && !p.soldier) pedNearMiss(p);
   if (p.soldier) soldierUpdate(p, dt);
-  else if (p.cop) { copUpdate(p, dt); }
+  else if (p.cop) { if (!(p.rg && raidGuard(p, dt))) copUpdate(p, dt); } // (guards on a planned heist walk their rounds first: 84-raid.js)
+  else if (p.state === 'beat') setupBeat(p, dt); // an off-duty guard with a keycard (84-heistplan.js)
   else if (p.state === 'chase' || p.state === 'phone') { stealPedUpdate(p, dt); return; } // saw you steal (39-steal.js)
   else if (p.state === 'walk' && p.blk) {
     const b = p.blk;
@@ -11369,8 +11418,8 @@ function rideMe(B) {
 }
 const _pq = new Float32Array(4), pmQ = (g, sgn) => { const q = g.quaternion; _pq[0] = q.x; _pq[1] = -q.y; _pq[2] = -q.z; _pq[3] = q.w; return _pq; }; // (the old body was left-handed: turned over)
 function bodyPlayer() {
-  const r = PM.root, dt = BODY.dt, h = BP.h, I = BODY.id, helm = !!PM.gear && PM.gear.helm.visible, key = JSON.stringify(SAVE.look) + helm; BP.hand.visible = BP.head.visible = r.visible && r.parent !== null;
-  if (BP.key !== key) { BP.key = key; h.o = bodyWear(SAVE.look); if (helm) h.o.hatOn = true; h.x = r.position.x; h.z = r.position.z; bodyDress(h, 0); const T = h.B.H; for (const m of [...WORN_KEYS.map(k => PM.X[k]), ...(PM.gear ? [PM.gear.helm] : [])]) { const f = m === PM.X.shades ? T.eyes : T.hat; m.position.copy(f.p); m.scale.copy(f.s); } }
+  const r = PM.root, dt = BODY.dt, h = BP.h, I = BODY.id, helm = !!PM.gear && PM.gear.helm.visible, look = playerLook(), key = JSON.stringify(look) + helm; BP.hand.visible = BP.head.visible = r.visible && r.parent !== null;
+  if (BP.key !== key) { BP.key = key; h.o = bodyWear(look); if (helm) h.o.hatOn = true; h.x = r.position.x; h.z = r.position.z; bodyDress(h, 0); const T = h.B.H; for (const m of [...WORN_KEYS.map(k => PM.X[k]), ...(PM.gear ? [PM.gear.helm] : [])]) { const f = m === PM.X.shades ? T.eyes : T.hat; m.position.copy(f.p); m.scale.copy(f.s); } }
   const B = h.B; if (!r.visible) { BODY.live[0] = 0; B.new = true; vestOn(B, false); return; }
   const car = player.mode === 'car' && player.veh && player.veh.st.rider || player.ride, sit = !!car && !player.dead, S = player, god = DEV.god && !sit;
   const act = sit ? 'sit' : S.sky ? 'sky' + S.sky.phase : S.swim ? 'swim' : S.slideT > 0 ? 'slide' : S.vault ? 'vault' : S.climb ? 'climb' : S.zip ? 'zip' : S.ladder || S.mantle ? 'ladder' : S.wallRun ? 'wall' : S.dead ? 'dead' : god ? 'god' : '', all = act && act !== 'wall' && act !== 'god' ? 1 : 0;
@@ -12731,7 +12780,7 @@ function updateFoot(dt) {
     return;
   }
   const inWaterNow = terrainAt(p.x, p.z) < WATER - 0.3 && p.y < WATER;  // wading
-  const spd = (inWaterNow ? 2.4 : p.aiming ? 2.6 : p.sprint ? 7.8 : 4.2) * (inWaterNow ? 1 : 1 + gearFx().speed) * ADM.run;
+  const spd = (inWaterNow ? 2.4 : p.aiming ? 2.6 : p.sprint ? 7.8 : 4.2) * (inWaterNow ? 1 : 1 + gearFx().speed) * ADM.run * raidSlow();
   const onWall = !!p.wallRun && updateWallRun(p, dt, jumpPressed);
   if (p.slideT > 0) slideStep(p, dt, side);
   else if (!onWall) {
@@ -13767,6 +13816,7 @@ function witnessed(x, z) {
 }
 function crime(kind, x, z) {
   const c = CRIMES[kind]; if (!c || player.dead || ADM.copsOff || RT.on) return;
+  if (raidCrime(kind, x, z)) return; // on a planned heist the police only come once the alarm has gone (84-raid.js)
   if ((OPS.active || CAMP.lvl) && (kind === 'gunfire' || kind === 'explosion')) return; // on a military op: shooting and blasts are the job
   if (kind === 'gunfire') { if (WANTED.gunfireT > 0) return; WANTED.gunfireT = 1.5; }
   if (c[2] && WANTED.level === 0 && !witnessed(x, z)) return;
@@ -14023,7 +14073,7 @@ function updatePolice(dt, t) {
       v.ai.los = d < 120 && hasLOS(v.x, v.y + 1.4, v.z, player.x, player.y + 1.2, player.z);
       if (v.ai.los && d < 110) seen = true;
     }
-    for (const p of PEDS) if (p.cop && !p.soldier && !p.dead && p.los && Math.hypot(p.x - player.x, p.z - player.z) < 70) seen = true;
+    for (const p of PEDS) if (p.cop && !p.soldier && !p.rv && !p.dead && p.los && Math.hypot(p.x - player.x, p.z - player.z) < 70) seen = true;
     for (const h of HELIS) if (h.canSee) seen = true;
     if (HIDE.hidden || ADM.invis) seen = false; // shut inside a hideout: nobody can see you
     if (lvl > 0) WANTED.seen = seen;
@@ -14172,7 +14222,7 @@ function setGPS(x, z, label) { GPS.on = true; GPS.x = x; GPS.z = z; GPS.t = 0; G
 function clearGPS() { GPS.on = false; GPS.path = null; waypoint.visible = false; }
 function updateGPS(dt) {
   if (!GPS.on) { waypoint.visible = false; return; }
-  waypoint.visible = true; waypoint.position.set(GPS.x, groundAt(GPS.x, GPS.z), GPS.z);
+  waypoint.visible = !(RAID.on && RAID.stage === 'job' && Math.hypot(GPS.x - player.x, GPS.z - player.z) < 32); waypoint.position.set(GPS.x, groundAt(GPS.x, GPS.z), GPS.z); // (up close it would hide the door you're sneaking through)
   GPS.t -= dt;
   if (GPS.t <= 0) { GPS.t = 2; const p = findPath(nearestNode(player.x, player.z), nearestNode(GPS.x, GPS.z)); GPS.path = p; }
 }
@@ -14378,22 +14428,13 @@ const HEIST = { active: null, stage: '', t: 0, prog: 0, truck: null, lockWanted:
 function heistCooldown(h) { const t = SAVE.heistCd[h.id] || 0; return Math.max(0, Math.ceil((t - Date.now()) / 60000)); }
 function startHeist(h) {
   if (coopBlockStart(h, 'h')) return; // in a party the leader starts jobs for everyone (87-coop.js)
-  if (run) endChallenge(false, 'Heist started');
+  if (run) endChallenge(false, 'Heist started'); if (RAID.on) raidFail('');
   HEIST.active = h; HEIST.stage = 'goto'; HEIST.prog = 0; HEIST.t = 0; HEIST.lockWanted = false; HEIST.guarded = false;
   HEIST.bag = 0; HEIST.alarm = false; HEIST.guards = []; HEIST.wasInside = false; HEIST.allTold = false;
   if (h.site) resetSite(HEIST_SITES[h.site]);
   if (h.site === 'casino') { resetCasino(); HEIST.code = String(1000 + Math.floor(Math.random() * 9000)); HEIST.wrong = 0; if (player.mode !== 'heli') resetHeli(); }
   if (h.id === 'truck') {
-    let best = null;
-    for (let k = 0; k < 40 && !best; k++) {
-      const e = mpick(HWY_EDGES), s = mrr(40, e.len - 40), p = edgePoint(e, s, 1);
-      const d = Math.hypot(p.x - player.x, p.z - player.z); if (d > 180 && d < 700) best = { e, s, p };
-    }
-    if (!best) { const e = HWY_EDGES[0]; best = { e, s: 50, p: edgePoint(e, 50, 1) }; }
-    const v = makeVehicle('armored', best.p.x - best.p.tz * 4, best.p.z + best.p.tx * 4, Math.atan2(best.p.tx, best.p.tz), { driver: 'ai' });
-    v.heist = true; v.kin = true; coopTruckMade(v); // (in co-op, a follower's truck follows the leader's)
-    v.ai = { mode: 'lane', keep: true, e: best.e, dir: 1, s: best.s, spd: 12, speedMul: 0.75, lane: 4, off: 0, swerve: 0, blockT: 0, honkT: 0, panic: 0, stopped: true, waitT: 0, waitNeed: 1 };
-    HEIST.truck = v;
+    HEIST.truck = heistTruckSpawn();
     banner('HEIST', h.name.toUpperCase(), 'Find the truck and stop it. Shoot it or ram it until it stalls.');
   } else {
     const L = h.where(); setGPS(L.mx, L.mz, h.name);
@@ -14402,7 +14443,20 @@ function startHeist(h) {
   const o = $('obj'); o.hidden = false; o.style.borderTopColor = 'var(--heist)'; $('oBarWrap').hidden = true;
   closeBoard();
 }
+function heistTruckSpawn() { // the armored truck, out on the highway somewhere not too far away
+  let best = null;
+  for (let k = 0; k < 40 && !best; k++) {
+    const e = mpick(HWY_EDGES), s = mrr(40, e.len - 40), p = edgePoint(e, s, 1);
+    const d = Math.hypot(p.x - player.x, p.z - player.z); if (d > 180 && d < 700) best = { e, s, p };
+  }
+  if (!best) { const e = HWY_EDGES[0]; best = { e, s: 50, p: edgePoint(e, 50, 1) }; }
+  const v = makeVehicle('armored', best.p.x - best.p.tz * 4, best.p.z + best.p.tx * 4, Math.atan2(best.p.tx, best.p.tz), { driver: 'ai' });
+  v.heist = true; v.kin = true; coopTruckMade(v); // (in co-op, a follower's truck follows the leader's)
+  v.ai = { mode: 'lane', keep: true, e: best.e, dir: 1, s: best.s, spd: 12, speedMul: 0.75, lane: 4, off: 0, swerve: 0, blockT: 0, honkT: 0, panic: 0, stopped: true, waitT: 0, waitNeed: 1 };
+  return v;
+}
 function heistFail(msg) {
+  if (RAID.on) { raidFail(msg); return; } // a planned heist (84-raid.js)
   if (!HEIST.active) return;
   coopOnFail(msg); // (87-coop.js)
   banner('HEIST FAILED', HEIST.active.name.toUpperCase(), msg || '');
@@ -14411,7 +14465,7 @@ function heistFail(msg) {
   HEIST.active = null; HEIST.truck = null; HEIST.lockWanted = false; clearGPS(); $('obj').hidden = true;
 }
 function heistTruckDrive(v, dt) { return BRAKE_INP; }
-function heistTruckDestroyed(v) { if (HEIST.active && HEIST.truck === v && HEIST.stage === 'goto' && !coopFollow()) { HEIST.stage = 'grab'; toast('The truck blew open. Grab the cash from the wreck!', 4); } }
+function heistTruckDestroyed(v) { if (RAID.on) { if (HEIST.truck === v) raidTruckBlown(); return; } if (HEIST.active && HEIST.truck === v && HEIST.stage === 'goto' && !coopFollow()) { HEIST.stage = 'grab'; toast('The truck blew open. Grab the cash from the wreck!', 4); } }
 function lootPoint() {
   const h = HEIST.active; if (!h) return null;
   if (h.id === 'truck') { const v = HEIST.truck; if (!v) return null; return { x: v.x - Math.sin(v.yaw) * (v.halfL + 1.2), z: v.z - Math.cos(v.yaw) * (v.halfL + 1.2) }; }
@@ -14449,7 +14503,7 @@ function finishSiteItem(it) {
   siteFx(it, true);
   if (it.value) { if (!coopFollow()) HEIST.bag += it.value; toast('+' + fmtMoney(it.value) + ' in the bag · ' + fmtMoney(HEIST.bag) + ' so far', 2.5); blip(880, 0.08, 'triangle', 0.1); }
   if (it.gate) toast('Gate open. The vault is down the corridor.', 3);
-  if (it.vault) { if (HEIST.alarm) setWantedAtLeast(4); toast(HEIST.alarm ? 'The vault is open! Bag it fast.' : 'The vault is open, and nobody knows yet. Bag it quietly.', 3); }
+  if (it.vault) { if (HEIST.alarm && !RAID.on) setWantedAtLeast(4); toast(HEIST.alarm ? 'The vault is open! Bag it fast.' : 'The vault is open, and nobody knows yet. Bag it quietly.', 3); }
 }
 function heistObjective(top, main, sub, bar) {
   $('oTop').textContent = top; $('oMain').textContent = main; $('oSub').textContent = sub;
@@ -14504,7 +14558,8 @@ function casinoStep() {
 }
 function readNote(it) { it.done = true; it.mesh.visible = false; blip(900, 0.1, 'triangle', 0.08); banner('THE CODE', HEIST.code, 'Use it on the three computers in the security room.'); }
 function updateHeist(dt) {
-  const h = HEIST.active; if (!h) return;
+  const h = HEIST.active; if (!h) { raidIdle(); return; }
+  if (RAID.on) { raidUpdate(dt); return; } // a planned heist (84-raid.js)
   HEIST.t += dt;
   if (h.site && HEIST.stage !== 'escape') { updateInsideJob(h, dt); return; }
   const lp = lootPoint();
@@ -14630,6 +14685,7 @@ function scoreStart(h) {
   Object.assign(SC, { h, i: -1, st: null, t: 0, cp: null, alarm: false, retries: 0, bag: 0, flags: {}, guards: [], spawned: [], fx: [], extra: [] });
   closeBoard(); closeEstate();
   if (h.reset) h.reset();
+  hpScoreStart(h); // setup jobs, and what's different today (84-heistplan.js)
   const o = $('obj'); o.hidden = false; o.style.borderTopColor = '#ffd23f';
   banner('BIG SCORE', h.name.toUpperCase(), h.intro);
   blip(440, 0.2, 'triangle', 0.12); setTimeout(() => blip(660, 0.25, 'triangle', 0.12), 160);
@@ -14659,7 +14715,7 @@ function scoreCheckpoint() {
 function scoreRespawn(why) {
   if (!SC.h || !SC.cp) return false;
   const c = SC.cp, def = SC.h.stages[c.i], p = player;
-  SC.retries++; SC.t += SCORE_PENALTY; if (coopFollow()) COOP.rt++;
+  const free = HPS.retry; HPS.retry = false; SC.retries++; if (!free) SC.t += SCORE_PENALTY; if (coopFollow()) COOP.rt++;
   if (p.mode === 'car' && p.veh) { const v = p.veh; exitVehicle(true); if (!v.owned && !v.personal) v.scrap = true; }
   Object.assign(p, { dead: false, hp: maxHp(), vx: 0, vy: 0, vz: 0, swim: false, grounded: true, zip: null, ladder: null, mantle: null, vault: null, climb: null, wallRun: null, slideT: 0, sky: null });
   $('wasted').hidden = true;
@@ -14669,12 +14725,12 @@ function scoreRespawn(why) {
     if (c.veh) { const v = makeVehicle(c.veh, c.x, c.z, c.yaw, { color: c.color }); if (v.st.boat) v.y = WATER - v.st.draft; v.parkedOk = true; v.scoreVeh = true; SC.spawned.push(v); enterVehicle(v); }
   }
   snapCam = true; hudDirty = true;
-  banner('CHECKPOINT', why ? why.toUpperCase() : 'TRY AGAIN', '+' + SCORE_PENALTY + ' s · back to the start of this stage');
+  banner('CHECKPOINT', why ? why.toUpperCase() : 'TRY AGAIN', (free ? 'No time lost' : '+' + SCORE_PENALTY + ' s') + ' · back to the start of this stage');
   return true;
 }
 function scoreAlarm(why) {
   if (SC.alarm || !SC.h) return;
-  SC.alarm = true; setWantedAtLeast(SC.h.alarmWanted || 2);
+  SC.alarm = true; setWantedAtLeast(hpScoreStars(SC.h.alarmWanted || 2));
   for (const g of SC.guards) if (!g.dead) g.angry = 120;
   toast('ALARM! ' + why, 3.5); noiseBurst(0.8, 1800, 0.25); blip(1400, 0.3, 'square', 0.1);
 }
@@ -14683,7 +14739,8 @@ function scoreGuard(x, z, weapon, patrol) {
   c.o = makeOutfit('guard'); humanColors(c); c.angry = 0; c.keep = 6; c.patrol = patrol || null; c.pi = 0; c.y = groundAt(x, z);
   SC.guards.push(coopGuardMade(c)); return c;
 }
-function scoreCleanup() {
+function scoreCleanup(won) {
+  if (SC.h) hpScoreEnd(SC.h, won);
   for (const g of SC.guards) if (!g.dead) removePed(g);
   for (const v of SC.spawned) if (v !== player.veh && VEHICLES.includes(v)) removeVehicle(v);
   for (const r of SC_RINGS) r.visible = false; SC_BEAM.visible = false;
@@ -14710,8 +14767,8 @@ function updateScore(dt) {
     if (SC.alarm || WANTED.level > 0) { if (!(g.angry > 0)) g.angry = 60; continue; }
     if (g.patrol && !g.puppet) { const P = g.patrol[g.pi % g.patrol.length], d = moveToward(g, P[0], P[1], 1.7, dt); g.amp = 0.5; g.phase = (g.phase || 0) + dt * 8; g.y = groundAt(g.x, g.z); if (d < 0.5) g.pi++; }
     const d = Math.hypot(player.x - g.x, player.z - g.z), dy = Math.abs(player.y - g.y);
-    const cone = SC.h.guardCone ? Math.cos(angDiff(g.yaw, Math.atan2(player.x - g.x, player.z - g.z))) > Math.cos(SC.h.guardCone.ang) && d < SC.h.guardCone.range && dy < 5 && player.slideT <= 0 : false;
-    if ((d < 7 * coopSpotK() && dy < 3) || cone) scoreAlarm(SC.h.spottedMsg || 'A guard spotted you.');
+    const cone = SC.h.guardCone ? Math.cos(angDiff(g.yaw, Math.atan2(player.x - g.x, player.z - g.z))) > Math.cos(SC.h.guardCone.ang) && d < SC.h.guardCone.range * hpScoreSpot() && dy < 5 && player.slideT <= 0 : false;
+    if ((d < 7 * coopSpotK() * hpScoreSpot() && dy < 3) || cone) scoreAlarm(SC.h.spottedMsg || 'A guard spotted you.');
   }
   // the stage
   let done = false; const p = player;
@@ -14742,7 +14799,7 @@ function updateScore(dt) {
     st.bar = st.t / def.secs; st.sub = (def.hint ? scoreText(def.hint) + ' · ' : '') + Math.max(0, Math.ceil(def.secs - st.t)) + ' s';
     if (st.t >= def.secs) done = true;
   } else if (def.type === 'escape') {
-    if (st.t < 0.1 && def.wanted) setWantedAtLeast(def.wanted);
+    if (st.t < 0.1 && def.wanted) setWantedAtLeast(hpScoreStars(def.wanted));
     const drop = def.drop === 'safehouse' ? nearestSafehouse(p.x, p.z) : null, [x, z] = drop ? [drop.mx, drop.mz] : scoreText(def.drop);
     const lost = !def.lose || WANTED.level === 0;
     if (!lost) { st.sub = 'Lose the police (' + WANTED.level + '★)'; clearGPS(); if (!st.chaseT) st.chaseT = 0; st.chaseT += dt; }
@@ -14788,39 +14845,28 @@ function scoreComplete() {
   const timePts = t <= h.par * 0.8 ? 30 : t <= h.par ? 20 : Math.max(0, 20 - (t - h.par) / 10);
   const pts = 50 + got.length * 15 + timePts - SC.retries * 5, max = 50 + h.bonuses.length * 15 + 30, frac = Math.max(0, pts) / max;
   const G = GRADES.find(g => frac >= g[1]);
-  const pay = Math.round((h.base + got.reduce((s, b) => s + b.pay, 0) + SC.bag) * G[2] / 100) * 100;
+  const pay = Math.round((h.base + got.reduce((s, b) => s + b.pay, 0) + SC.bag * hpScoreBag()) * G[2] * hpScorePay(h, t) / 100) * 100;
   const xp = Math.round(h.xp * G[2]);
   SAVE.stats.heists++;
   const best = SAVE.scores[h.id] || {}, better = !best.grade || GRADES.findIndex(g => g[0] === G[0]) < GRADES.findIndex(g => g[0] === best.grade);
   SAVE.scores[h.id] = { grade: better ? G[0] : best.grade, time: best.time ? Math.min(best.time, t) : t, runs: (best.runs || 0) + 1 };
   clearWanted(false);
-  const lines = [['Time', fmtTime(t) + ' (par ' + fmtTime(h.par) + ')'], ['Checkpoint retries', String(SC.retries)], ...h.bonuses.map(b => [(scoreBonusOk(b) ? '✓ ' : '✗ ') + b.name, scoreBonusOk(b) ? '+' + fmtMoney(b.pay) : '—']), ['Loot bagged', fmtMoney(SC.bag)], ['Rating ' + G[0], '×' + G[2]]];
+  const lines = [['Time', fmtTime(t) + ' (par ' + fmtTime(h.par) + ')'], ['Checkpoint retries', String(SC.retries)], ...h.bonuses.map(b => [(scoreBonusOk(b) ? '✓ ' : '✗ ') + b.name, scoreBonusOk(b) ? '+' + fmtMoney(b.pay) : '—']), ['Loot bagged', fmtMoney(SC.bag * hpScoreBag())], ...(HPS.set.length ? [['Setup jobs', '+' + HPS.set.length * 10 + '%']] : []), ...(HPS.mod ? [['Today: ' + HP_MODS[HPS.mod][0], '']] : []), ['Rating ' + G[0], '×' + G[2]]];
   const name = h.name;
-  scoreCleanup();
+  scoreCleanup(true);
   if (coopHost()) { const at = COOP.endAt && COOP.endAt[2] === h.stages.length - 1 ? COOP.endAt : [player.x, player.z]; coopFinish('s', pay, xp, name, G[0], at[0], at[1], t); writeSave(); return; } // the crew's shares and results (87-coop.js)
   award(pay, xp, name);
   writeSave();
   $('srGrade').textContent = G[0]; $('srGrade').style.color = G[3]; $('srName').textContent = name;
   $('srList').innerHTML = lines.map(([a, b]) => '<div class="sr-row"><span>' + a + '</span><b>' + b + '</b></div>').join('');
   $('srPay').textContent = fmtMoney(pay); $('srBest').textContent = 'Best: ' + SAVE.scores[h.id].grade + ' · ' + fmtTime(SAVE.scores[h.id].time) + (better && SAVE.scores[h.id].runs > 1 ? ' · NEW BEST RATING' : '');
-  $('scoreRes').hidden = false; $('scoreRes').dataset.h = h.id; state = 'scoreRes'; audioQuiet();
+  $('scoreRes').hidden = false; $('scoreRes').dataset.h = h.id; $('srAgain').textContent = 'Play it again'; state = 'scoreRes'; audioQuiet();
   if (document.exitPointerLock && MOUSE.locked) document.exitPointerLock();
   blip(660, 0.3, 'triangle', 0.18); setTimeout(() => blip(990, 0.4, 'triangle', 0.18), 180); setTimeout(() => blip(1320, 0.5, 'triangle', 0.18), 360);
 }
 function closeScoreRes() { $('scoreRes').hidden = true; if (state === 'scoreRes') state = 'play'; hudDirty = true; }
 $('srOk').addEventListener('click', closeScoreRes);
-$('srAgain').addEventListener('click', () => { const h = BIG_SCORES.find(x => x.id === $('scoreRes').dataset.h); closeScoreRes(); if (h) scoreStart(h); });
-
-/* ---------- The heist board: the big scores sit above the smaller jobs ---------- */
-function scoreBoardHtml() {
-  let h = '<div class="sc-head">BIG SCORES · stages, checkpoints, bonus objectives and a rating</div>';
-  for (const s of BIG_SCORES) {
-    const best = SAVE.scores[s.id], lock = SAVE.level < s.lvl;
-    h += '<button class="heist" data-score="' + s.id + '"' + (lock ? ' disabled style="opacity:.6;cursor:not-allowed"' : '') + '><b>' + s.name + '</b><span class="h-pay">' + fmtMoney(s.base) + '+</span><span class="h-d">' + s.desc + '</span><span class="h-st" style="color:' + (lock ? '#ffb3bc' : best ? '#ffd23f' : 'var(--heist)') + '">' + (lock ? 'Unlocks at level ' + s.lvl : best ? 'Best ' + best.grade + ' · ' + fmtTime(best.time) : 'Par ' + fmtTime(s.par) + ' · ' + s.bonuses.length + ' bonus objectives') + '</span></button>';
-  }
-  return h + '<div class="sc-head">SMALLER JOBS</div>';
-}
-$('bList').addEventListener('click', e => { const b = e.target.closest('[data-score]'); if (!b || b.disabled) return; const s = BIG_SCORES.find(x => x.id === b.dataset.score); if (s) scoreStart(s); });
+$('srAgain').addEventListener('click', () => { const h = BIG_SCORES.find(x => x.id === $('scoreRes').dataset.h); closeScoreRes(); if (h) scoreStart(h); else openBoard(); }); // (after a planned heist: back to the board)
 
 /* ---------- What E does during a job ---------- */
 function scoreInteraction(px, pz, foot) {
@@ -15507,6 +15553,494 @@ const TAXI_JOB = sideJob({
   },
 });
 
+/* ---- 84-heistplan.js ---- */
+/* =====================================================================
+   Heist planning: the crew's hideout, the planning board and setup jobs.
+   (The planned job itself, from the way in to the getaway, is 84-raid.js.)
+
+   - The crew's hideout is the Downtown hideout. Its door always opens for
+     you, and the planning board hangs on the left-hand wall. The board also
+     opens from any safe house.
+   - Before a planned heist you do 2 or 3 short setup jobs, and each one
+     changes the job: photos put the guards, the cameras and today's
+     surprise on the board; a keycard opens the side door; a uniform lets
+     you walk in disguised; a stolen fast car or a hidden second car changes
+     the escape; gear makes going loud quicker; a cut phone line slows the
+     police down.
+   - Then you choose the approach (stealth, disguise or loud), the way in,
+     the getaway, one crew member and the time of day.
+   - What the plan holds is saved per heist in SAVE.plans (checked in
+     00-core.js). A plan is used up when the heist pays out; if you fail,
+     it still stands.
+   - "Classic job" starts the heist the old way, with no plan. Co-op
+     parties always play the classic job (87-coop.js).
+   - The five big scores can have up to 3 setup jobs too (more pay, and an
+     easier job), and every run of one has something different about it.
+   ===================================================================== */
+const HQ = LOC.hideouts[0], HQ_BOARD = { x: 0, z: 0 };
+{ const p = toWorld(HQ, -HW + 1.7, 1); HQ_BOARD.x = p[0]; HQ_BOARD.z = p[1]; }
+
+const HP_APPR = {
+  stealth: { name: 'Stealth', mult: 1.5, d: 'Quiet and slow. Stay out of sight, take guards down from behind. Biggest bonus, if nobody raises the alarm.' },
+  disguise: { name: 'Disguise', mult: 1.3, need: 'uniform', d: 'Walk in wearing a guard’s uniform. Don’t run, don’t show a gun, and keep away from the chief.' },
+  loud: { name: 'Loud', mult: 1.15, d: 'Guns out. Everything opens faster, but more guards fight back and the police come quickly.' },
+};
+const HP_SETUP = {
+  photo: { name: 'Take photos', icon: '◉', d: 'Photograph the place from three sides.', why: 'Guards and cameras show on your minimap, and the board shows today’s surprise and the special loot.' },
+  keycard: { name: 'Get a keycard', icon: '▤', d: 'Lift it off a guard who’s off duty.', why: 'Opens the side door and the locks inside.' },
+  uniform: { name: 'Find a uniform', icon: '♟', d: 'Break into the laundry van that washes them.', why: 'Lets you go in disguised.' },
+  car: { name: 'Steal a getaway car', icon: '▰', d: 'Take a fast car and bring it back clean.', why: 'A tuned, armored car waits by the way out.' },
+  hidden: { name: 'Hide a second car', icon: '◇', d: 'Leave any car in a quiet spot nearby.', why: 'A backup: switch cars out of sight and the police lose your trail.' },
+  gear: { name: 'Grab the gear', icon: '✦', d: 'Get to the drop before the dealer leaves.', why: 'Full armor and ammo, and drills and cutters work much faster.' },
+  line: { name: 'Cut the phone line', icon: '☎', d: 'Find the box and cut three wires.', why: 'The police take 30 seconds longer to come.' },
+};
+const HP_CREW = {
+  none: { name: 'Go alone', cut: 0, d: 'You keep it all.' },
+  hacker: { name: 'Vega, hacker', cut: 0.1, d: 'Locks and computers twice as fast. Loops the cameras for your first 45 seconds inside.' },
+  driver: { name: 'Dash, driver', cut: 0.1, d: 'Brings your getaway car to the door, with the engine running and extra armor.' },
+  bagman: { name: 'Moose, bagman', cut: 0.1, d: 'Carries 60% more loot, and the bag slows you down less.' },
+  lookout: { name: 'Owl, lookout', cut: 0.08, d: 'Marks every guard and camera, and warns you: the police take 20 seconds longer.' },
+};
+const HP_GET = {
+  own: { name: 'Your own car', d: 'Park it where you like. You can stash loot in the back.' },
+  bike: { name: 'Dirt bike', d: 'Left by the way out. Quick and hard to block, but there’s no trunk.' },
+  fast: { name: 'The stolen car', need: 'car', d: 'Tuned and armored, by the way out. Has a trunk.' },
+  heli: { name: 'Helicopter', cost: 8000, d: 'Waits on open ground nearby. Fly it to a safe house.' },
+  boat: { name: 'Speedboat', d: 'Tied up by the pier. Run for Coral Marina: no roadblocks at sea.' },
+};
+const HP_TIME = { day: { name: 'Day', d: 'A uniform fools people better.' }, night: { name: 'Night', d: 'Guards see less far, but they trust nobody.' } };
+// something different about the place each time (photos tell you what)
+const HP_TWIST = {
+  shift: ['Extra shift', 'Two more guards than usual today.'],
+  chief: ['The chief is in', 'He sees through any disguise, but he carries a master key.'],
+  power: ['Power trouble', 'The cameras are out all day.'],
+  vip: ['Special delivery', 'The special loot is worth twice as much today.'],
+  timer: ['Time lock', 'The main lock takes 25 seconds to open once you’ve cracked it.'],
+};
+const HP_SPECIAL = {
+  jewelry: 'The Blue Comet', container: 'A stolen prototype', truck: 'A sealed case', mansion: 'The Golden Idol', bank: 'Bearer bonds', casino: 'The owner’s ledger', plane: 'A flight recorder',
+};
+
+/* ---------- The seven heists that can be planned ----------
+   c: the middle of the place, r: its size, exit: where the getaway waits,
+   entr: ways in, door: the side door [outside, inside], patrols: where the
+   guards walk (weapon first), cams: [x, height, z, facing], spots: loot for
+   the places without rooms. All positions are world positions. */
+const HP_DEF = {};
+{
+  const L = LOC, at = (ox, oz) => (x, z) => [ox + x, oz + z], path = (f, w, ...pts) => ({ w, pts: pts.map(p => f(p[0], p[1])) });
+  const cam = (f, x, y, z, yaw) => { const p = f(x, z); return [p[0], y, p[1], yaw]; };
+  const all = ['photo', 'keycard', 'uniform', 'car', 'hidden', 'gear', 'line'];
+  { const f = at(L.jewelry.x, L.jewelry.z - 26);
+    HP_DEF.jewelry = { diff: 1, c: f(0, 0), r: 16, exit: f(0, 15), setups: all, get: ['own', 'bike', 'fast'],
+      entr: [{ id: 'front', name: 'Front door', d: 'Straight in, past the guards.', at: f(0, 13) }, { id: 'roof', name: 'Skylight', d: 'Up the alley on the east side, over the roof, down into the back office.', at: f(16.4, -6.7) }, { id: 'side', name: 'Staff door', need: 'keycard', d: 'Round the back, into the storeroom.', at: f(9, -11.4) }],
+      door: { out: f(9, -11.3), in: f(9, -8.2), face: [0, -1], w: f(9, -10) },
+      patrols: [path(f, 'pistol', [0, 7.5], [-9, 7.5], [-9, 0.4], [-1, 1.2]), path(f, 'pistol', [9, 0], [9, 7.6], [2, 7.6]), path(f, 'pistol', [-4.5, -8], [2.4, -8], [2.4, -4])], extra: [path(f, 'pistol', [9.5, -4], [12, -8]), path(f, 'smg', [-2, 8.6], [4, 8.6])],
+      cams: [cam(f, 13.1, 4.6, 9.1, -2.36), cam(f, -13.1, 4.6, -1.3, 0.79), cam(f, 13.1, 4.6, -9.1, -0.6)] }; }
+  { const f = at(L.bank.x, L.bank.z - 19);
+    HP_DEF.bank = { diff: 3, c: f(0, 0), r: 24, exit: f(0, 24), setups: all, get: ['own', 'bike', 'fast', 'heli'],
+      entr: [{ id: 'front', name: 'Lobby', d: 'Through the front, over the counter and past the gate.', at: f(0, 20) }, { id: 'roof', name: 'Roof hatch', d: 'Up the west side and down behind the security gate.', at: f(-26.5, -3) }, { id: 'side', name: 'Service door', need: 'keycard', d: 'East side, straight into the corridor behind the gate.', at: f(21.4, -2) }],
+      door: { out: f(21.2, -2), in: f(18.3, -2), face: [1, 0], w: f(20, -2) },
+      patrols: [path(f, 'smg', [-12, 8], [-12, 15.2], [-2, 15.2]), path(f, 'smg', [12, 8], [12, 15.2], [3, 15.2]), path(f, 'pistol', [-14, 2.8], [10, 2.8]), path(f, 'pistol', [9, -2], [-14, -2])], extra: [path(f, 'smg', [15.5, -7], [15.5, -14]), path(f, 'smg', [-4, 8], [4, 8])],
+      cams: [cam(f, -19.1, 5.5, 16.1, 2.36), cam(f, 19.1, 5.5, 16.1, -2.36), cam(f, -19.1, 4.4, 0.3, 1.75), cam(f, 9.4, 4.4, -16.1, -0.79)] }; }
+  { const f = at(L.casino.x, L.casino.z);
+    HP_DEF.casino = { diff: 3, c: f(0, -6), r: 34, exit: f(0, 34), setups: all, get: ['own', 'fast', 'heli', 'bike'],
+      entr: [{ id: 'front', name: 'Front doors', d: 'Across the casino floor to the staff hall.', at: f(0, 27) }, { id: 'roof', name: 'Roof hatch', d: 'Up the ladder at the back and down into the storage room.', at: f(20, -36) }, { id: 'side', name: 'Staff door', need: 'keycard', d: 'West side, into the staff hall.', at: f(-29.6, -3) }],
+      door: { out: f(-29.4, -3), in: f(-26.3, -3), face: [-1, 0], w: f(-28, -3) },
+      patrols: [path(f, 'pistol', [-8.5, 8], [-4, 8], [-4, 19]), path(f, 'pistol', [8.5, 8], [4, 8], [4, 19]), path(f, 'smg', [-3, 20.4], [3, 20.4]), path(f, 'pistol', [-23, 15], [-23, 6]), path(f, 'smg', [17, -3], [-18, -3]), path(f, 'pistol', [18, -10], [12, -18])], extra: [path(f, 'smg', [-9, 2.4], [9, 2.4]), path(f, 'smg', [-20, -27], [-9, -26])],
+      cams: [cam(f, -27, 5.4, 21, 2.36), cam(f, 27, 5.4, 0.9, -0.79), cam(f, -27, 4.6, -0.9, 1.9), cam(f, 27, 4.6, -7, -2.36)] }; }
+  { const M = L.mansion, f = (x, z) => toWorld(M, x, z), T = p => ({ x: p[0], z: p[1] });
+    HP_DEF.mansion = { diff: 2, c: [M.x, M.z], r: 26, exit: f(0, 30), setups: all, get: ['own', 'bike', 'fast', 'heli'],
+      entr: [{ id: 'front', name: 'Front drive', d: 'Up the drive between the gate posts.', at: f(0, 27) }, { id: 'back', name: 'Back garden', d: 'Round behind the house, where there’s one guard.', at: f(-4, -24) }, { id: 'pool', name: 'Pool side', d: 'In past the pool house on the east side.', at: f(29, -2) }],
+      patrols: [path(f, 'pistol', [-12, 17.5], [12, 17.5]), path(f, 'pistol', [17.5, 10], [17.5, -11]), path(f, 'pistol', [-17, 10], [-17, -12], [-4, -12.5])], extra: [path(f, 'smg', [4, -12.5], [16, -12.5]), path(f, 'smg', [-6, 11], [6, 11])],
+      cams: [cam(f, 14.4, 5, 8.4, 0.79), cam(f, -14.4, 5, -9.4, -2.36), cam(f, -14.4, 5, 8.4, -0.79)],
+      spots: [Object.assign(T(f(0, 9.8)), { name: 'Hall safe', verb: 'crack the safe', hold: 7, value: 22000, fx: 'drill', look: 'safe' }), Object.assign(T(f(20, 4.2)), { name: 'Pool house art', verb: 'take the paintings', hold: 3, value: 12000, fx: 'cash', look: 'art' }), Object.assign(T(f(-6, -11)), { name: 'Wine collection', verb: 'pack the bottles', hold: 3.5, value: 11000, fx: 'cash', look: 'crate' })] }; }
+  { const f = (x, z) => [x, z];
+    HP_DEF.container = { diff: 1, c: [1080, 641], r: 26, exit: [1048, 641], setups: all, get: ['own', 'bike', 'fast', 'boat'],
+      entr: [{ id: 'front', name: 'Pier gate', d: 'Straight down the pier.', at: [1056, 648] }, { id: 'back', name: 'Along the edge', d: 'Behind the containers on the north side.', at: [1058, 628.5] }],
+      patrols: [path(f, 'pistol', [1062, 646], [1092, 646]), path(f, 'pistol', [1070, 634], [1070, 645])], extra: [path(f, 'smg', [1090, 634], [1066, 634]), path(f, 'smg', [1096, 648], [1096, 634])],
+      cams: [cam(f, 1073.6, 5, 642.6, -1.2), cam(f, 1086.4, 5, 639.4, 1.9)],
+      spots: [{ x: 1072.5, z: 641, name: 'Marked container', verb: 'cut the lock and empty it', hold: 6, value: 16000, fx: 'drill', look: 'none', lock: true }, { x: 1089, z: 641, name: 'Electronics crate', verb: 'open the crate', hold: 2.5, value: 7000, fx: 'cash', look: 'crate' }, { x: 1080, z: 638, name: 'Customs box', verb: 'pry it open', hold: 3, value: 5000, fx: 'drill', look: 'crate' }] }; }
+  { const M = L.plane, f = (x, z) => toWorld(M, x, z), T = p => ({ x: p[0], z: p[1] });
+    HP_DEF.plane = { diff: 2, c: [M.x, M.z], r: 26, exit: f(-34, -10), mob: 'swat', setups: ['photo', 'uniform', 'car', 'hidden', 'gear'], get: ['own', 'bike', 'fast', 'heli'],
+      entr: [{ id: 'front', name: 'Past the wing', d: 'The short way, in the open.', at: f(-30, 2) }, { id: 'back', name: 'Behind the tail', d: 'Use the wreck as cover.', at: f(8, -32) }],
+      patrols: [path(f, 'rifle', [-14, -14], [-14, 6]), path(f, 'rifle', [-3, -16], [-3, 14]), path(f, 'smg', [6, 12], [6, -12]), path(f, 'rifle', [-10, 12], [2, 18])], extra: [path(f, 'rifle', [-20, -4], [-6, -4]), path(f, 'smg', [12, -14], [0, -24])],
+      cams: [],
+      spots: [Object.assign(T(f(-9, -7)), { name: 'Gold crate', verb: 'load the gold bars', hold: 6, value: 30000, fx: 'cash', look: 'gold' }), Object.assign(T(f(-4, 10)), { name: 'Cargo door', verb: 'cut out the flight safe', hold: 5, value: 20000, fx: 'drill', look: 'safe' }), Object.assign(T(f(0, -23)), { name: 'Tail crate', verb: 'load the gold bars', hold: 4, value: 30000, fx: 'cash', look: 'gold' })] }; }
+  // the armored truck: it's on the move, so its place is wherever you stop it. Its setup jobs happen round the bank it loads at
+  HP_DEF.truck = { diff: 2, truck: true, c: [L.bank.x, L.bank.z - 19], r: 24, exit: [L.bank.x, L.bank.z + 5], setups: ['photo', 'uniform', 'car', 'hidden', 'gear'], get: ['own', 'fast'],
+    entr: [{ id: 'follow', name: 'Out on the road', d: 'Stealth: tail it to its stop. Disguise: wave it down. Loud: shoot it or ram it.', at: null }], patrols: [], extra: [], cams: [], spots: [] };
+}
+// the big scores' setup jobs happen near these places
+const HP_SCORE_C = { glint: () => [LOC.jewelry.x, LOC.jewelry.z - 26, 16], tower: () => [MT2.cx, MT2.cz, 22], vault: () => [LOC.bank.x, LOC.bank.z - 19, 24], harbour: () => [1120, 845, 40], train: () => [1172, -1000, 14] };
+const HP_SCORE_SET = ['photo', 'gear', 'line'];
+const HP_MAX = 3, HP_NEED = 2;
+
+/* ---------- The plan ---------- */
+function hpFresh(id) { const T = Object.keys(HP_TWIST).filter(k => !(k === 'power' && !(HP_DEF[id] || { cams: [] }).cams.length) && !(k === 'timer' && id === 'truck')); return { s: [], a: 'stealth', e: '', g: 'own', c: 'none', tm: 'night', tw: mpick(T), sp: Math.floor(Math.random() * 60), k: '', h: null, n: 0, b: '' }; }
+function hpPlan(id) { if (!SAVE.plans || typeof SAVE.plans !== 'object') SAVE.plans = {}; const P = SAVE.plans[id] || (SAVE.plans[id] = hpFresh(id)); if (!HP_TWIST[P.tw]) P.tw = hpFresh(id).tw; return P; }
+const hpHas = (id, k) => hpPlan(id).s.includes(k);
+const hpHeist = id => HEISTS.find(h => h.id === id) || BIG_SCORES.find(h => h.id === id);
+const hpIsScore = id => !HP_DEF[id];
+function hpCentre(id) { const D = HP_DEF[id]; return D ? [D.c[0], D.c[1], D.r] : HP_SCORE_C[id](); }
+function hpParty() { return !!(PARTY.id && NET.connected && PARTY.m.filter(p => p === NET.me || NET.remotes.has(p)).length > 1); }
+// drop choices the plan can't back up any more
+function hpTidy(id) {
+  const P = hpPlan(id), D = HP_DEF[id]; if (!D) return P;
+  if (!HP_APPR[P.a] || (HP_APPR[P.a].need && !P.s.includes(HP_APPR[P.a].need))) P.a = 'stealth';
+  const E = D.entr.find(e => e.id === P.e); if (!E || (E.need && !P.s.includes(E.need))) P.e = D.entr[0].id;
+  if (!D.get.includes(P.g) || (HP_GET[P.g].need && !P.s.includes(HP_GET[P.g].need))) P.g = 'own';
+  if (!HP_CREW[P.c]) P.c = 'none'; if (!HP_TIME[P.tm]) P.tm = 'night';
+  return P;
+}
+function hpWhyNot(id) {
+  const h = hpHeist(id);
+  if (hpParty()) return 'In a party, heists run as classic co-op jobs. Leave the party to play a planned one.';
+  if (SAVE.level < h.lvl) return 'Unlocks at level ' + h.lvl;
+  if (heistCooldown(h)) return 'Lying low for ' + heistCooldown(h) + ' more min';
+  const n = hpPlan(id).s.length; if (n < HP_NEED) return 'Do ' + (HP_NEED - n) + ' more setup job' + (HP_NEED - n > 1 ? 's' : '') + ' first';
+  if (hpPlan(id).g === 'heli' && !canAfford(HP_GET.heli.cost)) return 'The helicopter costs ' + fmtMoney(HP_GET.heli.cost) + ' up front';
+  return '';
+}
+
+/* ---------- Finding room in the world: open, dry, level ground ---------- */
+const _hpc = [];
+function hpFree(x, z, r) {
+  const y = groundAt(x, z); if (y < WATER + 0.5) return false;
+  for (const [dx, dz] of [[r, 0], [-r, 0], [0, r], [0, -r]]) if (Math.abs(groundAt(x + dx, z + dz) - y) > 0.8) return false;
+  for (const [dx, dz] of [[0, 0], [r, r], [-r, -r], [r, -r], [-r, r]]) for (const c of queryCols(x + dx, z + dz, _hpc)) {
+    if (c.top < y + 0.3 || (c.bot !== undefined && c.bot > y + 2.6)) continue;
+    if (c.t === 0 ? x > c.x0 - r && x < c.x1 + r && z > c.z0 - r && z < c.z1 + r : Math.hypot(x - c.x, z - c.z) < c.r + r) return false;
+  }
+  return !VEHICLES.some(v => !v.dead && Math.abs(v.x - x) < r + 2 && Math.abs(v.z - z) < r + 2);
+}
+// a place at the side of the nearest road
+function hpKerb(x, z, maxD) {
+  const ln = laneNearest(x, z, maxD || 160); if (!ln) return null;
+  for (const ds of [0, 7, -7, 14, -14, 22, -22, 32, -32, 45, -45]) {
+    const s = ln.s + ds; if (s < 12 || s > ln.e.len - 12) continue;
+    const p = edgePoint(ln.e, s, 1), near = Math.sign((x - p.x) * -p.tz + (z - p.z) * p.tx) || 1;
+    for (const side of [near, -near]) { const qx = p.x - p.tz * 6.3 * side, qz = p.z + p.tx * 6.3 * side; if (hpFree(qx, qz, 1.5)) return { x: qx, z: qz, yaw: Math.atan2(p.tx * side, p.tz * side) }; }
+  }
+  return null;
+}
+// a kerb a good distance away
+function hpKerbFar(cx, cz, r0, r1) { for (let k = 0; k < 60; k++) { const a = Math.random() * TAU, d = mrr(r0, r1), q = hpKerb(cx + Math.cos(a) * d, cz + Math.sin(a) * d, 60); if (q && Math.hypot(q.x - cx, q.z - cz) > r0 * 0.7) return q; } return hpKerb(cx + r0, cz, 900); }
+// a quiet spot off the road
+function hpQuiet(cx, cz, r0, r1, size) {
+  for (let k = 0; k < 160; k++) {
+    const a = Math.random() * TAU, d = mrr(r0, r1), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
+    const ln = laneNearest(x, z, 34); if (!ln) continue;
+    const p = edgePoint(ln.e, ln.s, 1), off = Math.hypot(p.x - x, p.z - z); if (off < 10.5) continue;
+    if (!hpFree(x, z, size || 2.8) || interiorAt(x, z) || bldAt(x, z, groundAt(x, z)) || hideoutAt(x, z)) continue;
+    if (raycastStatic(x, groundAt(x, z) + 1, z, (p.x - x) / off, 0, (p.z - z) / off, off - 6)) continue; // you can drive in from the road
+    return { x, z, yaw: Math.atan2(p.x - x, p.z - z) };
+  }
+  return hpKerbFar(cx, cz, r0, r1);
+}
+// three places to photograph a building from, on different sides
+function hpVantages(id) {
+  const [cx, cz, r] = hpCentre(id), out = [], y0 = groundAt(cx, cz), a0 = Math.random() * TAU;
+  for (const gap of [1.5, 1.1, 0.7, 0.35]) for (let k = 0; k < 220 && out.length < 3; k++) {
+    const a = a0 + k * 2.39996, d = r + 12 + (k % 11) * 4, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
+    if (out.some(o => Math.abs(angDiff(o.a, a)) < gap) || !hpFree(x, z, 1) || interiorAt(x, z)) continue;
+    const y = groundAt(x, z) + 1.7, dy = y0 + 4 - y, len = Math.hypot(cx - x, dy, cz - z), hit = raycastStatic(x, y, z, (cx - x) / len, dy / len, (cz - z) / len, len);
+    if (hit && hit.t < d - r * 1.5) continue;
+    out.push({ x, z, a });
+  }
+  return out;
+}
+
+/* ---------- Photographs: real pictures of the place, kept in this browser ---------- */
+const HP_PIC = { key: 'polyroad-heist-photos', all: null, snap: null };
+function hpPics(id) { if (!HP_PIC.all) { try { HP_PIC.all = JSON.parse(localStorage.getItem(HP_PIC.key)) || {}; } catch (e) { HP_PIC.all = {}; } } const a = HP_PIC.all[id]; return Array.isArray(a) ? a.filter(s => typeof s === 'string' && s.startsWith('data:image/jpeg;base64,')) : []; }
+function hpAfterFrame() { // right after a frame is drawn (99-main.js): take the picture you asked for
+  if (!HPB.drawn && state === 'play' && Math.hypot(HQ.x - player.x, HQ.z - player.z) < 90) hpBoardArt(HPB.sel); // the board on the wall, the first time you come by
+  const s = HP_PIC.snap; if (!s) return; HP_PIC.snap = null;
+  const c = camera, p = c.position.clone(), q = c.quaternion.clone(), f = c.fov;
+  try {
+    waypoint.visible = HP_RING.visible = false;
+    c.position.set(s.x, s.y, s.z); c.lookAt(s.tx, s.ty, s.tz); c.fov = 64; c.updateProjectionMatrix(); c.updateMatrixWorld(); present(scene, c);
+    const cv = document.createElement('canvas'), g = cv.getContext('2d'), E = renderer.domElement, k = Math.min(E.width / 240, E.height / 150); cv.width = 240; cv.height = 150;
+    g.drawImage(E, (E.width - 240 * k) / 2, (E.height - 150 * k) / 2, 240 * k, 150 * k, 0, 0, 240, 150);
+    hpPics(s.id); const L = Array.isArray(HP_PIC.all[s.id]) ? HP_PIC.all[s.id] : (HP_PIC.all[s.id] = []); L[s.k] = cv.toDataURL('image/jpeg', 0.6);
+    try { localStorage.setItem(HP_PIC.key, JSON.stringify(HP_PIC.all)); } catch (e) { /* no room: they last until you close the game */ }
+  } catch (e) { /* no picture, but the job still counts */ }
+  c.position.copy(p); c.quaternion.copy(q); c.fov = f; c.updateProjectionMatrix(); c.updateMatrixWorld();
+  if (HPB.drawn === s.id) hpBoardArt(s.id);
+}
+
+/* =====================================================================
+   Setup jobs (they run as a side job: 83-sidejobs.js)
+   ===================================================================== */
+const SET = { on: false, req: null, id: '', kind: '', pts: [], k: 0, hold: 0, t: 0, ped: null, veh: null, mesh: null, needle: 0, dir: 1, zone: 0.6, miss: 0, near: false, prompt: null, act: null, sub: '', bar: undefined };
+const hpCrateGeo = new THREE.BoxGeometry(1.3, 0.9, 0.9), hpBoxGeo = new THREE.BoxGeometry(0.9, 1.5, 0.5), hpRingGeo = new THREE.RingGeometry(1.6, 2.1, 28).rotateX(-Math.PI / 2), hpRingMat = new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.8, depthWrite: false });
+const HP_RING = new THREE.Mesh(hpRingGeo, hpRingMat); HP_RING.visible = false; scene.add(HP_RING);
+function hpSetupStart(id, kind) {
+  const h = hpHeist(id), P = hpPlan(id);
+  if (P.s.includes(kind) || P.s.length >= HP_MAX) return;
+  if (SAVE.level < h.lvl) { toast('Unlocks at level ' + h.lvl); return; }
+  if (JOB) stopSideJob('');
+  SET.req = { id, kind }; closeBoard(); sideJobKey('setup');
+}
+const SETUP_JOB = sideJob({
+  key: 'setup', name: 'Setup job',
+  canStart() { return !SET.req ? 'Pick a setup job on the planning board.' : run || HEIST.active || SC.h || OPS.active || CAMP.lvl || NRACE.role ? 'Finish the job you are on first.' : ''; },
+  start() {
+    const { id, kind } = SET.req, [cx, cz, r] = hpCentre(id); SET.req = null;
+    Object.assign(SET, { on: true, id, kind, pts: [], k: 0, hold: 0, t: 0, ped: null, veh: null, mesh: null, needle: 0, dir: 1, zone: 0.55, miss: 0, tries: 0, dropped: null, spooked: false, sub: '', bar: undefined, prompt: null });
+    if (kind === 'photo') SET.pts = hpVantages(id);
+    else if (kind === 'keycard') { const q = hpQuiet(cx, cz, r + 45, r + 150, 1.6); SET.pts = [q]; }
+    else if (kind === 'uniform') { const q = hpKerbFar(cx, cz, 160, 380); SET.pts = [q]; }
+    else if (kind === 'car') { const q = hpKerbFar(cx, cz, 240, 560); SET.pts = [q]; SET.model = mpick((HP_DEF[id] || {}).diff > 1 ? ['supercar', 'sport', 'suv'] : ['sport', 'muscle']); }
+    else if (kind === 'hidden') { const q = hpQuiet(cx, cz, r + 90, r + 230, 2.8); SET.pts = [q]; }
+    else if (kind === 'gear') { const q = hpQuiet(player.x, player.z, 380, 640, 1.8); SET.pts = [q]; SET.left = Math.round(Math.hypot(q.x - player.x, q.z - player.z) * 1.35 / 12 + 28); }
+    else if (kind === 'line') { const q = hpQuiet(cx, cz, r + 20, r + 95, 1.2); SET.pts = [q]; }
+    if (!SET.pts.length || !SET.pts[0]) { SET.on = false; toast('No room for that near here right now. Try another setup job.'); JOB = null; return; }
+    banner('SETUP JOB', HP_SETUP[kind].name.toUpperCase(), hpHeist(id).name + '. ' + HP_SETUP[kind].d);
+    blip(520, 0.12, 'triangle', 0.1);
+    const o = $('obj'); o.hidden = false; o.style.borderTopColor = '#ffd23f';
+  },
+  stop(msg) {
+    if (SET.ped && !SET.ped.dead && PEDS.includes(SET.ped) && SET.ped.state === 'beat') SET.ped.state = 'return';
+    if (SET.veh && SET.veh !== player.veh && VEHICLES.includes(SET.veh)) removeVehicle(SET.veh);
+    if (SET.mesh) scene.remove(SET.mesh);
+    SET.on = false; SET.ped = SET.veh = SET.mesh = null; SET.prompt = null; HP_RING.visible = false; clearGPS(); hjHud(false);
+    if (!HEIST.active && !SC.h && !OPS.active && !CAMP.lvl) $('obj').hidden = true;
+    if (msg) toast(msg, 3);
+  },
+  update(dt, t) { hpSetupTick(dt, t); },
+  minimap(g, toS, inR, edge) { const q = SET.dropped || (SET.ped && !SET.ped.dead ? SET.ped : SET.pts[Math.min(SET.k, SET.pts.length - 1)]); if (q && !(SET.kind === 'car' && player.veh === SET.veh)) { const p = edge(toS(q.x, q.z)); mmIcon(g, p[0], p[1], '#ffd23f', 'di', 5); } },
+});
+function hpSetupDone(extra) {
+  const { id, kind } = SET, P = hpPlan(id);
+  if (!P.s.includes(kind)) P.s.push(kind);
+  if (extra) Object.assign(P, extra);
+  hpTidy(id); stopSideJob('');
+  award(500, 60, HP_SETUP[kind].name);
+  const n = P.s.length, ready = !hpIsScore(id) && n >= HP_NEED;
+  banner('SETUP DONE', HP_SETUP[kind].name.toUpperCase(), HP_SETUP[kind].why + (ready ? ' The heist is ready when you are.' : ''));
+  blip(660, 0.2, 'triangle', 0.14); setTimeout(() => blip(990, 0.25, 'triangle', 0.14), 140);
+  hpBoardArt(id); writeSave();
+}
+function hpBring(v, dt) { // somewhere to deliver the stolen car: the hideout or a safe house, whichever's nearer
+  const s = nearestSafehouse(v.x, v.z), hq = Math.hypot(HQ.doorX - v.x, HQ.doorZ - v.z) < Math.hypot(s.mx - v.x, s.mz - v.z);
+  return hq ? { x: HQ.doorX, z: HQ.doorZ, name: 'the crew’s hideout' } : { x: s.mx, z: s.mz, name: s.name };
+}
+function hpSetupTick(dt) {
+  const S = SET, p = player, foot = p.mode === 'foot', q = S.pts[Math.min(S.k, S.pts.length - 1)], d = Math.hypot(q.x - p.x, q.z - p.z);
+  let main = '', sub = '', bar, ring = true; S.t += dt; S.prompt = null;
+  const holding = foot && holdingE();
+  if (S.kind !== 'car' || !S.veh || p.veh !== S.veh) setGPSq(q.x, q.z, HP_SETUP[S.kind].name);
+  if (S.kind === 'photo') {
+    const [cx, cz] = hpCentre(S.id), look = Math.abs(angDiff(foot ? p.camYaw : camYaw, Math.atan2(cx - p.x, cz - p.z)));
+    main = 'Photo ' + (S.k + 1) + ' of ' + S.pts.length;
+    if (d < 3.4 && foot) {
+      if (look > 0.6) { sub = 'Turn to face the building'; S.hold = 0; }
+      else { sub = 'Hold E to take the picture'; S.prompt = ['Hold E to take the picture', 'Keep the building in view']; S.hold = holding ? S.hold + dt : 0; bar = S.hold; if (S.hold >= 1) {
+        const y0 = groundAt(cx, cz); HP_PIC.snap = { id: S.id, k: S.k, x: p.x, y: p.y + 6.5, z: p.z, tx: cx, ty: y0 + 3.5, tz: cz };
+        hpFlash(); S.hold = 0; S.k++; if (S.k >= S.pts.length) { hpSetupDone(); return; } } }
+    } else sub = Math.round(d) + ' m away' + (d < 3.4 ? ' · do it on foot' : '');
+  } else if (S.kind === 'keycard') {
+    main = S.dropped ? 'Pick up the keycard' : 'Take the keycard from the guard';
+    if (!S.ped && !S.dropped && d < 130) { const o = makeOutfit('guard'); const c = spawnPed(q.x, q.z, { outfit: o, yaw: Math.random() * TAU }); if (c) { c.state = 'beat'; c.beat = { pts: [[q.x, q.z], hpBeat(q)], i: 1, wait: 0 }; S.ped = c; } }
+    const c = S.ped;
+    if (S.dropped) { ring = true; const dd = Math.hypot(S.dropped.x - p.x, S.dropped.z - p.z); setGPSq(S.dropped.x, S.dropped.z, 'Keycard'); sub = Math.round(dd) + ' m away'; if (dd < 1.8 && foot) { hpSetupDone(); return; } }
+    else if (c) {
+      if (!PEDS.includes(c)) { S.ped = null; S.spooked = false; return; }
+      if (c.dead || c.lie > 0.5) { S.dropped = { x: c.x, z: c.z }; toast('The keycard fell out of a pocket. Grab it.', 3); return; }
+      const dd = Math.hypot(c.x - p.x, c.z - p.z), front = Math.abs(angDiff(c.yaw, Math.atan2(p.x - c.x, p.z - c.z)));
+      setGPSq(c.x, c.z, 'Off-duty guard'); sub = Math.round(dd) + ' m away · come up from behind, slowly';
+      if (c.state !== 'beat') sub = 'They’re on to you! Catch them and knock them down';
+      else if (dd < 2.1 && foot && front > 1.2) { S.prompt = ['Hold E to lift the keycard', 'Stay behind them']; sub = 'Hold E to lift the keycard'; S.hold = holding ? S.hold + dt : 0; bar = S.hold / 1.3; if (S.hold > 0.1 && p.sprint) S.hold = 0; if (S.hold >= 1.3) { hpSetupDone(); return; } }
+      else { S.hold = 0; if (dd < 4 && front < 1 && foot && (holding || p.sprint)) { c.state = 'flee'; c.fleeT = 40; c.fx = p.x; c.fz = p.z; c.speed = 4.6; toast('The guard saw you coming!', 2.5); } }
+    } else sub = Math.round(d) + ' m away';
+  } else if (S.kind === 'uniform') {
+    main = 'Break into the laundry van';
+    if (!S.veh && d < 220) { const v = makeVehicle('van', q.x, q.z, q.yaw, { color: '#f4f4f4' }); v.parkedOk = true; parkVehicle(v); v.ai.keep = true; S.veh = v; }
+    const v = S.veh; sub = Math.round(d) + ' m away';
+    if (v) {
+      if (v.dead || !VEHICLES.includes(v)) { stopSideJob('The uniforms burned with the van. Try again.'); return; }
+      const bx = v.x - Math.sin(v.yaw) * (v.halfL + 0.9), bz = v.z - Math.cos(v.yaw) * (v.halfL + 0.9), dd = Math.hypot(bx - p.x, bz - p.z); HP_RING.position.set(bx, groundAt(bx, bz) + 0.1, bz);
+      if (p.veh === v) sub = 'Park up, then open the back doors';
+      if (dd < 1.9 && foot) { S.prompt = ['Hold E to force the doors', 'The laundry van']; sub = 'Hold E to force the doors'; S.hold = holding ? S.hold + dt : Math.max(0, S.hold - dt); bar = S.hold / 3; if (holding && Math.random() < dt * 5) blip(180 + Math.random() * 60, 0.05, 'square', 0.04); if (S.hold >= 3) { const seen = witnessed(p.x, p.z) && Math.random() < 0.5; hpSetupDone(); if (seen) { crime('theft', p.x, p.z); toast('Somebody saw you at the van!', 3); } return; } }
+      else if (dd > 2.4) S.hold = 0;
+    }
+  } else if (S.kind === 'car') {
+    if (!S.veh && d < 260) { const v = makeVehicle(S.model, q.x, q.z, q.yaw, { color: mpick(['#c01022', '#101218', '#ffb400', '#1f4fd8']) }); v.parkedOk = true; parkVehicle(v); v.ai.keep = true; S.veh = v; }
+    const v = S.veh; main = 'Steal the ' + (RIDE_NAMES[S.model] || vehName({ kind: S.model })); sub = Math.round(d) + ' m away';
+    if (v) {
+      if (v.dead || !VEHICLES.includes(v)) { stopSideJob('That car’s a wreck. You need another one.'); return; }
+      if (p.veh === v) {
+        ring = false; if (!S.taken) { S.taken = true; setWantedAtLeast((HP_DEF[S.id] || {}).diff > 1 ? 2 : 1); toast('The alarm’s going! Lose the police, then bring it home.', 3.5); noiseBurst(0.5, 1900, 0.15); }
+        const b = hpBring(v), dd = Math.hypot(b.x - v.x, b.z - v.z); main = 'Bring the car home';
+        if (WANTED.level > 0) { sub = 'Lose the police first'; clearGPS(); } else { sub = b.name + ' · ' + Math.round(dd) + ' m'; setGPSq(b.x, b.z, b.name); if (dd < 11) { if (v.hp < v.maxHp * 0.3) sub = 'It’s falling apart. Fix it at a garage first'; else { const k = v.kind; exitVehicle(true); removeVehicle(v); S.veh = null; hpSetupDone({ k }); return; } } }
+      } else if (S.taken) { setGPSq(v.x, v.z, 'The car'); sub = 'Get back in the car'; ring = false; }
+      else HP_RING.position.set(v.x, groundAt(v.x, v.z) + 0.1, v.z);
+    }
+  } else if (S.kind === 'hidden') {
+    main = 'Hide a car here'; sub = Math.round(d) + ' m away · any car that isn’t yours';
+    if (d < 7) { const v = p.veh; if (!v || p.mode !== 'car') sub = 'Bring a car here'; else if (v.personal || v.owned) sub = 'Not your own car: take somebody else’s'; else if (v.st.boat || v.st.bike || v.st.atv || v.kind === 'tank' || v.wasPolice) sub = 'Something less obvious. Bring an ordinary car'; else if (vspeed(v) > 1.5) sub = 'Stop here'; else if (WANTED.level > 0) sub = 'Not with the police watching';
+      else { S.prompt = ['Hide the car', 'It’ll be waiting on the day']; sub = 'Press E to leave the car here'; S.act = () => { const h = [Math.round(q.x * 10) / 10, Math.round(q.z * 10) / 10, Math.round(q.yaw * 100) / 100, v.kind, typeof v.color === 'string' ? v.color : '#26282f']; exitVehicle(true); removeVehicle(v); hpSetupDone({ h }); }; } }
+  } else if (S.kind === 'gear') {
+    S.left -= dt; main = 'Get to the gear drop'; sub = Math.round(d) + ' m · ' + Math.max(0, Math.ceil(S.left)) + ' s left';
+    if (!S.mesh) { S.mesh = new THREE.Mesh(hpCrateGeo, lam(0x3c5a3a)); S.mesh.position.set(q.x, groundAt(q.x, q.z) + 0.45, q.z); S.mesh.rotation.y = q.yaw; S.mesh.castShadow = true; scene.add(S.mesh); }
+    if (S.left <= 0 && d > 6) { stopSideJob('Too late: the dealer packed up and left. Start it again from the board.'); return; }
+    if (d < 2.6 && foot) { S.prompt = ['Hold E to take the gear', 'Armor, ammo, a better drill']; S.hold = holding ? S.hold + dt : 0; bar = S.hold / 1.5; sub = 'Hold E to take the gear'; if (S.hold >= 1.5) { hpSetupDone(); return; } }
+  } else if (S.kind === 'line') {
+    main = 'Cut the phone line'; sub = Math.round(d) + ' m away';
+    if (!S.mesh) { S.mesh = new THREE.Mesh(hpBoxGeo, lam(0x7f8a86)); S.mesh.position.set(q.x, groundAt(q.x, q.z) + 0.75, q.z); S.mesh.rotation.y = q.yaw; S.mesh.castShadow = true; scene.add(S.mesh); }
+    if (d < 2.2 && foot) {
+      S.needle += S.dir * dt * (0.85 + S.tries * 0.3); if (S.needle > 1) { S.needle = 1; S.dir = -1; } if (S.needle < 0) { S.needle = 0; S.dir = 1; }
+      S.prompt = ['Cut wire ' + (S.tries + 1) + ' of 3', 'Press when the marker is in the green']; sub = 'Wire ' + (S.tries + 1) + ' of 3 · press E in the green';
+      S.act = () => {
+        if (Math.abs(S.needle - S.zone) < 0.11) { S.tries++; blip(700 + S.tries * 160, 0.1, 'square', 0.08); S.zone = 0.2 + Math.random() * 0.6; if (S.tries >= 3) hpSetupDone(); }
+        else { S.miss++; blip(130, 0.25, 'sawtooth', 0.1); for (let k = 0; k < 10; k++) spawnP(q.x, groundAt(q.x, q.z) + 1.2, q.z, mrr(-2, 2), mrr(1, 3), mrr(-2, 2), 0.4, 0.09, 0, [1, 0.85, 0.3], 1, 10); if (S.miss === 3) { crime('theft', p.x, p.z); toast('The sparks gave you away!', 3); } }
+      };
+      hjHud(true, { needle: S.needle, zone: S.zone });
+    } else hjHud(false);
+  }
+  if (S.kind !== 'uniform' && !(S.kind === 'car' && S.veh)) { const r = S.dropped || (S.ped ? S.ped : q); HP_RING.position.set(r.x, groundAt(r.x, r.z) + 0.1, r.z); }
+  HP_RING.visible = ring && !(S.kind === 'keycard' && S.ped && !S.dropped); HP_RING.scale.setScalar(S.kind === 'hidden' ? 2 : 1);
+  heistObjective('SETUP · ' + hpHeist(S.id).name.toUpperCase(), main, sub, bar);
+}
+// the off-duty guard, wandering up and down (from updatePed, 40-people.js)
+function setupBeat(p, dt) { const b = p.beat; p.amp = 0; if (!b) { p.state = 'return'; return; } if (b.wait > 0) { b.wait -= dt; return; } const q = b.pts[b.i % 2]; if (moveToward(p, q[0], q[1], 1.3, dt) < 0.4) { b.i++; b.wait = 2.2; } p.amp = 0.5; p.phase += dt * 5.6; }
+function hpBeat(q) { for (let k = 0; k < 40; k++) { const a = Math.random() * TAU, x = q.x + Math.cos(a) * 10, z = q.z + Math.sin(a) * 10; if (hpFree(x, z, 0.8) && hasLOS(q.x, groundAt(q.x, q.z) + 1, q.z, x, groundAt(x, z) + 1, z)) return [x, z]; } return [q.x + 1.5, q.z + 1.5]; }
+// the GPS, without starting its route again every frame
+function setGPSq(x, z, label) { if (GPS.on && Math.hypot(GPS.x - x, GPS.z - z) < 4) { GPS.x = x; GPS.z = z; GPS.label = label || GPS.label; return; } setGPS(x, z, label); }
+function hpFlash() { const f = $('hjFade'); f.style.transition = 'none'; f.style.background = '#fff'; f.style.opacity = 0.9; noiseBurst(0.06, 4200, 0.12); blip(2300, 0.04, 'square', 0.05); setTimeout(() => { f.style.transition = 'opacity .45s'; f.style.opacity = 0; }, 60); }
+function hpInteraction(px, pz, foot) {
+  if (SET.on && SET.prompt) return { key: 'E', main: SET.prompt[0], sub: SET.prompt[1], kind: SET.act && (SET.kind === 'hidden' || SET.kind === 'line') ? 'scoreAct' : 'scoreHold', act: SET.act };
+  if (foot && Math.hypot(HQ_BOARD.x - px, HQ_BOARD.z - pz) < 3 && Math.abs(player.y - HQ.y) < 2 && !HEIST.active && !SC.h && !OPS.active && !CAMP.lvl) return { key: 'E', main: 'Open the planning board', sub: 'The crew’s hideout', kind: 'board' };
+  return null;
+}
+
+/* =====================================================================
+   The board in the hideout, and the screen it opens
+   ===================================================================== */
+const HPB = { sel: 'jewelry', art: null, tex: null, drawn: '' };
+{
+  const g = new THREE.Group(); g.position.set(HQ.x, HQ.y, HQ.z); g.rotation.y = HQ.yaw;
+  const B = newBuf(false), wood = col('#6b4a34'), cork = col('#3a2c22'), lampC = col('#26282f');
+  boxBuf(B, -HW + 0.02, -HW + 0.12, 1.1, 4.7, -2.4, 4.4, cork);
+  for (const [y0, y1, z0, z1] of [[1.0, 1.15, -2.5, 4.5], [4.65, 4.8, -2.5, 4.5], [1.0, 4.8, -2.5, -2.35], [1.0, 4.8, 4.35, 4.5]]) boxBuf(B, -HW + 0.02, -HW + 0.18, y0, y1, z0, z1, wood);
+  boxBuf(B, -HW + 0.1, -HW + 1.0, 0.72, 0.8, -2, 4, wood); for (const z of [-1.8, 3.8]) for (const x of [0.2, 0.9]) boxBuf(B, -HW + x - 0.05, -HW + x + 0.05, 0, 0.72, z - 0.05, z + 0.05, wood);
+  boxBuf(B, -HW + 0.3, -HW + 0.8, 0.8, 0.84, 0.2, 1.8, col('#2d5bb5')); boxBuf(B, -HW + 0.35, -HW + 0.75, 0.8, 1.0, -1.5, -0.9, lampC); boxBuf(B, -HW + 0.3, -HW + 0.6, 0.8, 0.95, 2.6, 3.2, col('#c43a3a'));
+  boxBuf(B, -HW + 0.4, -HW + 0.9, 5.2, 5.35, -1.6, 3.6, lampC);
+  const m = new THREE.Mesh(bufGeo(B), VC_MAT); m.castShadow = true; m.receiveShadow = true; g.add(m);
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 560; HPB.art = cv; HPB.tex = new THREE.CanvasTexture(cv);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 3.45), new THREE.MeshBasicMaterial({ map: HPB.tex })); face.position.set(-HW + 0.14, 2.9, 1); face.rotation.y = Math.PI / 2; g.add(face);
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 0.8), signMat(labelTex([['PLANNING BOARD', '900 52px Overpass, Arial Black, sans-serif']], { w: 512, h: 90, bg: '#1c1a22', fg: '#ffd23f', border: '#ffd23f' }))); s.position.set(-HW + 0.06, 6, 1); s.rotation.y = Math.PI / 2; g.add(s);
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.35), signMat(labelTex([['CREW HIDEOUT', '900 62px Overpass, Arial Black, sans-serif']], { w: 640, h: 96, bg: '#1c1a22', fg: '#ffd23f', border: '#ffd23f' }))); o.position.set(0, 7.1, HD + 1.35); g.add(o);
+  addToChunk(g, HQ.x, HQ.z);
+}
+// a street plan of the area round a target, drawn from the road network and the buildings
+function hpMapDraw(g, x0, y0, w, h, id, o) {
+  o = o || {}; const [cx, cz, r] = hpCentre(id), D = HP_DEF[id], P = hpPlan(id), span = o.span || Math.max(230, r * 7), k = w / span, X = x => x0 + w / 2 + (x - cx) * k, Y = z => y0 + h / 2 + (z - cz) * k, rz = span * h / w / 2 + 40, rx = span / 2 + 40;
+  g.save(); g.beginPath(); g.rect(x0, y0, w, h); g.clip();
+  g.fillStyle = '#12203f'; g.fillRect(x0, y0, w, h);
+  g.strokeStyle = 'rgba(120,170,255,.12)'; g.lineWidth = 1; for (let i = 0; i <= 12; i++) { g.beginPath(); g.moveTo(x0 + i * w / 12, y0); g.lineTo(x0 + i * w / 12, y0 + h); g.moveTo(x0, y0 + i * h / 8); g.lineTo(x0 + w, y0 + i * h / 8); g.stroke(); }
+  g.strokeStyle = '#3a568f'; g.lineCap = 'round'; g.lineWidth = Math.max(3, 14 * k);
+  for (const e of EDGES) { if (!e.pts.some(p => Math.abs(p.x - cx) < rx + 120 && Math.abs(p.z - cz) < rz + 120)) continue; g.beginPath(); e.pts.forEach((p, i) => i ? g.lineTo(X(p.x), Y(p.z)) : g.moveTo(X(p.x), Y(p.z))); g.stroke(); }
+  g.fillStyle = 'rgba(150,185,255,.28)'; g.strokeStyle = 'rgba(170,205,255,.6)'; g.lineWidth = 1;
+  for (const c of COLS) if (c.t === 0 && c.top > 3.5 && c.x1 - c.x0 > 3 && c.z1 - c.z0 > 3 && c.x1 > cx - rx && c.x0 < cx + rx && c.z1 > cz - rz && c.z0 < cz + rz) { g.fillRect(X(c.x0), Y(c.z0), (c.x1 - c.x0) * k, (c.z1 - c.z0) * k); g.strokeRect(X(c.x0), Y(c.z0), (c.x1 - c.x0) * k, (c.z1 - c.z0) * k); }
+  g.strokeStyle = '#ff5a6e'; g.lineWidth = 3; g.beginPath(); g.arc(X(cx), Y(cz), r * k + 4, 0, TAU); g.stroke();
+  const dot = (x, z, c, t, s) => mmIcon(g, X(x), Y(z), c, 'c', (s || 7) * (o.s || 1), t);
+  if (D && !D.truck) {
+    if (P.s.includes('photo')) { for (const q of D.patrols) { g.strokeStyle = 'rgba(255,154,46,.9)'; g.lineWidth = 1.5; g.setLineDash([4, 4]); g.beginPath(); q.pts.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke(); g.setLineDash([]); mmIcon(g, X(q.pts[0][0]), Y(q.pts[0][1]), '#ff9a2e', 'sq', 3 * (o.s || 1)); } if (P.tw !== 'power') for (const c of D.cams) mmIcon(g, X(c[0]), Y(c[2]), '#ff5a6e', 'di', 3.5 * (o.s || 1)); }
+    D.entr.forEach((e, i) => { if (e.at && !(e.need && !P.s.includes(e.need))) dot(e.at[0], e.at[1], e.id === P.e ? '#5fe07a' : '#8fa3c8', String(i + 1)); });
+    dot(D.exit[0], D.exit[1], '#58c7ff', 'G');
+  }
+  if (P.h) dot(P.h[0], P.h[1], '#c08cff', 'B');
+  g.restore();
+}
+// what hangs on the wall: the plan you looked at last
+function hpBoardArt(id) {
+  id = id || HPB.sel; const g = HPB.art.getContext('2d'), W2 = 1024, H2 = 560, h = hpHeist(id), P = hpPlan(id);
+  g.fillStyle = '#8a6240'; g.fillRect(0, 0, W2, H2); for (let i = 0; i < 2600; i++) { g.fillStyle = i % 2 ? 'rgba(60,38,20,.22)' : 'rgba(210,165,115,.2)'; g.fillRect((i * 137.5) % W2, (i * 91.7) % H2, 3, 3); }
+  g.save(); g.translate(40, 40); hpMapDraw(g, 0, 0, 470, 330, id, { s: 1.6 }); g.strokeStyle = '#f4f1de'; g.lineWidth = 8; g.strokeRect(0, 0, 470, 330); g.restore();
+  g.fillStyle = '#f4f1de'; g.fillRect(40, 400, 470, 120); g.fillStyle = '#b3202e'; g.font = '900 44px Overpass, Arial Black, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(h.name.toUpperCase(), 58, 438, 434); g.fillStyle = '#26282f'; g.font = '700 26px Overpass, Arial, sans-serif'; g.fillText((hpIsScore(id) ? 'From ' + fmtMoney(h.base) : 'Up to ' + fmtMoney(h.pay)) + '  ·  ' + P.s.length + ' setup job' + (P.s.length === 1 ? '' : 's') + ' done', 58, 488, 434);
+  const pics = hpPics(id); g.strokeStyle = '#d8232f'; g.lineWidth = 4;
+  [[560, 40, -0.05], [780, 66, 0.06], [600, 250, 0.04]].forEach(([x, y, a], k) => {
+    g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = '#fbfaf5'; g.fillRect(0, 0, 200, 176); g.fillStyle = '#2b2f3a'; g.fillRect(10, 10, 180, 122); g.fillStyle = '#5d6378'; g.font = '900 60px Overpass, sans-serif'; g.textAlign = 'center'; g.fillText('?', 100, 74); g.fillStyle = '#444'; g.font = '700 18px Overpass, sans-serif'; g.fillText(pics[k] ? 'Photo ' + (k + 1) : 'no photo yet', 100, 154);
+    if (pics[k]) { const im = new Image(); im.onload = () => { g.save(); g.translate(x, y); g.rotate(a); g.drawImage(im, 10, 10, 180, 122); g.restore(); HPB.tex.needsUpdate = true; }; im.src = pics[k]; }
+    g.restore(); g.beginPath(); g.moveTo(275, 205); g.lineTo(x + 100, y + 8); g.stroke(); g.fillStyle = '#d8232f'; g.beginPath(); g.arc(x + 100, y + 8, 8, 0, TAU); g.fill();
+  });
+  g.fillStyle = '#fff3a8'; g.save(); g.translate(820, 270); g.rotate(-0.03); g.fillRect(0, 0, 175, 250); g.fillStyle = '#26282f'; g.font = '800 21px Overpass, sans-serif'; g.textAlign = 'left'; g.fillText('SETUPS', 14, 24);
+  (hpIsScore(id) ? HP_SCORE_SET : HP_DEF[id].setups).forEach((k, i) => { g.font = '700 17px Overpass, sans-serif'; g.fillStyle = P.s.includes(k) ? '#1a7447' : '#6b6240'; g.fillText((P.s.includes(k) ? '✓ ' : '· ') + HP_SETUP[k].name, 14, 56 + i * 27, 150); }); g.restore();
+  HPB.tex.needsUpdate = true; HPB.drawn = id;
+}
+const hpEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function hpPick(id) { HPB.sel = id; hpTidyAny(id); hpBoardShow(); $('bPlan').scrollTop = 0; $('board').classList.add('detail'); }
+function hpTidyAny(id) { return hpIsScore(id) ? hpPlan(id) : hpTidy(id); }
+function hpListHtml() {
+  const row = (h, score) => {
+    const lock = SAVE.level < h.lvl, cd = score ? 0 : heistCooldown(h), P = hpPlan(h.id), best = score ? SAVE.scores[h.id] : null, n = P.s.length;
+    const st = lock ? 'Level ' + h.lvl : cd ? 'Lying low · ' + cd + ' min' : score ? (best ? 'Best ' + best.grade : 'New') : n >= HP_NEED ? 'Ready to go' : n ? n + ' of ' + HP_NEED + ' setups' : P.b ? 'Best ' + P.b : 'Not planned yet';
+    return '<button class="hp-li' + (HPB.sel === h.id ? ' on' : '') + (lock ? ' lock' : '') + '" data-hp="sel" data-v="' + h.id + '"><b>' + hpEsc(h.name) + '</b><span class="hp-pay">' + (score ? fmtMoney(h.base) + '+' : 'to ' + fmtMoney(h.pay)) + '</span><small class="' + (!lock && !cd && n >= HP_NEED && !score ? 'ok' : '') + '">' + st + '</small></button>';
+  };
+  return '<div class="sc-head">HEISTS YOU PLAN</div>' + HEISTS.map(h => row(h, false)).join('') + '<div class="sc-head">BIG SCORES</div>' + BIG_SCORES.map(h => row(h, true)).join('');
+}
+function hpPills(key, list, cur, locked) { return '<div class="hp-pills">' + list.map(([v, o]) => { const l = locked && locked(v, o); return '<button class="hp-pill' + (cur === v ? ' on' : '') + '" data-hp="' + key + '" data-v="' + v + '"' + (l ? ' disabled' : '') + '><b>' + hpEsc(o.name) + (o.tag ? ' <i>' + o.tag + '</i>' : '') + '</b><small>' + hpEsc(l || o.d) + '</small></button>'; }).join('') + '</div>'; }
+function hpPlanHtml(id) {
+  const h = hpHeist(id), score = hpIsScore(id), D = HP_DEF[id], P = hpTidyAny(id), pics = hpPics(id), lock = SAVE.level < h.lvl, done = P.s.length, setups = score ? HP_SCORE_SET : D.setups, photo = P.s.includes('photo');
+  const diff = score ? Math.min(3, 1 + (h.lvl >> 2)) : D.diff;
+  let s = '<div class="hp-top"><button class="hp-back" data-hp="back">‹ All heists</button><h3>' + hpEsc(h.name) + '</h3><span class="hp-diff" title="Difficulty">' + '●'.repeat(diff) + '<i>' + '●'.repeat(3 - diff) + '</i> ' + ['', 'Easy', 'Medium', 'Hard'][diff] + '</span><span class="hp-pay">' + (score ? fmtMoney(h.base) + '+' : 'loot to ' + fmtMoney(h.pay)) + '</span></div>';
+  s += '<p class="hp-d">' + hpEsc(h.desc) + '</p>';
+  s += '<div class="hp-wall"><canvas id="hpMap" width="600" height="380"></canvas><div class="hp-pics">' + [0, 1, 2].map(k => pics[k] ? '<img alt="Photo ' + (k + 1) + ' of the place" src="' + pics[k] + '">' : '<span>?</span>').join('') + '</div></div>';
+  if (!score) { const T = HP_TWIST[P.tw]; s += '<div class="hp-intel"><div><small>WHAT’S DIFFERENT TODAY</small>' + (photo ? '<b>' + T[0] + '</b> ' + T[1] : 'You don’t know. Take photos to find out.') + '</div><div><small>SPECIAL LOOT</small>' + (photo ? '<b>' + HP_SPECIAL[id] + '</b> worth about ' + fmtMoney(Math.round(h.pay * (P.tw === 'vip' ? 0.5 : 0.25) / 1000) * 1000) : 'Rumors only. Photos will show it.') + '</div></div>'; }
+  s += '<div class="hp-h">1 · SETUP JOBS <em>' + (score ? 'optional, each adds 10% to the pay' : done >= HP_MAX ? 'that’s all you have time for' : 'do 2 or 3 of these') + '</em></div><div class="hp-sets">' + setups.map(k => { const S = HP_SETUP[k], ok = P.s.includes(k), full = !ok && done >= HP_MAX, why = score ? { photo: 'You know the guards’ habits: they take longer to spot you.', gear: 'Full armor and ammo, and your first retry costs no time.', line: 'One star less when the alarm goes.' }[k] : S.why; return '<button class="hp-set' + (ok ? ' ok' : '') + '" data-hp="setup" data-v="' + k + '"' + (ok || full || lock ? ' disabled' : '') + '><b>' + S.icon + ' ' + S.name + '</b><small>' + hpEsc(why) + '</small><em>' + (ok ? 'Done ✓' : full ? 'No time' : 'Start') + '</em></button>'; }).join('') + '</div>';
+  if (!score) {
+    s += '<div class="hp-h">2 · APPROACH</div>' + hpPills('a', Object.entries(HP_APPR).map(([k, o]) => [k, Object.assign({ tag: '×' + o.mult }, o)]), P.a, (v, o) => o.need && !P.s.includes(o.need) ? 'Needs a uniform: do that setup job' : '');
+    s += '<div class="hp-h">3 · WAY IN</div>' + hpPills('e', D.entr.map((o, i) => [o.id, Object.assign({}, o, { name: (D.truck ? '' : (i + 1) + '. ') + o.name })]), P.e, (v, o) => o.need && !P.s.includes(o.need) ? 'Needs a keycard: do that setup job' : '');
+    s += '<div class="hp-h">4 · GETAWAY <em>' + (P.h ? 'backup car hidden: B on the map' : 'no backup car') + '</em></div>' + hpPills('g', D.get.map(k => [k, Object.assign({ tag: HP_GET[k].cost ? fmtMoney(HP_GET[k].cost) : '' }, HP_GET[k])]), P.g, (v, o) => o.need && !P.s.includes(o.need) ? 'Needs a stolen getaway car' : '');
+    s += '<div class="hp-h">5 · CREW</div>' + hpPills('c', Object.entries(HP_CREW).map(([k, o]) => [k, Object.assign({ tag: o.cut ? Math.round(o.cut * 100) + '% cut' : '' }, o)]), P.c);
+    s += '<div class="hp-h">6 · WHEN</div>' + hpPills('tm', Object.entries(HP_TIME), P.tm);
+  }
+  return s;
+}
+function hpFootHtml(id) {
+  const h = hpHeist(id), score = hpIsScore(id), why = score ? (SAVE.level < h.lvl ? 'Unlocks at level ' + h.lvl : '') : hpWhyNot(id), classic = !score && SAVE.level >= h.lvl && !heistCooldown(h);
+  return (score ? '<button class="btn primary" data-hp="go"' + (why ? ' disabled' : '') + '>' + (why || 'Start the big score') + '</button>' : '<button class="btn primary" data-hp="go"' + (why ? ' disabled' : '') + '>' + (why || 'Start the heist') + '</button><button class="btn ghost" data-hp="classic"' + (classic ? '' : ' disabled') + '>Classic job, no plan</button>') + '<button class="btn ghost" data-hp="close">Close · Esc</button>';
+}
+function hpBoardShow() {
+  const id = HPB.sel; $('bList').innerHTML = hpListHtml(); $('bPlan').innerHTML = hpPlanHtml(id); $('bFoot').innerHTML = hpFootHtml(id);
+  const cv = $('hpMap'); hpMapDraw(cv.getContext('2d'), 0, 0, 600, 380, id, { s: 1.5 });
+}
+$('board').addEventListener('click', e => {
+  const b = e.target.closest('[data-hp]'); if (!b || b.disabled) return; const k = b.dataset.hp, v = b.dataset.v, id = HPB.sel, P = hpPlan(id), top = $('bPlan').scrollTop;
+  if (k === 'sel') { hpPick(v); return; }
+  if (k === 'back') { $('board').classList.remove('detail'); return; }
+  if (k === 'close') { closeBoard(); return; }
+  if (k === 'setup') { hpSetupStart(id, v); return; }
+  if (k === 'classic') { const h = HEISTS.find(x => x.id === id); if (h) startHeist(h); return; }
+  if (k === 'go') { if (hpIsScore(id)) scoreStart(hpHeist(id)); else raidStart(id); return; }
+  if (['a', 'e', 'g', 'c', 'tm'].includes(k)) { P[k] = v; hpTidy(id); blip(620, 0.05, 'triangle', 0.06); queueSave(); hpBoardShow(); $('bPlan').scrollTop = top; }
+});
+
+/* =====================================================================
+   Big scores: what the setup jobs and the day's surprise change
+   ===================================================================== */
+const HP_MODS = {
+  windfall: ['Payday', 'There’s 40% more loot money in it today.', 'bag'], jumpy: ['Jumpy guards', 'They spot you sooner, but the job pays 15% more.', 'mult'],
+  rain: ['Bad weather', 'Rain hides you: guards spot you later.', 'rain'], hot: ['Hot tip', 'Beat the par time and the job pays 25% more.', 'time'], calm: ['A quiet day', 'Fewer police than usual.', 'calm'],
+};
+const HPS = { mod: '', set: [], retry: false, wx: null };
+function hpScoreStart(h) { // from scoreStart (81-scores.js), once the job is set up
+  HPS.mod = ''; HPS.set = []; HPS.retry = false; if (coopOn()) return;
+  HPS.set = hpPlan(h.id).s.slice(); const ks = Object.keys(HP_MODS); let m = mpick(ks); if (m === HPS.last) m = ks[(ks.indexOf(m) + 1) % ks.length]; HPS.mod = HPS.last = m;
+  if (m === 'rain') { HPS.wx = WX.force; WX.force = 'rain'; }
+  if (HPS.set.includes('gear')) { player.armor = 100; HPS.retry = true; hpAmmo(); hudDirty = true; }
+  setTimeout(() => { if (SC.h === h) toast('Today: ' + HP_MODS[m][0] + '. ' + HP_MODS[m][1], 6); }, 3600);
+}
+const hpScoreSpot = () => (HPS.set.includes('photo') ? 0.75 : 1) * (HPS.mod === 'jumpy' ? 1.3 : HPS.mod === 'rain' ? 0.75 : 1);
+const hpScoreStars = n => Math.max(1, n - (HPS.set.includes('line') ? 1 : 0) - (HPS.mod === 'calm' ? 1 : 0));
+function hpScorePay(h, t) { return 1 + 0.1 * HPS.set.length + (HPS.mod === 'jumpy' ? 0.15 : 0) + (HPS.mod === 'hot' && t <= h.par ? 0.25 : 0); }
+const hpScoreBag = () => HPS.mod === 'windfall' ? 1.4 : 1;
+function hpScoreEnd(h, won) { if (HPS.mod === 'rain') WX.force = HPS.wx; if (won && HPS.set.length) { hpPlan(h.id).s = []; } HPS.mod = ''; HPS.set = []; HPS.retry = false; }
+function hpAmmo() { for (const id of SAVE.weapons.owned) { const w = wstat(id); if (w && !w.melee && !w.projectile && w.mag) SAVE.weapons.ammo[id] = Math.max(SAVE.weapons.ammo[id] || 0, w.mag * 5); } }
+
 /* ---- 84-p2p.js ---- */
 /* =====================================================================
    Multiplayer away from claude.ai (the website copy): rooms with a code,
@@ -15690,6 +16224,586 @@ const P2P_SOLO = {
     return room;
   },
 };
+
+/* ---- 84-raid.js ---- */
+/* =====================================================================
+   A planned heist, from the way in to the getaway (the plan: 84-heistplan.js)
+
+   It runs on the same HEIST object as the classic jobs, so everything that
+   asks "is a heist on?" still works; while RAID.on is true, updateHeist and
+   heistFail (80-missions.js) hand over to this file.
+
+   go    get there without the police, past the crew's choice of way in
+   job   guards walk their rounds and see and hear you; cameras sweep; loot
+         has weight, and the bag can go in a car's trunk between trips.
+         Seen for too long: a guard reaches for the radio (knock them out in
+         time and nothing happens), then the alarm rings and the police are
+         on their way: you see how long you have.
+   out   lose the police and bring the loot to the drop-off. Something goes
+         wrong on the way more often than not. A hidden second car shakes
+         the police off if they don't see you change cars.
+   Then a rating, the approach bonus and the crew's cut.
+   ===================================================================== */
+const RAID = { on: false, stage: '', guards: [], items: [], cams: [], bodies: [], trunks: [], rivals: [], cars: [], slow: 0, bars: 0, heliBack: false };
+const RD_REACH = 2.2, RD_CONE = 0.92, RD_CAM = 0.4;
+
+/* ---------- Things you see: vision on the floor, marks over heads, the bag, side doors, loot ---------- */
+const rdFan = ang => { const n = 14, v = [0, 0, 0], ix = []; for (let i = 0; i <= n; i++) { const a = -ang + 2 * ang * i / n; v.push(Math.sin(a), 0, Math.cos(a)); if (i) ix.push(0, i, i + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ix); return g; };
+const RD_MATS = [0xdfe8ff, 0xffc93c, 0xff3b4e].map((c, k) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.16 + k * 0.08, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+const RD_FANS = [rdFan(RD_CONE), rdFan(RD_CAM)];
+const rdMarkTex = (t, c) => canvasTex(64, 64, g => { g.clearRect(0, 0, 64, 64); g.font = '900 56px Overpass, Arial Black, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 9; g.strokeStyle = 'rgba(10,12,30,.9)'; g.strokeText(t, 32, 35); g.fillStyle = c; g.fillText(t, 32, 35); });
+const RD_MARKS = { '?': ['?', '#ffc93c'], '!': ['!', '#ff3b4e'], '★': ['★', '#ffd23f'] };
+for (const k in RD_MARKS) RD_MARKS[k] = new THREE.SpriteMaterial({ map: rdMarkTex(...RD_MARKS[k]), transparent: true, depthWrite: false });
+const RD_VIS = []; // a fan and a mark for each guard on a job, made once and reused
+for (let k = 0; k < 10; k++) { const f = new THREE.Mesh(RD_FANS[0], RD_MATS[0]), s = new THREE.Sprite(RD_MARKS['?']); f.visible = s.visible = false; s.scale.set(0.7, 0.7, 1); f.renderOrder = 2; f.rotation.order = 'YXZ'; scene.add(f); scene.add(s); RD_VIS.push({ f, s }); }
+const RD_LIFT = 0.17, rdTilt = (x, y, z, a, len) => { const d = Math.min(8, len * 0.8); return -Math.atan2(clamp(groundAt(x + Math.sin(a) * d, z + Math.cos(a) * d) - y, -3, 3), d); }; // over the lawn and the rugs, and along a slope
+const RD_CAMV = [];
+{
+  const g = mergeColored([{ geo: box(-0.05, 0.05, 0.12, 0.5, -0.05, 0.05), color: '#3d4250' }, { geo: box(-0.13, 0.13, -0.12, 0.14, -0.2, 0.3), color: '#e8e9ee' }, { geo: box(-0.08, 0.08, -0.07, 0.09, 0.3, 0.34), color: '#15171c' }, { geo: box(0.07, 0.11, 0.08, 0.12, 0.3, 0.35), color: '#ff3b4e' }]);
+  for (let k = 0; k < 5; k++) { const m = new THREE.Mesh(g, VC_MAT), f = new THREE.Mesh(RD_FANS[1], RD_MATS[0]); m.visible = f.visible = false; m.rotation.order = 'YXZ'; f.renderOrder = 2; scene.add(m); scene.add(f); RD_CAMV.push({ m, f }); }
+}
+const RD_BAG = new THREE.Mesh(mergeColored([{ geo: new THREE.CylinderGeometry(0.19, 0.19, 0.72, 12).rotateZ(Math.PI / 2), color: '#23262f' }, { geo: box(-0.2, -0.15, -0.2, 0.2, -0.2, 0.2), color: '#4b5163' }, { geo: box(0.15, 0.2, -0.2, 0.2, -0.2, 0.2), color: '#4b5163' }, { geo: box(-0.1, 0.1, 0.17, 0.22, -0.03, 0.03), color: '#4b5163' }]), VC_MAT);
+RD_BAG.visible = false; RD_BAG.castShadow = true; RD_BAG.rotation.order = 'YXZ'; scene.add(RD_BAG);
+const RD_ENTR = new THREE.Mesh(scBeamGeo, new THREE.MeshBasicMaterial({ color: 0x5fe07a, transparent: true, opacity: 0.4, depthWrite: false })); RD_ENTR.visible = false; scene.add(RD_ENTR);
+const RD_LOOT = [0, 1, 2, 3].map(() => scLootMarker()), RD_GOLD = new THREE.Mesh(scLootGeo, new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.9, depthWrite: false })); RD_GOLD.visible = false; RD_GOLD.scale.setScalar(1.45); scene.add(RD_GOLD);
+// the staff doors: always there on the outside wall (the keycard decides whether you get in)
+for (const id in HP_DEF) {
+  const D = HP_DEF[id].door; if (!D) continue;
+  const B = newBuf(false), [wx, wz] = D.w, [fx, fz] = D.face, y = groundAt(D.out[0], D.out[1]), door = col('#3c4a63'), trim = col('#c9ccd2');
+  const slab = (a0, a1, y0, y1, d0, d1, c) => fz ? boxBuf(B, wx + a0, wx + a1, y + y0, y + y1, Math.min(wz + fz * d0, wz + fz * d1), Math.max(wz + fz * d0, wz + fz * d1), c) : boxBuf(B, Math.min(wx + fx * d0, wx + fx * d1), Math.max(wx + fx * d0, wx + fx * d1), y + y0, y + y1, wz + a0, wz + a1, c);
+  slab(-0.75, 0.75, 0, 2.5, 0.0, 0.36, trim); slab(-0.62, 0.62, 0, 2.36, 0.36, 0.42, door); slab(0.4, 0.5, 1.0, 1.15, 0.42, 0.5, trim); slab(0.95, 1.2, 1.15, 1.55, 0.3, 0.42, col('#15171c')); slab(1.02, 1.13, 1.38, 1.46, 0.42, 0.44, col('#ff3b4e'));
+  const m = new THREE.Mesh(bufGeo(B), VC_MAT); m.castShadow = true; m.receiveShadow = true; addToChunk(m, wx, wz);
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.34), signMat(labelTex([['STAFF ONLY', '900 40px Overpass, Arial Black, sans-serif']], { w: 256, h: 66, bg: '#1c1a22', fg: '#ffd23f' }))); s.position.set(wx + fx * 0.44, y + 2.75, wz + fz * 0.44); s.rotation.y = Math.atan2(fx, fz); addToChunk(s, wx, wz);
+}
+const RD_LOOKS = {}; // loot that stands about outdoors
+for (const [k, parts] of Object.entries({
+  safe: [[-0.5, 0.5, 0, 1.15, -0.45, 0.45, '#6f7782'], [-0.4, 0.4, 0.12, 1.03, 0.45, 0.52, '#8c95a3'], [-0.12, 0.12, 0.5, 0.74, 0.52, 0.6, '#e3ac2f']],
+  art: [[-0.9, 0.9, 0.1, 1.3, -0.06, 0.02, '#7a5a2c'], [-0.78, 0.78, 0.2, 1.2, 0.02, 0.05, '#2f6fae'], [-0.4, 0.3, 0.35, 0.8, 0.05, 0.06, '#f0b83a'], [-0.7, 0.7, 0, 0.1, -0.3, 0.3, '#4a3626']],
+  crate: [[-0.6, 0.6, 0, 0.9, -0.45, 0.45, '#a07c4f'], [-0.64, 0.64, 0.38, 0.5, -0.49, 0.49, '#6b4a34']],
+  gold: [[-0.7, 0.7, 0, 0.7, -0.5, 0.5, '#6b5a3a'], [-0.55, 0.55, 0.7, 0.8, -0.35, 0.35, '#f0b83a'], [-0.4, 0.4, 0.8, 0.9, -0.22, 0.22, '#ffd45a']],
+})) { const B = newBuf(false); for (const [a, b, c, d, e, f, cc] of parts) boxBuf(B, a, b, c, d, e, f, col(cc)); RD_LOOKS[k] = bufGeo(B); }
+
+/* ---------- Small helpers ---------- */
+const rdNight = () => nightF > 0.5;
+const rdCrew = k => RAID.on && RAID.P.c === k;
+const rdDist = (x, z) => Math.hypot(x - RAID.c[0], z - RAID.c[1]);
+const rdCap = () => rdCrew('bagman') ? 160 : 100;
+const rdSay = (who, msg, s) => toast((who ? who + ': ' : '') + msg, s || 4);
+const rdVoice = () => rdCrew('hacker') ? 'Vega' : rdCrew('driver') ? 'Dash' : rdCrew('bagman') ? 'Moose' : rdCrew('lookout') ? 'Owl' : '';
+const rdKnown = p => !RAID.on || RAID.alarm || RAID.P.s.includes('photo') || rdCrew('lookout') || !p.rg;
+const rdSite = () => RAID.h && RAID.h.site ? HEIST_SITES[RAID.h.site] : null;
+const rdInside = () => { const s = rdSite(); return !!s && interiorAt(player.x, player.z, player.y + 0.5) === s.interior; };
+const rdArmed = () => { const w = W[SAVE.weapons.cur]; return !!w && !w.melee && !w.item; };
+const rdDisguised = () => RAID.on && RAID.P.a === 'disguise' && !RAID.blown;
+// what you're wearing (41-bodies.js): a guard's uniform while you're in disguise
+let rdUniform = null, rdUniformOf = null;
+function playerLook() {
+  if (!RAID.on || RAID.P.a !== 'disguise') return SAVE.look;
+  if (rdUniformOf !== SAVE.look) { rdUniformOf = SAVE.look; rdUniform = Object.assign({}, SAVE.look, { top: 'jacket', topColor: '#1b1f2b', shirtColor: '#e8e8ea', pants: '#15171d', shoes: '#101114', hat: 'cap', hatColor: '#1b1f2b' }); }
+  return rdUniform;
+}
+// a heavy bag slows you down (50-player.js)
+function raidSlow() { return RAID.on && RAID.bagW > 0 ? 1 - (rdCrew('bagman') ? 0.12 : 0.3) * Math.min(1, RAID.bagW / rdCap()) : 1; }
+function rdSlowmo(s) { RAID.slow = Math.max(RAID.slow, s); }
+function rdBanner(a, b, c) { banner(a, b, c); RAID.cine = 3.1; } // (the panel steps aside while a title is up)
+function rdBars(s) { RAID.bars = Math.max(RAID.bars, s); }
+
+/* =====================================================================
+   Setting off
+   ===================================================================== */
+function raidStart(id) {
+  const h = HEISTS.find(x => x.id === id), why = hpWhyNot(id); if (!h || !HP_DEF[id] || why) { if (why) toast(why, 3.5); return; }
+  if (run) endChallenge(false, 'Heist started'); if (HEIST.active) heistFail(''); if (SC.h) scoreFail(''); if (OPS.active) opsEnd(false, ''); if (CAMP.lvl) campEnd(false, ''); if (JOB) stopSideJob('');
+  const D = HP_DEF[id], P = JSON.parse(JSON.stringify(hpTidy(id)));
+  Object.assign(RAID, { on: true, id, h, D, P, stage: 'go', c: D.c.slice(), r: D.r, t: 0, total: 0, guards: [], items: [], cams: [], bodies: [], trunks: [], rivals: [], cars: [], bagW: 0, alarm: false, blown: false, copT: 0, cops: false, discT: 0, waveT: 0, master: false,
+    loopT: 0, lockT: 0, lockIt: null, tp: null, near: null, eye: 0, evt: '', evtT: 0, drop: null, hid: null, hidUsed: false, car: null, sp: null, dmg: 0, hpWas: player.hp + player.armor, kills: 0, kos: 0, told: {}, tail: 0, tsus: 0, idT: 0, stopT: 0, q: 0, hold: 0, stuffT: 0, slow: 0, bars: 0, seenOnce: false, wasInside: false, beepT: 0, waited: false, found: false, ambush: false, flag: false, how: '', stash: 0, hide: 0, outT: 0, thp: 0, E: null, main: null, sum: 1 });
+  Object.assign(HEIST, { active: h, stage: 'goto', prog: 0, t: 0, lockWanted: false, guarded: false, bag: 0, alarm: false, guards: RAID.guards, wasInside: false, allTold: false, truck: null });
+  if (h.site) resetSite(HEIST_SITES[h.site]);
+  if (id === 'casino') { resetCasino(); HEIST.code = String(1000 + Math.floor(Math.random() * 9000)); HEIST.wrong = 0; if (player.mode !== 'heli') resetHeli(); }
+  tod = P.tm === 'day' ? 0.44 : 0.93;
+  if (P.s.includes('gear')) { player.armor = Math.max(player.armor, 100); hpAmmo(); RAID.hpWas = player.hp + player.armor; }
+  if (P.a !== 'loud') equipWeapon('fists');
+  rdCarsOut();
+  if (id === 'truck') { HEIST.truck = heistTruckSpawn(); RAID.thp = HEIST.truck.hp; }
+  else { const E = D.entr.find(e => e.id === P.e) || D.entr[0]; RAID.E = E; setGPS(E.at[0], E.at[1], E.name); }
+  const o = $('obj'); o.hidden = false; o.style.borderTopColor = 'var(--heist)'; $('oBarWrap').hidden = true;
+  closeBoard(); hudDirty = true;
+  rdBanner(HP_APPR[P.a].name.toUpperCase() + ' · ' + HP_TIME[P.tm].name.toUpperCase(), h.name.toUpperCase(), id === 'truck' ? (P.a === 'stealth' ? 'Find the truck and tail it to its stop.' : P.a === 'disguise' ? 'Catch the truck up and wave it down.' : 'Find the truck. Shoot it or ram it until it stalls.') : 'Way in: ' + RAID.E.name.toLowerCase() + '. Getaway: ' + HP_GET[P.g].name.toLowerCase() + '.');
+  blip(330, 0.25, 'triangle', 0.12); setTimeout(() => blip(495, 0.3, 'triangle', 0.12), 170);
+}
+// the cars the plan left out for you
+function rdCarsOut() {
+  const { P, D, id } = RAID;
+  const put = (kind, q, color) => { const v = makeVehicle(kind, q.x, q.z, q.yaw || 0, { color }); if (v.st.boat) v.y = WATER - v.st.draft; v.parkedOk = true; parkVehicle(v); v.ai.keep = true; RAID.cars.push(v); return v; };
+  const at = id === 'truck' ? [player.x, player.z] : D.exit, kerb = () => hpKerb(at[0], at[1], 120) || { x: at[0], z: at[1], yaw: 0 };
+  if (P.h && KIND_STATS[P.h[3]]) RAID.hid = put(P.h[3], { x: P.h[0], z: P.h[1], yaw: P.h[2] }, P.h[4]);
+  if (P.g === 'fast') { const v = put(KIND_STATS[P.k] ? P.k : 'sport', kerb(), '#16181f'); v.st.top *= 1.12; v.st.accel *= 1.2; v.maxHp = v.hp = v.st.hp * (rdCrew('driver') ? 3 : 2.2); RAID.car = v; }
+  else if (P.g === 'bike') { RAID.car = put('dirtbike', kerb(), '#16181f'); RAID.car.maxHp = RAID.car.hp = RAID.car.st.hp * (rdCrew('driver') ? 2.6 : 1.8); }
+  else if (P.g === 'boat') { const q = rdWater(at[0], at[1]); if (q) RAID.car = put('speedboat', q, '#16181f'); else P.g = 'own'; }
+  else if (P.g === 'heli') {
+    spend(HP_GET.heli.cost); player.mode === 'heli' && exitHeli();
+    if (id !== 'casino' && player.mode !== 'heli') { let q = null; for (let k = 0; k < 260 && !q; k++) { const a = k * 2.39996, d = 16 + k * 0.42, x = at[0] + Math.cos(a) * d, z = at[1] + Math.sin(a) * d; if (hpFree(x, z, 7) && !interiorAt(x, z) && !(laneNearest(x, z, 9) && rdRoadD(x, z) < 9)) q = [x, z]; } if (!q) q = at; Object.assign(PHELI, { x: q[0], z: q[1], y: groundAt(q[0], q[1]), yaw: 0, vx: 0, vy: 0, vz: 0, yawRate: 0, pitch: 0, roll: 0, spin: 0 }); poseHeli(); RAID.heliBack = true; }
+  }
+}
+function rdRoadD(x, z) { const ln = laneNearest(x, z, 30); if (!ln) return 99; const p = edgePoint(ln.e, ln.s, 1); return Math.hypot(p.x - x, p.z - z); }
+function rdWater(x0, z0) { // open water close by, for the boat
+  for (let d = 8; d < 90; d += 3) for (let k = 0; k < 24; k++) { const a = k / 24 * TAU, x = x0 + Math.cos(a) * d, z = z0 + Math.sin(a) * d; let ok = true; for (const [dx, dz] of [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5]]) if (terrainAt(x + dx, z + dz) > WATER - 1.2 || groundAt(x + dx, z + dz) > WATER) ok = false; if (ok && !queryCols(x, z, _hpc).length) return { x, z, yaw: Math.atan2(x - x0, z - z0) }; }
+  return null;
+}
+
+/* =====================================================================
+   Guards: rounds, eyes and ears (called from updatePed, 40-people.js)
+   ===================================================================== */
+function rdGuardAdd(route, k, over) {
+  const pts = route.pts, E = RAID.E && RAID.E.at; let i = 0;
+  if (E) { let far = -1; pts.forEach((q, j) => { const d = Math.hypot(q[0] - E[0], q[1] - E[1]); if (d > far) { far = d; i = j; } }); } // they're at the far end of the round when you come in
+  const c = spawnCop(pts[i][0], pts[i][1], route.w, null); if (!c) return null;
+  c.o = makeOutfit(RAID.D.mob || 'guard'); humanColors(c); c.angry = 0; c.keep = 6; c.y = groundAt(c.x, c.z);
+  c.rg = Object.assign({ pts, i, wait: 1 + Math.random() * 2, sus: 0, tick: Math.random() * 0.15, rate: 0, len: 8, radio: 0, inv: null, stuckT: 0, lx: c.x, lz: c.z, body: false, k }, over || {});
+  const n = pts[(i + 1) % pts.length]; c.yaw = Math.atan2(n[0] - c.x, n[1] - c.z);
+  RAID.guards.push(c); return c;
+}
+function rdGuardsOut() {
+  const { D, P } = RAID, routes = [...D.patrols]; if (P.tw === 'shift') routes.push(...D.extra); else if (P.a === 'loud' && D.extra.length) routes.push(D.extra[0]);
+  routes.slice(0, 10).forEach((r, k) => rdGuardAdd(r, k));
+  if (P.tw === 'chief' && RAID.guards.length) { const c = RAID.guards[RAID.guards.length > 2 ? 2 : 0]; c.rg.chief = true; c.hp = 110; }
+}
+// how fast this guard is noticing you, per second (0: can't see you). Sets g.hear when they hear you instead
+function rdNotice(p, g) {
+  const q = player; g.hear = false; if (q.dead || ADM.invis || (q.mode !== 'foot' && q.mode !== 'car') || q.freeCam) return 0;
+  const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz), v = Math.hypot(q.vx || 0, q.vz || 0), dis = rdDisguised();
+  if (d > 24 || Math.abs(q.y - p.y) > 4) return 0;
+  const R = (rdSite() ? 13 : rdNight() ? 12 : 17) * (q.mode === 'car' ? 0.7 : 1), off = Math.abs(angDiff(p.yaw, Math.atan2(dx, dz))), los = hasLOS(p.x, p.y + 1.6, p.z, q.x, q.y + (q.slideT > 0 ? 0.6 : 1.3), q.z);
+  if (!dis && q.mode === 'foot' && q.sprint && v > 5.5 && d < 7.5 && (los || d < 4)) g.hear = true; // running feet
+  if (!los || !((off < RD_CONE && d < R) || (d < 1.3 && off < 1.9))) return 0;
+  g.hear = false; g.sx = q.x; g.sz = q.z;
+  const near = 1 - d / R, base = 0.42 + 2.3 * Math.pow(Math.max(0, near), 1.4);
+  if (!dis) return base * (q.slideT > 0 ? 0.45 : 1) * (q.sprint && v > 5 ? 1.35 : 1) * (RAID.P.a === 'stealth' ? 0.85 : 1);
+  if (g.chief && d < 9) return base * 0.8; // the chief knows everyone who works here
+  let act = 0; if (rdArmed()) act += 1.3; if (q.sprint && v > 5) act += 0.45; if (RAID.hold > 0) act += 0.75; if (RAID.bagW > 0) act += 0.1 + 0.15 * Math.min(1, RAID.bagW / rdCap()); if (d < 1.7) act += 0.3; if (!q.grounded || q.slideT > 0 || q.ladder || q.zip) act += 0.5;
+  if (RAID.idT < 0) act += 0.6;
+  return act * (0.55 + 0.9 * Math.max(0, near)) * (rdNight() ? 1.3 : 1);
+}
+function raidGuard(p, dt) { // true: this guard is on their round and has been dealt with here
+  const g = p.rg; if (!g || !RAID.on) return false;
+  p.gun = RAID.alarm || p.angry > 0 || WANTED.level > 0; // guns stay holstered until something's wrong
+  if (p.gun) {
+    if (RAID.alarm) { if (!(p.angry > 0)) p.angry = 600; } else if (p.angry > 0) { p.angry = 5; g.radio += dt; if (g.radio > 2.4) raidAlarm('A guard called it in.'); }
+    return false;
+  }
+  p.aim = false; p.amp = 0; g.tick -= dt;
+  if (g.tick <= 0) {
+    g.tick = 0.12; g.rate = rdNotice(p, g);
+    const R = rdSite() ? 13 : rdNight() ? 12 : 17, hit = raycastStatic(p.x, p.y + 1.2, p.z, Math.sin(p.yaw), 0, Math.cos(p.yaw), R); g.len = hit ? Math.max(1, hit.t) : R;
+    for (const b of RAID.bodies) if (!b.found && !g.radio) { const d = Math.hypot(b.x - p.x, b.z - p.z); if (d < 9 && d > 0.5 && Math.abs(angDiff(p.yaw, Math.atan2(b.x - p.x, b.z - p.z))) < 1.1 && hasLOS(p.x, p.y + 1.6, p.z, b.x, p.y + 0.5, b.z)) { b.found = true; g.why = 'A guard found a body.'; g.radio = 0.01; g.sx = b.x; g.sz = b.z; } }
+  }
+  if (g.rate > 0) g.sus = Math.min(1, g.sus + g.rate * dt); else if (!g.radio) g.sus = Math.max(0, g.sus - dt * (g.inv ? 0.06 : 0.2));
+  if (g.hear && !g.inv && g.sus < 0.9) { g.inv = { x: player.x, z: player.z, t: 5 }; g.sus = Math.max(g.sus, 0.42); }
+  const face = (x, z, k) => { p.yaw += angDiff(p.yaw, Math.atan2(x - p.x, z - p.z)) * (1 - Math.exp(-k * dt)); };
+  if (g.sus >= 1 && !g.radio) { g.radio = 0.01; g.why = rdDisguised() ? 'They saw through the uniform.' : 'A guard spotted you.'; blip(1250, 0.12, 'square', 0.1); rdSlowmo(0.25); if (!RAID.told.radio) { RAID.told.radio = true; rdSay(rdVoice(), 'You’ve been seen! Knock them out before they use the radio!', 2.6); } }
+  if (g.radio) { // reaching for the radio: you've got a moment to stop them
+    g.radio += dt; face(g.sx, g.sz, 9); g.sus = 1; p.punchT = 0.12; p.punchSide = 1;
+    if (g.radio > (RAID.P.a === 'loud' ? 0.9 : 1.9)) raidAlarm(g.why || 'A guard spotted you.');
+    return true;
+  }
+  if (g.sus > 0.34 && g.rate > 0) { face(g.sx, g.sz, 5); return true; } // "who's that?"
+  if (g.inv) {
+    g.inv.t -= dt; const d = Math.hypot(g.inv.x - p.x, g.inv.z - p.z);
+    if (d > 1.4 && g.inv.t > 0 && !rdStuck(p, g, dt)) { moveToward(p, g.inv.x, g.inv.z, 2, dt); p.amp = 0.55; p.phase += dt * 9; } else { g.inv.t -= dt; p.yaw += Math.sin(RAID.t * 2 + g.k) * dt * 1.6; }
+    if (g.inv.t < -2.5) { g.inv = null; g.stuckT = 0; }
+    return true;
+  }
+  const P = g.pts[g.i % g.pts.length];
+  if (g.wait > 0) { g.wait -= dt; p.yaw += Math.sin(RAID.t * 0.9 + g.k * 2) * dt * 0.7; return true; }
+  if (rdStuck(p, g, dt)) { if (Math.hypot(player.x - p.x, player.z - p.z) > 12) { p.x = P[0]; p.z = P[1]; } g.stuckT = 0; g.i++; return true; }
+  if (moveToward(p, P[0], P[1], 1.35, dt) < 0.4) { g.i++; g.wait = 1.4 + Math.random() * 2.4; }
+  p.amp = 0.5; p.phase += dt * 6;
+  return true;
+}
+function rdStuck(p, g, dt) { g.stuckT += dt; if (Math.hypot(p.x - g.lx, p.z - g.lz) > 0.5) { g.lx = p.x; g.lz = p.z; g.stuckT = 0; } return g.stuckT > 2.5; }
+// a noise: guards who hear it come and look (from alarm() in 40-people.js, and noisy work)
+function raidNoise(x, z, r) {
+  if (!RAID.on || RAID.stage !== 'job' || RAID.alarm) return;
+  for (const p of RAID.guards) { const g = p.rg; if (p.dead || !g || g.radio || p.angry > 0) continue; const d = Math.hypot(p.x - x, p.z - z); if (d < r && d > 0.6 && !(g.inv && g.inv.t > 2)) { g.inv = { x: x + mrr(-0.8, 0.8), z: z + mrr(-0.8, 0.8), t: 7 }; g.stuckT = 0; g.sus = Math.max(g.sus, 0.4); } }
+}
+// what counts as a crime on a job (from crime() in 70-police.js). True: the police don't hear about it, or not yet
+function raidCrime(kind, x, z) {
+  if (!RAID.on || RAID.stage === 'go') return false;
+  const cop = /Cop$/.test(kind) && kind !== 'stealCop';
+  if (cop && RAID.rivals.some(r => Math.hypot(r.x - x, r.z - z) < 3)) return true;
+  if (RAID.stage !== 'job' || rdDist(x, z) > RAID.r + 45) return false;
+  if (WANTED.level > 0) return cop && !PEDS.some(p => p.cop && !p.rg && !p.dead && Math.hypot(p.x - x, p.z - z) < 6);
+  if (kind === 'gunfire' || kind === 'explosion') { raidAlarm('Everyone heard that.'); return true; }
+  if (kind === 'kill' || kind === 'shoot') { raidAlarm('Somebody saw that.'); return true; }
+  return cop || kind === 'assault' || kind === 'vandal' || kind === 'crash';
+}
+function raidAlarm(why) {
+  if (!RAID.on || RAID.alarm || RAID.stage === 'go') return;
+  const { P, D } = RAID; RAID.alarm = RAID.blown = HEIST.alarm = true;
+  for (const p of RAID.guards) if (!p.dead) p.angry = 600;
+  RAID.copT = 32 - D.diff * 4 + (P.s.includes('line') ? 30 : 0) + (rdCrew('lookout') ? 20 : 0); RAID.waveT = P.a === 'loud' ? 10 : 18;
+  if (RAID.stage === 'out') RAID.copT = Math.min(RAID.copT, 3);
+  rdSlowmo(0.6); noiseBurst(0.9, 1800, 0.25); blip(1400, 0.3, 'square', 0.1);
+  rdBanner('ALARM', P.a === 'loud' ? 'IT’S ON' : 'YOU’RE BLOWN', why + ' Police in ' + Math.round(RAID.copT) + ' seconds.');
+}
+const rdStars = () => clamp(RAID.P.a === 'loud' ? RAID.h.wanted : RAID.h.wanted - 1, 2, 5);
+function rdPolice(dt) { // the clock from the alarm to the sirens
+  if (!RAID.alarm || RAID.cops) return;
+  const was = RAID.copT; RAID.copT -= dt;
+  if (was > 10 && RAID.copT <= 10) { rdSay(rdVoice(), 'Ten seconds. Finish up and move!', 3); }
+  if (RAID.copT <= 0) { RAID.cops = true; setWantedAtLeast(rdStars()); WANTED.lastX = RAID.c[0]; WANTED.lastZ = RAID.c[1]; toast('The police are here!', 3); }
+}
+
+/* ---------- Taking a guard down from behind, and hiding them ---------- */
+function rdTarget() {
+  if (RAID.stage !== 'job' || player.mode !== 'foot' || player.dead) return null; let best = null, bd = 2;
+  for (const p of RAID.guards) {
+    if (p.dead || p.fly > 0 || p.lie > 0.5 || Math.abs(p.y - player.y) > 1.2) continue; const d = Math.hypot(p.x - player.x, p.z - player.z); if (d > bd) continue;
+    const back = Math.abs(angDiff(p.yaw, Math.atan2(player.x - p.x, player.z - p.z))) > 1.65;
+    if (!(RAID.alarm || p.angry > 0 || WANTED.level > 0) && (back || p.rg.radio > 0)) { bd = d; best = p; }
+  }
+  return best;
+}
+function rdTakedown(p) {
+  const fx = Math.sin(player.yaw = Math.atan2(p.x - player.x, p.z - player.z)), fz = Math.cos(player.yaw);
+  p.dead = true; p.deadT = 0; p.amp = 0; p.aim = false; p.koed = true; p.x += fx * 0.2; p.z += fz * 0.2; player.punchT = 0.25; player.comboN = 1; thud(0.25); noiseBurst(0.08, 500, 0.12); showHit();
+  RAID.kos++; SAVE.stats.kos = (SAVE.stats.kos || 0) + 1; for (const q of RAID.guards) if (q !== p && !q.dead && Math.hypot(q.x - p.x, q.z - p.z) < 3.5) { q.rg.sus = Math.max(q.rg.sus, 0.6); q.rg.inv = { x: p.x, z: p.z, t: 5 }; }
+  if (p.rg.chief) { RAID.master = true; rdSay('', 'You took the chief’s master key. Every lock opens faster.', 4); } else if (!RAID.told.ko) { RAID.told.ko = true; rdSay('', 'Knocked out. Hold E to hide the body before somebody finds it.', 3.5); }
+}
+function rdBodyNear() { for (const b of RAID.bodies) if (!b.gone && Math.hypot(b.x - player.x, b.z - player.z) < 1.7) return b; return null; }
+
+/* =====================================================================
+   Loot: what's there, the bag, and the trunk of a car
+   ===================================================================== */
+function rdItemsOut() {
+  const { D, h, P } = RAID, site = rdSite();
+  if (site) RAID.items = site.loot; // (their rings, doors and glass belong to the building: 14-interiors.js)
+  else RAID.items = D.spots.map((s, k) => { const it = Object.assign({ r: RD_REACH, prog: 0, done: false }, s); if (RD_LOOKS[s.look]) { const m = it.m = new THREE.Mesh(RD_LOOKS[s.look], VC_MAT); m.position.set(s.x, groundAt(s.x, s.z), s.z); m.rotation.y = (LOC[RAID.id] && LOC[RAID.id].yaw || 0) + k * 0.4; m.castShadow = true; scene.add(m); } return it; });
+  rdLootSum();
+}
+function rdLootSum() {
+  const L = RAID.items.filter(i => i.value); RAID.sum = L.reduce((s, i) => s + i.value, 0) || 1;
+  const it = L[RAID.P.sp % L.length], vip = RAID.P.tw === 'vip'; RAID.sp = { it, value: Math.round(RAID.h.pay * (vip ? 0.5 : 0.25) / 500) * 500, got: false };
+  RAID.main = (rdSite() && rdSite().vault) || L.reduce((a, b) => b.value > a.value ? b : a, L[0]);
+}
+const rdWeight = it => it.value ? 160 * it.value / RAID.sum : 0;
+const rdItemPos = it => it.pos ? it.pos() : it;
+function rdAvail() { const s = rdSite(); return s ? siteItems(s) : RAID.items.filter(i => !i.done && !(i.needs && !i.needs.done)); }
+function rdNearItem() {
+  if (RAID.stage !== 'job' || player.mode !== 'foot') return null; if (rdSite()) return nearestSiteItem();
+  let best = null, bd = 1e9; for (const it of rdAvail()) { const q = rdItemPos(it), d = Math.hypot(q.x - player.x, q.z - player.z); if (d < it.r && d < bd && Math.abs(player.y - groundAt(q.x, q.z)) < 2.5) { bd = d; best = it; } } return best;
+}
+const rdLocky = it => !!(it.gate || it.vault || it.lock || it.keypad || it.fx === 'drill' || it.fx === 'beep');
+function rdHoldK(it) { // how quickly you work
+  let k = RAID.alarm || RAID.P.a === 'loud' ? 1.7 : RAID.P.a === 'stealth' ? 0.8 : 1;
+  if (rdLocky(it)) { if (rdCrew('hacker')) k *= 2; if (RAID.P.s.includes('gear')) k *= 1.6; if (RAID.master) k *= 1.8; if (RAID.P.s.includes('keycard') && (it.gate || it.lock)) k *= 6; }
+  return k * coopHoldK(it);
+}
+function rdTake(it) {
+  it.done = true; if (it.m) it.m.visible = false;
+  if (rdSite()) finishSiteItem(it); else { siteFx(Object.assign({}, it, rdItemPos(it)), true); if (it.value) { HEIST.bag += it.value; toast('+' + fmtMoney(it.value) + ' in the bag · ' + fmtMoney(HEIST.bag) + ' so far', 2.5); blip(880, 0.08, 'triangle', 0.1); } }
+  RAID.bagW += rdWeight(it);
+  if (RAID.sp && it === RAID.sp.it && !RAID.sp.got) { RAID.sp.got = true; HEIST.bag += RAID.sp.value; RAID.bagW += 12; rdBanner('SPECIAL LOOT', HP_SPECIAL[RAID.id].toUpperCase(), 'Worth ' + fmtMoney(RAID.sp.value) + '. Don’t lose it.'); blip(1320, 0.3, 'triangle', 0.14); }
+  if (RAID.items.filter(i => i.value).every(i => i.done)) rdSay(rdVoice(), 'That’s everything. Time to go.', 4);
+}
+// a car you can put the bag in: anything with a trunk that's parked and empty
+function rdTrunkCar() {
+  if (player.mode !== 'foot') return null; let best = null, bd = 2.1;
+  for (const v of VEHICLES) { if (v.dead || v.driver || v.police || v.heist || !v.ai || v.ai.mode !== 'held' || v.st.bike || v.st.atv || v.st.jetski || v.kind === 'tank' || Math.abs(v.y - player.y) > 3) continue; const d = vehicleDist(v, player.x, player.z); if (d < bd) { bd = d; best = v; } }
+  return best;
+}
+function rdStash(v) {
+  let T = RAID.trunks.find(t => t.v === v); if (!T) { T = { v, val: 0, w: 0 }; RAID.trunks.push(T); if (v.ai) v.ai.keep = true; }
+  T.val += HEIST.bag; T.w += RAID.bagW; HEIST.bag = 0; RAID.bagW = 0; thud(0.3); blip(520, 0.12, 'triangle', 0.1);
+  toast(fmtMoney(T.val) + ' in the trunk. ' + (rdAvail().some(i => i.value) ? 'Go back for more, or get out of here.' : 'Get out of here.'), 3.5);
+}
+const rdHaul = () => HEIST.bag + RAID.trunks.reduce((s, t) => s + t.val, 0);
+
+/* =====================================================================
+   What E does, and what the panel says
+   ===================================================================== */
+function raidInteraction(px, pz, foot) {
+  if (!RAID.on || player.dead) return null; const { P, D } = RAID;
+  if (RAID.stage === 'go' && RAID.id === 'truck') { if (RAID.flag) return { key: 'E', main: 'Hold E to wave it over', sub: 'Stay alongside the truck', kind: 'scoreHold' }; return null; }
+  const tgt = rdTarget(); if (tgt) return { key: 'E', main: 'Take them down', sub: tgt.rg.chief ? 'The chief: carries the master key' : tgt.rg.radio ? 'Quick, before they call it in!' : 'Quietly, from behind', kind: 'scoreAct', act: () => { if (!tgt.dead) rdTakedown(tgt); } };
+  if (RAID.stage === 'job' && foot && D.door && !RAID.tp) {
+    const card = P.s.includes('keycard') || RAID.master, o = Math.hypot(D.door.out[0] - px, D.door.out[1] - pz) < 1.9, i = !o && Math.hypot(D.door.in[0] - px, D.door.in[1] - pz) < 1.5 && rdInside();
+    if ((o || i) && player.y - groundAt(px, pz) < 1.5) return { key: 'E', main: card ? (o ? 'Swipe the keycard' : 'Leave by the staff door') : 'Locked: staff only', sub: card ? 'The staff door' : 'A keycard opens it', kind: 'scoreAct', act: () => { if (card) rdDoor(o); else { blip(180, 0.2, 'square', 0.07); toast('You need a keycard. Get one as a setup job, or take the chief’s key.', 3); } } };
+  }
+  const it = rdNearItem();
+  if (it) {
+    if (it.note) return { key: 'E', main: 'Read the note', sub: it.name, kind: 'note', obj: it };
+    if (it.keypad && !rdCrew('hacker')) return { key: 'E', main: 'Hack the computer', sub: 'Needs the 4-digit code', kind: 'keypad', obj: it };
+    if (RAID.lockT > 0 && RAID.lockIt === it) return { key: 'E', main: 'Time lock: ' + Math.ceil(RAID.lockT) + ' s', sub: 'Keep out of sight until it opens', kind: 'scoreHold' };
+    const full = it.value && RAID.bagW > 0 && RAID.bagW + rdWeight(it) > rdCap() + 1;
+    return { key: 'E', main: full ? 'Your bag is full' : 'Hold E to ' + it.verb, sub: full ? 'Put it in a car’s trunk, then come back' : it.name + (it.value ? ' · ' + fmtMoney(it.value) : ''), kind: 'scoreHold' };
+  }
+  if (HEIST.bag > 0 && foot) { const v = rdTrunkCar(); if (v) return { key: 'E', main: 'Hold E to stash the bag', sub: 'In the trunk of the ' + vehName(v), kind: 'scoreHold' }; }
+  if (RAID.stage === 'job' && foot && rdBodyNear()) return { key: 'E', main: 'Hold E to hide the body', sub: 'So nobody finds it', kind: 'scoreHold' };
+  return null;
+}
+function rdDoor(into) { const d = RAID.D.door, q = into ? d.in : d.out; RAID.tp = { x: q[0], z: q[1], yaw: Math.atan2(into ? -d.face[0] : d.face[0], into ? -d.face[1] : d.face[1]), t: 0.26 }; blip(1250, 0.08, 'square', 0.08); setTimeout(() => blip(1650, 0.1, 'square', 0.08), 90); const f = $('hjFade'); f.style.transition = 'opacity .2s'; f.style.background = '#000'; f.style.opacity = 1; }
+
+/* =====================================================================
+   Every frame of a planned heist (from updateHeist, 80-missions.js)
+   ===================================================================== */
+function raidUpdate(dt) {
+  const R = RAID, p = player, rdt = Math.min(0.05, dt / (timeScale || 1)); R.total += dt; R.hold = 0;
+  if (R.slow > 0) { R.slow -= rdt; timeScale = R.slow > 0 ? 0.35 : CHEAT.slow ? 0.5 : 1; }
+  if (R.cine > 0) { R.cine -= rdt; document.body.classList.toggle('cine', R.cine > 0); }
+  if (R.bars > 0) { R.bars -= rdt; $('hjBars').classList.toggle('on', R.bars > 0); }
+  const hp = p.hp + p.armor; if (hp < R.hpWas - 0.01) R.dmg += R.hpWas - hp; R.hpWas = hp;
+  if (R.tp && (R.tp.t -= rdt) <= 0) { const q = R.tp; R.tp = null; Object.assign(p, { x: q.x, z: q.z, y: groundAt(q.x, q.z), vx: 0, vy: 0, vz: 0, yaw: q.yaw, camYaw: q.yaw, grounded: true }); snapCam = true; $('hjFade').style.opacity = 0; }
+  for (const g of R.guards) { if (g.dead && PEDS.includes(g)) g.deadT = Math.min(g.deadT, 2); if (g.dead && !g.rg.body && !(g.fly > 0)) { g.rg.body = true; if (!g.koed) { R.kills++; if (g.rg.chief && !R.master) { R.master = true; rdSay('', 'The chief dropped a master key. Every lock opens faster.', 4); } } R.bodies.push({ p: g, x: g.x, z: g.z, found: false, gone: false }); if (!R.alarm && !g.koed) raidNoise(g.x, g.z, 9); } }
+  for (const t of R.trunks) if (t.val && (t.v.dead || !VEHICLES.includes(t.v))) { toast('The car’s gone, and ' + fmtMoney(t.val) + ' with it.', 4); t.val = 0; }
+  if (R.stage === 'go') rdGo(dt); else if (R.stage === 'job') rdJob(dt, rdt); else if (R.stage === 'out') rdOut(dt);
+  if (R.on) { rdSwap(); rdDraw(dt); rdHud(); }
+}
+function rdGo(dt) {
+  const { h, P, E } = RAID, p = player, wanted = WANTED.level > 0; RD_ENTR.visible = false;
+  if (RAID.id === 'truck') { rdTruckGo(dt); return; }
+  const d = Math.hypot(E.at[0] - p.x, E.at[1] - p.z), L = h.where();
+  setGPSq(E.at[0], E.at[1], E.name); RD_ENTR.visible = true; RD_ENTR.position.set(E.at[0], groundAt(E.at[0], E.at[1]), E.at[1]); RD_ENTR.scale.set(1.6, 30, 1.6);
+  heistObjective('HEIST · ' + HP_APPR[P.a].name.toUpperCase(), wanted ? 'Lose the police first' : 'Get to ' + L.name, wanted ? 'You can’t start with them behind you' : 'Way in: ' + E.name.toLowerCase() + ' · ' + Math.round(d) + ' m');
+  if (!wanted && rdDist(p.x, p.z) < RAID.r + 48) rdArrive();
+}
+function rdArrive() {
+  const { h, P, D } = RAID; RAID.stage = 'job'; RAID.t = 0; HEIST.stage = 'inside';
+  rdGuardsOut(); if (!D.truck) rdItemsOut();
+  if (P.tw !== 'power') RAID.cams = D.cams.slice(0, RD_CAMV.length).map(c => ({ x: c[0], y: groundAt(c[0], c[2]) + c[1], z: c[2], yaw: c[3], sus: 0, a: c[3], len: 9, tick: Math.random() * 0.1 }));
+  const tip = P.a === 'stealth' ? 'Stay out of the lit patches. Come up behind a guard and press E.' : P.a === 'disguise' ? 'Walk, don’t run. Keep your gun away, and don’t let anyone watch you work.' : 'The first shot starts the clock. Make it count.';
+  rdBanner('IN POSITION', h.name.toUpperCase(), tip); rdBars(2.4);
+  setTimeout(() => { if (RAID.on && RAID.stage === 'job' && P.s.includes('photo')) rdSay(rdVoice(), HP_TWIST[P.tw][0] + ': ' + HP_TWIST[P.tw][1], 5); }, 3600);
+}
+function rdCams(dt) {
+  const off = RAID.alarm || RAID.loopT > 0, q = player, dis = rdDisguised();
+  RAID.cams.forEach((c, k) => {
+    c.a = c.yaw + Math.sin(RAID.t * 0.55 + k * 1.7) * 0.7; c.tick -= dt; if (c.tick > 0) return; const step = 0.12 - Math.min(0, c.tick); c.tick = 0.12;
+    const gy = groundAt(c.x, c.z), hit = raycastStatic(c.x + Math.sin(c.a) * 0.5, gy + 1.2, c.z + Math.cos(c.a) * 0.5, Math.sin(c.a), 0, Math.cos(c.a), 11); c.len = hit ? hit.t + 0.5 : 11;
+    if (off) { c.sus = 0; return; }
+    const dx = q.x - c.x, dz = q.z - c.z, d = Math.hypot(dx, dz), see = !q.dead && !ADM.invis && q.mode === 'foot' && d < 11 && Math.abs(q.y - gy) < 3 && Math.abs(angDiff(c.a, Math.atan2(dx, dz))) < RD_CAM && hasLOS(c.x + dx / (d || 1) * 0.5, c.y - 0.3, c.z + dz / (d || 1) * 0.5, q.x, q.y + 1.2, q.z);
+    const act = dis ? (rdArmed() ? 1.2 : 0) + (RAID.hold > 0 ? 0.8 : 0) + (RAID.bagW > 0 ? 0.35 : 0) : 1;
+    c.sus = see && act ? Math.min(1, c.sus + step * act * (0.42 + 0.4 * (1 - d / 11))) : Math.max(0, c.sus - step * 0.35); c.see = see && act > 0;
+    if (c.sus >= 1) raidAlarm('A camera caught you.');
+  });
+}
+function rdJob(dt, rdt) {
+  const R = RAID, { h, P } = R, p = player, site = rdSite(), inside = rdInside(), foot = p.mode === 'foot'; R.t += dt; HEIST.t += dt;
+  if (R.stopT > 0) { rdTruckSettle(dt); return; }
+  if (R.D.truck && HEIST.truck) R.c = [HEIST.truck.x, HEIST.truck.z];
+  if (WANTED.level > 0 && !R.alarm) raidAlarm('The police followed you in.');
+  rdPolice(dt); rdCams(dt); RD_ENTR.visible = !inside && !R.wasInside && !!R.E && Math.hypot(R.E.at[0] - p.x, R.E.at[1] - p.z) > 5; if (RD_ENTR.visible) RD_ENTR.position.y = groundAt(R.E.at[0], R.E.at[1]);
+  if (inside && !R.wasInside) { R.wasInside = HEIST.wasInside = true; if (rdCrew('hacker') && R.cams.length && !R.alarm) { R.loopT = 45; rdSay('Vega', 'I’ve looped the cameras. You’ve got 45 seconds.', 4); } }
+  if (R.loopT > 0) { R.loopT -= dt; if (R.loopT <= 0 && !R.alarm) rdSay('Vega', 'The cameras are live again. Watch yourself.', 3.5); }
+  if (R.idT > 0) { R.idT -= dt; if (R.idT <= 0) { R.idT = -1; rdSay('', 'The guards are checking your story. Hurry!', 3.5); } }
+  // reinforcements once the alarm goes, and the bell itself
+  if (R.alarm) {
+    if (R.waveT > 0 && (R.waveT -= dt) <= 0) { const e = (R.D.entr[0].at || R.c), n = P.a === 'loud' ? 3 : 2; let made = 0; for (let k = 0; k < n; k++) { const x = e[0] + (k - 1) * 1.6, z = e[1] + (R.D.truck ? 9 : 0); if (rdGuardAdd({ w: R.D.mob ? 'rifle' : 'smg', pts: [[x, z]] }, 20 + k)) made++; } for (const g of R.guards) if (!g.dead) g.angry = 600; if (made) rdSay(rdVoice(), 'More guards coming in the front!', 3); }
+    R.beepT -= rdt; if (R.beepT <= 0) { R.beepT = 0.62; const v = clamp(1 - rdDist(p.x, p.z) / 110, 0, 1); if (v > 0) blip(R.beep ? 920 : 690, 0.28, 'square', 0.035 * v); R.beep = !R.beep; }
+  }
+  // working on something: hold E
+  const it = R.near = rdNearItem(), hold = foot && !p.dead && holdingE() && !rdTarget() && !R.tp, avail = rdAvail();
+  if (site) for (const s of siteAll(site)) s.ring.visible = avail.includes(s);
+  const full = it && it.value && R.bagW > 0 && R.bagW + rdWeight(it) > rdCap() + 1;
+  let bar, main = '', sub = '';
+  if (R.lockT > 0) { R.lockT -= dt; if (R.lockT <= 0) { const l = R.lockIt; R.lockIt = null; R.waited = true; rdTake(l); } }
+  if (it && !it.note && !(it.keypad && !rdCrew('hacker')) && it !== R.lockIt) {
+    const need = it.keypad ? 3 : it.hold; bar = (it.prog || 0) / need;
+    if (hold && !full) {
+      R.hold = 1; it.prog = (it.prog || 0) + dt * rdHoldK(it); siteFx(Object.assign({}, it, rdItemPos(it)), false);
+      if (!R.alarm && P.a !== 'stealth' && (R.stuffT -= dt) <= 0) { R.stuffT = 1.5; const q = rdItemPos(it); if (it.fx === 'drill' || it.fx === 'glass') raidNoise(q.x, q.z, P.a === 'loud' ? 14 : 5); }
+      if (it.prog >= need) {
+        if (it.keypad) { keypadItem = it; keypadCode = HEIST.code; keypadInput('OK'); }
+        else if (P.tw === 'timer' && it === R.main && !R.waited) { it.prog = need; R.lockIt = it; R.lockT = 25; blip(700, 0.2, 'square', 0.09); rdSay(rdVoice(), 'It’s on a time lock. 25 seconds, then it opens.', 4); }
+        else rdTake(it);
+      }
+    }
+  } else if (foot && HEIST.bag > 0 && !it) {
+    const v = rdTrunkCar(); if (v) { bar = R.stash || 0; if (hold) { R.stash = (R.stash || 0) + dt / 0.9; if (R.stash >= 1) { R.stash = 0; rdStash(v); } } else R.stash = 0; }
+  }
+  if (!it && foot && !(HEIST.bag > 0 && rdTrunkCar())) { const b = rdBodyNear(); if (b) { bar = R.hide || 0; if (hold) { R.hide = (R.hide || 0) + dt / 1.2; if (R.hide >= 1) { R.hide = 0; b.gone = b.found = true; if (PEDS.includes(b.p)) removePed(b.p); toast('Hidden. Nobody will find them there.', 2); } } else R.hide = 0; } }
+  // the panel
+  const L = R.items.filter(i => i.value), got = L.filter(i => i.done).length, haul = rdHaul();
+  if (R.lockT > 0) { main = 'Time lock: ' + Math.ceil(R.lockT) + ' s'; bar = 1 - R.lockT / 25; }
+  else if (it) main = full ? 'Bag full: stash it in a car' : it.note ? it.name + ': press E to read it' : it.keypad && !rdCrew('hacker') ? it.name + ': press E to hack it' : it.name + ': hold E to ' + it.verb;
+  else if (site && !inside && !R.wasInside) main = 'Get inside: ' + R.E.name.toLowerCase();
+  else if (R.id === 'casino' && avail.some(i => i.note || i.keypad || i.vault)) main = casinoStep();
+  else if (site && site.gate && !site.gate.done && !R.P.s.includes('keycard') && R.P.e === 'front' && !site.vault.done) main = 'Get past the security gate and open the vault';
+  else if (site && site.vault && !site.vault.done) main = 'Open the vault';
+  else main = got === L.length ? 'Get out with the loot' : haul ? 'Grab more, or get out' : 'Find the loot (green rings)';
+  sub = 'Loot ' + got + '/' + L.length + ' · ' + fmtMoney(haul) + (R.trunks.some(t => t.val) ? ' (' + fmtMoney(R.trunks.reduce((s, t) => s + t.val, 0)) + ' in the car)' : '') + (R.id === 'casino' ? ' · Code: ' + (CASINO.note.done ? HEIST.code : '????') : '');
+  heistObjective('HEIST · ' + (R.alarm ? 'ALARM' : HP_APPR[P.a].name.toUpperCase()), main, sub, bar);
+  if (!inside && !R.wasInside && R.E && site) setGPSq(R.E.at[0], R.E.at[1], R.E.name); else if (!site && avail.length && !it) { const q = rdItemPos(avail[0]); setGPSq(q.x, q.z, avail[0].name); } else if (haul && !inside && RAID.car && !RAID.car.dead && p.veh !== RAID.car) setGPSq(RAID.car.x, RAID.car.z, 'Getaway'); else clearGPS();
+  // Dash brings the car round when you come out with the loot
+  if (rdCrew('driver') && HEIST.bag > 0 && !inside && !R.told.car && foot && (rdDist(p.x, p.z) < R.r + 14)) { const v = R.car || rdMyCar(); if (v && !v.st.boat) { const k = hpKerb(p.x, p.z, 70); if (k && Math.hypot(v.x - p.x, v.z - p.z) > 26) { v.x = k.x; v.z = k.z; v.yaw = k.yaw; v.y = v.gLast = groundAt(k.x, k.z); parkVehicle(v); v.ai.keep = true; rdSay('Dash', 'I’m right outside, engine running!', 3.5); } R.told.car = true; } }
+  if (haul > 0 && (rdDist(p.x, p.z) > R.r + 40 || (p.mode === 'heli' && p.y - groundAt(p.x, p.z) > 22))) rdLeave();
+  else if (R.D.truck && !HEIST.truck) raidFail('The truck’s gone');
+}
+const rdMyCar = () => VEHICLES.filter(v => !v.dead && !v.driver && (v.personal || v.owned) && !v.st.boat && v.ai && v.ai.mode === 'held').sort((a, b) => rdDist(a.x, a.z) - rdDist(b.x, b.z))[0];
+
+/* ---------- The armored truck: tail it, wave it down, or stop it the hard way ---------- */
+function rdTruckGo(dt) {
+  const R = RAID, v = HEIST.truck, p = player, a = R.P.a; R.flag = false;
+  if (!v || !VEHICLES.includes(v)) { raidFail('The truck got away'); return; }
+  const d = Math.hypot(v.x - p.x, v.z - p.z), hurt = v.hp < R.thp - 1; R.thp = v.hp; setGPSq(v.x, v.z, 'Armored truck'); GPS.t = Math.min(GPS.t, 0.5);
+  if (d > 900) { raidFail('The truck got away'); return; }
+  let main = 'Stop the armored truck', sub = 'Truck armor ' + Math.max(0, Math.round((v.hp / v.maxHp - 0.35) / 0.65 * 100)) + '%', bar;
+  if (a !== 'loud' && !R.blown) {
+    if (hurt) { R.blown = true; rdSay(rdVoice(), 'They know! Forget quiet, stop that truck!', 4); }
+    else if (a === 'stealth') {
+      main = 'Tail the truck to its stop'; const good = d > 18 && d < 95; if (good) R.tail += dt; R.tsus = clamp(R.tsus + (d < 15 ? 0.4 : -0.1) * dt, 0, 1); bar = R.tail / 40; sub = d > 95 ? 'Get closer · ' + Math.round(d) + ' m' : d < 18 ? 'Too close! Drop back' : 'Good. Keep your distance · ' + Math.round(d) + ' m';
+      if (R.tsus >= 1) { R.blown = true; rdSay(rdVoice(), 'They’ve noticed you. Now stop that truck!', 4); } else if (R.tail >= 40) { rdTruckStop('quiet'); return; }
+    } else { main = 'Pull up beside the truck and wave it over'; sub = Math.round(d) + ' m away'; if (d < 13 && p.mode === 'car') { R.flag = true; sub = 'Hold E to wave it over'; if (holdingE()) R.tail += dt; bar = R.tail / 1.6; if (Math.random() < dt * 3 && holdingE()) hornSound(p.x, p.z, 'police'); if (R.tail >= 1.6) { rdTruckStop('flag'); return; } } }
+  }
+  if ((v.hp < v.maxHp * 0.35 || v.dead) && R.stage === 'go') { R.blown = true; rdTruckStop('loud'); return; }
+  heistObjective('HEIST · ' + HP_APPR[R.blown ? 'loud' : a].name.toUpperCase(), main, sub, bar); R.eye = R.tsus;
+}
+function rdTruckStop(how) {
+  const R = RAID, v = HEIST.truck; if (v.kin) toDynamic(v, 'heist'); if (v.ai) v.ai.mode = 'heist'; R.stage = 'job'; R.t = 0; R.how = how; R.stopT = 6; HEIST.stage = 'inside'; R.r = 12; R.flag = false; R.c = [v.x, v.z];
+  rdSay(rdVoice(), how === 'quiet' ? 'It’s pulling over for a break. Leave your car and creep up on it.' : how === 'flag' ? 'They bought it. Get out and “inspect” the back.' : 'It’s stalled! Get the bags from the back.', 4.5);
+}
+function rdTruckSettle(dt) { // rolling to a stop: then the crew climbs out
+  const R = RAID, v = HEIST.truck; R.stopT -= dt; R.c = [v.x, v.z]; heistObjective('HEIST · STAGE 2', 'The truck is pulling over', 'Get ready'); if (!(R.stopT <= 0 || v.dead || vspeed(v) < 0.8)) return; R.stopT = 0; v.vx = v.vz = 0;
+  const loc = (lx, lz) => [v.x + Math.cos(v.yaw) * lx + Math.sin(v.yaw) * lz, v.z - Math.sin(v.yaw) * lx + Math.cos(v.yaw) * lz], back = v.halfL + 1.3, w = v.halfW;
+  const front = R.how === 'flag', rt = front ? [[loc(-w - 1, v.halfL + 2.4), loc(-w - 1.4, v.halfL + 0.6)], [loc(w + 1, v.halfL + 2.4), loc(w + 1.4, v.halfL + 0.6)]] : [[loc(-w - 1.6, v.halfL + 2), loc(-w - 1.8, -v.halfL - 3.5), loc(-w - 1.8, 0)], [loc(w + 1.8, v.halfL + 2), loc(w + 5, -1), loc(w + 1.8, 0)]];
+  if (R.P.tw === 'shift') rt.push([loc(0, v.halfL + 5), loc(4, v.halfL + 3)]);
+  rt.forEach((pts, k) => rdGuardAdd({ w: 'rifle', pts }, k)); if (R.P.tw === 'chief' && R.guards[0]) { R.guards[0].rg.chief = true; R.guards[0].hp = 110; }
+  const pos = () => { const t = HEIST.truck || v; return { x: t.x - Math.sin(t.yaw) * back, z: t.z - Math.cos(t.yaw) * back }; }, k = v.dead ? 0.6 : 1, lock = { name: 'Back doors', verb: 'open the back doors', hold: 5, fx: 'drill', lock: true, r: 2.6, pos, prog: 0, done: v.dead };
+  R.items = [lock, { name: 'Cash bags', verb: 'grab the cash bags', hold: 3, value: 21000 * k, fx: 'cash', r: 2.6, pos, needs: lock, prog: 0, done: false }, { name: 'Strongbox', verb: 'carry off the strongbox', hold: 3, value: 14000 * k, fx: 'cash', r: 2.6, pos, needs: lock, prog: 0, done: false }]; rdLootSum();
+  if (R.how === 'loud' || R.blown) raidAlarm(v.dead ? 'The truck blew open.' : 'The truck’s crew hit the panic button.'); else if (front) R.idT = 40;
+}
+function raidTruckBlown() { if (RAID.stage === 'go') { RAID.blown = true; rdTruckStop('loud'); } } // (from heistTruckDestroyed)
+
+/* =====================================================================
+   The getaway
+   ===================================================================== */
+function rdLeave() {
+  const R = RAID, haul = rdHaul(); R.stage = 'out'; R.outT = 0; HEIST.stage = 'escape'; HEIST.lockWanted = false; RD_ENTR.visible = false; const site = rdSite(); if (site) for (const it of siteAll(site)) it.ring.visible = false;
+  if (R.alarm) R.copT = Math.min(R.copT, 3); else R.discT = 26 + (R.P.s.includes('line') ? 20 : 0) + (rdCrew('lookout') ? 10 : 0);
+  R.drop = rdDropPick(null);
+  const heli = player.mode === 'heli', boat = player.mode === 'car' && player.veh && player.veh.st.boat, E = ['none'];
+  if (!heli && !boat) E.push('ambush', 'ambush', 'watch', 'block'); else E.push('watch'); if (R.alarm && R.D.diff > 1) E.push('chopper'); if (R.alarm) E.push('block');
+  R.evt = mpick(E); R.evtT = mrr(9, 16);
+  rdBars(3); rdSlowmo(0.5);
+  rdBanner('GOT ' + fmtMoney(haul), R.alarm ? 'NOW GET AWAY' : 'CLEAN EXIT', R.alarm ? 'Lose the police, then bring the loot to ' + R.drop.name + '.' : 'Nobody knows yet. Get to ' + R.drop.name + ' before they find out.');
+}
+function rdDropPick(not) {
+  const boat = player.mode === 'car' && player.veh && player.veh.st.boat; if (boat && MARINA.delivery) return { x: MARINA.delivery.x, z: MARINA.delivery.z, name: 'Coral Marina', r: 20 };
+  const L = LOC.safehouses.map(s => ({ x: s.mx, z: s.mz, name: s.name, r: 8 })); L.push({ x: HQ.doorX, z: HQ.doorZ, name: 'the crew’s hideout', r: 13 });
+  const O = L.filter(q => !not || q.name !== not.name).map(q => Object.assign(q, { d: Math.hypot(q.x - RAID.c[0], q.z - RAID.c[1]) })).sort((a, b) => a.d - b.d);
+  return O.find(q => q.d > 380) || O[O.length - 1];
+}
+function rdOut(dt) {
+  const R = RAID, p = player, q = R.drop; R.outT += dt; HEIST.t += dt; rdPolice(dt);
+  if (!R.alarm && R.discT > 0 && (R.discT -= dt) <= 0) { R.found = true; setWantedAtLeast(clamp(R.h.wanted - 2, 2, 3)); toast('They’ve found out! The police are looking for you.', 3.5); }
+  if (R.evt && (R.evtT -= dt) <= 0) rdEvent();
+  // rivals waiting at the drop-off
+  const d = Math.hypot(q.x - p.x, q.z - p.z);
+  if (R.ambush && d < 95 && !R.rivals.length) { for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + 0.6, c = spawnCop(q.x + Math.cos(a) * 9, q.z + Math.sin(a) * 9, k ? 'smg' : 'pistol', null); if (c) { c.o = makeOutfit('civ', 'city'); humanColors(c); c.rv = true; c.angry = 600; c.keep = 8; c.hp = 55; R.rivals.push(c); } } toast('Rivals at the drop-off! They want your loot.', 3.5); }
+  const foes = R.rivals.filter(c => !c.dead && PEDS.includes(c)).length, wanted = WANTED.level, heli = p.mode === 'heli';
+  let main = 'Bring the loot to ' + q.name, sub = Math.round(d) + ' m';
+  if (wanted) { main = 'Lose the police (' + '★'.repeat(wanted) + ')'; sub = R.hid && !R.hidUsed && !R.hid.dead ? 'Your backup car is ' + Math.round(Math.hypot(R.hid.x - p.x, R.hid.z - p.z)) + ' m away (B on the map)' : 'Get out of sight, or into a hideout (H)'; if (R.hid && !R.hidUsed && !R.hid.dead) setGPSq(R.hid.x, R.hid.z, 'Backup car'); else clearGPS(); }
+  else { setGPSq(q.x, q.z, q.name); if (R.alarm && !R.cops) sub += ' · police any second'; else if (!R.alarm && R.discT > 0) sub += ' · they’ll find out in ' + Math.ceil(R.discT) + ' s'; if (foes && d < 95) { main = 'Take out the rivals'; sub = foes + ' left · or shake them off'; } if (heli && d < 60) sub = 'Land here'; }
+  const lost = R.trunks.filter(t => t.val && t.v !== p.veh && Math.hypot(t.v.x - p.x, t.v.z - p.z) > 60).reduce((s, t) => s + t.val, 0); if (lost && !wanted) sub += ' · ' + fmtMoney(lost) + ' is still in the other car';
+  heistObjective('HEIST · GETAWAY', main, sub);
+  if (rdDist(p.x, p.z) < R.r + 6 && !wanted && R.outT > 6 && rdAvail().some(i => i.value)) { R.stage = 'job'; HEIST.stage = 'inside'; return; } // back for more
+  // bags out of a trunk and into another car
+  if (p.mode === 'foot' && HEIST.bag > 0) { const v = rdTrunkCar(); if (v && holdingE()) { R.stash = (R.stash || 0) + dt / 0.9; if (R.stash >= 1) { R.stash = 0; rdStash(v); } } else R.stash = 0; }
+  if (!wanted && !foes && (d < q.r || (heli && d < 45 && PHELI.y - heliGround(PHELI.x, PHELI.z) < 4))) rdFinish();
+}
+function rdEvent() {
+  const R = RAID, k = R.evt; R.evt = ''; const v = rdVoice();
+  if (k === 'watch') { const was = R.drop; R.drop = rdDropPick(was); if (R.drop.name !== was.name) { rdSay(v, 'Change of plan. The police are watching ' + was.name + '. Go to ' + R.drop.name + '.', 5); blip(880, 0.15, 'square', 0.08); } }
+  else if (k === 'ambush') { R.ambush = true; rdSay(v, 'Word is another crew knows about this job. Be ready at the drop-off.', 5); }
+  else if (k === 'block') { if (R.alarm) { setWantedAtLeast(3); WANTED.roadblockT = 0; } else R.discT = Math.min(R.discT, 1); rdSay(v, 'They’re closing the roads. Get off the main streets!', 4); }
+  else if (k === 'chopper') { setWantedAtLeast(4); rdSay(v, 'Helicopter! Get under cover or switch cars.', 4); }
+}
+// the hidden second car: get in without being seen and the police lose you
+function rdSwap() {
+  const R = RAID, v = R.hid; if (!v || R.hidUsed || v.dead || player.veh !== v) return;
+  R.hidUsed = true; for (const t of R.trunks) if (t.val && t.v !== v && Math.hypot(t.v.x - v.x, t.v.z - v.z) < 26) { HEIST.bag += t.val; RAID.bagW += t.w; t.val = t.w = 0; toast('You moved the loot across.', 2); }
+  if (R.alarm) R.cops = true; R.discT = 0;
+  if (WANTED.level > 0) { if (!WANTED.seen) { clearWanted(false); rdBanner('CLEAN CAR', 'THEY’VE LOST YOU', 'Drive normally and get to the drop-off.'); } else { WANTED.level = Math.max(1, WANTED.level - 1); WANTED.heat = 0; hudDirty = true; toast('They saw you change cars, but you’ve bought some time.', 3.5); } }
+  else toast('Clean car. Nobody’s looking for this one.', 3);
+}
+
+/* =====================================================================
+   The pay-off
+   ===================================================================== */
+const RD_GRADES = [['S', 0.88, 1.2, '#ffd23f'], ['A', 0.72, 1.1, '#5fe07a'], ['B', 0.55, 1, '#58c7ff'], ['C', 0.38, 0.95, '#c8c8d8'], ['D', 0, 0.9, '#ff8a8a']];
+const RD_PAR = { jewelry: 150, container: 150, truck: 200, mansion: 170, bank: 240, casino: 330, plane: 180 };
+function rdFinish() {
+  const R = RAID, { h, P, id } = R, p = player, sum = R.sum + (R.sp ? R.sp.value : 0);
+  let loot = HEIST.bag, left = 0; for (const t of R.trunks) if (t.val) { if (t.v === p.veh || Math.hypot(t.v.x - p.x, t.v.z - p.z) < 26) loot += t.val; else left += t.val; }
+  if (loot <= 0) { if (!left) raidFail('You lost the loot'); else if (!R.told.other) { R.told.other = true; toast('The loot is in the other car. Go and get it.', 4); } return; }
+  const kept = P.a === 'loud' ? R.alarm : !R.alarm && !R.blown, mult = P.a === 'loud' ? HP_APPR.loud.mult : kept ? HP_APPR[P.a].mult : 1, par = RD_PAR[id], time = HEIST.t, frac = loot / sum;
+  const pts = 0.42 * Math.min(1, frac * 1.05) + (kept ? 0.28 : 0.08) + 0.15 * clamp(2 - time / par, 0, 1) + 0.15 * clamp(1 - R.dmg / 150, 0, 1), G = RD_GRADES.find(g => pts >= g[1]), cut = HP_CREW[P.c].cut;
+  const pay = Math.round(loot * mult * G[2] * (1 - cut) / 100) * 100, xp = Math.round(h.xp * (0.5 + 0.6 * Math.min(1, frac)) * G[2] * (P.a === 'loud' ? 1.1 : kept ? 1.35 : 1));
+  SAVE.stats.heists++; SAVE.heistCd[h.id] = Date.now() + 10 * 60000; const peak = WANTED.peak; clearWanted(false); SAVE.stats.maxWanted = Math.max(SAVE.stats.maxWanted || 0, peak);
+  const old = hpPlan(id), ord = 'SABCD', better = !old.b || ord.indexOf(G[0]) < ord.indexOf(old.b), n = (old.n || 0) + 1, b = better ? G[0] : old.b; SAVE.plans[id] = Object.assign(hpFresh(id), { b, n, a: P.a, tm: P.tm, c: P.c }); hpTidy(id);
+  const rows = [['Loot delivered', fmtMoney(loot)], ...(R.sp && R.sp.got ? [['Including ' + HP_SPECIAL[id], fmtMoney(R.sp.value)]] : []), ...(left ? [['Left behind in a car', fmtMoney(left)]] : []), [HP_APPR[P.a].name + (P.a === 'loud' || kept ? '' : ', but the alarm went'), '×' + mult], ['Time', fmtTime(time) + ' (par ' + fmtTime(par) + ')'], ['Guards', R.kos + ' knocked out · ' + R.kills + ' shot'], ['Damage taken', String(Math.round(R.dmg))], ['Rating ' + G[0], '×' + G[2]], ...(cut ? [[HP_CREW[P.c].name.split(',')[0] + '’s cut', '−' + Math.round(cut * 100) + '%']] : [])];
+  raidCleanup(true); award(pay, xp, h.name); writeSave();
+  $('srGrade').textContent = G[0]; $('srGrade').style.color = G[3]; $('srName').textContent = h.name; $('srList').innerHTML = rows.map(([a, c]) => '<div class="sr-row"><span>' + a + '</span><b>' + c + '</b></div>').join('');
+  $('srPay').textContent = fmtMoney(pay); $('srBest').textContent = 'Best rating: ' + b + ' · done ' + n + ' time' + (n > 1 ? 's' : '') + (better && n > 1 ? ' · NEW BEST' : ''); $('srAgain').textContent = 'Plan another';
+  $('scoreRes').hidden = false; $('scoreRes').dataset.h = 'raid:' + id; state = 'scoreRes'; audioQuiet(); if (document.exitPointerLock && MOUSE.locked) document.exitPointerLock();
+  blip(660, 0.3, 'triangle', 0.18); setTimeout(() => blip(990, 0.4, 'triangle', 0.18), 180); setTimeout(() => blip(1320, 0.5, 'triangle', 0.18), 360);
+}
+function raidFail(msg) { // (from heistFail too)
+  if (!RAID.on) return; const h = RAID.h; raidCleanup(false);
+  if (msg) rdBanner('HEIST FAILED', h.name.toUpperCase(), msg + '. Your plan still stands: open the board to try again.');
+}
+function raidCleanup(won) {
+  const R = RAID, p = player, site = rdSite(); R.on = false; R.stage = ''; timeScale = CHEAT.slow ? 0.5 : 1;
+  for (const g of [...R.guards, ...R.rivals]) { g.rg = null; if (PEDS.includes(g) && (won || g.koed || Math.hypot(g.x - p.x, g.z - p.z) > 60 || !(g.angry > 0))) removePed(g); else g.angry = Math.min(g.angry || 0, 20); }
+  for (const it of R.items) if (it.m) scene.remove(it.m); if (site) for (const it of siteAll(site)) it.ring.visible = false;
+  for (const v of R.cars) if (VEHICLES.includes(v)) { if (v.ai) v.ai.keep = false; if (v !== p.veh && Math.hypot(v.x - p.x, v.z - p.z) > 60) removeVehicle(v); }
+  for (const t of R.trunks) if (t.v.ai) t.v.ai.keep = false;
+  if (HEIST.truck) { HEIST.truck.heist = false; if (HEIST.truck.ai) HEIST.truck.ai.keep = false; }
+  for (const V of RD_VIS) V.f.visible = V.s.visible = false; for (const V of RD_CAMV) V.m.visible = V.f.visible = false; for (const m of RD_LOOT) m.visible = false; RD_GOLD.visible = RD_ENTR.visible = RD_BAG.visible = false;
+  Object.assign(R, { guards: [], rivals: [], items: [], cams: [], bodies: [], trunks: [], cars: [], bagW: 0, tp: null }); Object.assign(HEIST, { active: null, truck: null, lockWanted: false, guards: [], bag: 0, stage: '' });
+  $('hjFade').style.opacity = 0; $('hjBars').classList.remove('on'); document.body.classList.remove('cine'); R.cine = 0; $('hjHud').hidden = true; if (!$('keypad').hidden) closeKeypad(); clearGPS(); $('obj').hidden = true; hudDirty = true;
+}
+// after a job: the borrowed helicopter goes home once you're nowhere near it (from updateHeist)
+function raidIdle() { if (RAID.heliBack && !RAID.on && player.mode !== 'heli' && Math.hypot(PHELI.x - player.x, PHELI.z - player.z) > 150) { RAID.heliBack = false; resetHeli(); } }
+
+/* =====================================================================
+   Drawing: vision, marks, markers, the bag, and the meters on screen
+   ===================================================================== */
+function rdDraw(dt) {
+  const R = RAID, calm = R.stage === 'job' && !R.alarm && WANTED.level === 0; let k = 0; R.eye = R.stage === 'go' ? R.tsus : 0; R.eyeBad = false;
+  if (R.stage === 'job') for (const p of R.guards) {
+    const V = RD_VIS[k]; if (!V || p.dead || !PEDS.includes(p)) continue; k++; const g = p.rg, d = Math.hypot(p.x - player.x, p.z - player.z), on = calm && d < 45 && !(p.lie > 0.3);
+    V.f.visible = on; if (on) { V.f.position.set(p.x, p.y + RD_LIFT, p.z); V.f.rotation.set(rdTilt(p.x, p.y, p.z, p.yaw, g.len), p.yaw, 0); V.f.scale.set(g.len, 1, g.len); V.f.material = RD_MATS[g.radio || g.sus > 0.75 ? 2 : g.sus > 0.34 || g.inv ? 1 : 0]; R.eye = Math.max(R.eye, g.sus); if (g.radio) R.eyeBad = true; }
+    const mk = on && (g.radio ? '!' : g.sus > 0.34 || g.inv ? '?' : g.chief && (R.P.s.includes('photo') || d < 12) ? '★' : ''); V.s.visible = !!mk; if (mk) { V.s.material = RD_MARKS[mk]; V.s.position.set(p.x, p.y + 2.35, p.z); }
+  }
+  for (; k < RD_VIS.length; k++) RD_VIS[k].f.visible = RD_VIS[k].s.visible = false;
+  RD_CAMV.forEach((V, i) => { const c = R.cams[i]; V.m.visible = !!c && R.stage === 'job'; V.f.visible = V.m.visible && calm && !(R.loopT > 0); if (!c) return; V.m.position.set(c.x, c.y, c.z); V.m.rotation.set(0.35, c.a, 0); V.f.position.set(c.x, groundAt(c.x, c.z) + RD_LIFT, c.z); V.f.rotation.y = c.a; V.f.scale.set(c.len, 1, c.len); V.f.material = RD_MATS[c.sus > 0.6 ? 2 : c.sus > 0.05 ? 1 : 0]; if (calm) R.eye = Math.max(R.eye, c.sus); });
+  // loot out in the open, and the special piece if you know where it is
+  const site = rdSite(), A = R.stage === 'job' && !R.stopT ? rdAvail() : []; let n = 0;
+  if (!site) { const seen = new Set(); for (const it of A) { const q = rdItemPos(it), key = Math.round(q.x) + ',' + Math.round(q.z), m = RD_LOOT[n]; if (!m || seen.has(key)) continue; seen.add(key); n++; m.visible = true; m.position.set(q.x, groundAt(q.x, q.z) + 0.1, q.z); m.scale.setScalar(it.m ? 1.6 : 1.2); m.rotation.y = R.t; } }
+  for (; n < RD_LOOT.length; n++) RD_LOOT[n].visible = false;
+  const s = R.sp, sq = s && !s.got && R.P.s.includes('photo') && A.includes(s.it) ? rdItemPos(s.it) : null; RD_GOLD.visible = !!sq; if (sq) { RD_GOLD.position.set(sq.x, groundAt(sq.x, sq.z) + 0.13, sq.z); RD_GOLD.rotation.y = -R.t; }
+  // the bag on your shoulder
+  const f = R.bagW / rdCap(), pr = PM.root; RD_BAG.visible = R.bagW > 0 && player.mode === 'foot' && pr.visible; if (RD_BAG.visible) { const y = player.yaw, b = 0.24 + f * 0.05; RD_BAG.position.set(player.x - Math.sin(y) * b, player.y + (player.slideT > 0 ? 0.55 : 1.12), player.z - Math.cos(y) * b); RD_BAG.rotation.set(0, y, 0.5); RD_BAG.scale.set(0.8 + f * 0.25, 0.75 + f * 0.45, 0.75 + f * 0.45); }
+}
+let rdHudKey = '';
+function rdHud() {
+  const R = RAID, calm = !R.alarm && WANTED.level === 0 && (R.stage === 'job' || (R.stage === 'go' && R.id === 'truck' && R.P.a === 'stealth' && !R.blown)), e = Math.round(R.eye * 50) * 2, w = Math.round(100 * Math.min(1, R.bagW / rdCap())), cops = R.alarm && !R.cops && R.stage === 'job' ? Math.max(0, Math.ceil(R.copT)) : -1, show = calm || w > 0 || cops >= 0;
+  const key = [calm, e, w, cops, show, R.eyeBad].join(); if (key === rdHudKey && !$('hjHud').hidden === show) return; rdHudKey = key;
+  $('hjHud').hidden = !show; $('hjEye').hidden = !calm; $('hjEyeBar').style.width = e + '%'; $('hjEye').className = e > 74 || R.eyeBad ? 'bad' : e > 33 ? 'mid' : ''; $('hjEyeT').textContent = R.eyeBad ? 'CALLING IT IN' : e > 74 ? 'ALMOST SEEN' : e > 33 ? 'SUSPICIOUS' : e > 2 ? 'NOTICED' : rdDisguised() ? 'BLENDING IN' : 'HIDDEN';
+  $('hjBag').hidden = !(w > 0); $('hjBagBar').style.width = w + '%'; $('hjBagT').textContent = w >= 99 ? 'BAG FULL' : 'BAG ' + w + '%';
+  $('hjCops').hidden = cops < 0; if (cops >= 0) $('hjCops').textContent = 'POLICE IN ' + cops + ' s';
+}
+// the wire-cutting game (84-heistplan.js)
+function hjHud(on, o) { const w = $('hjWire'); if (w.hidden === !on && !on) return; w.hidden = !on; if (on) { $('hjZone').style.left = (o.zone - 0.11) * 100 + '%'; $('hjNeedle').style.left = o.needle * 100 + '%'; } }
+function raidMinimap(g, toS, inR, edge) {
+  if (!RAID.on) return; const R = RAID, known = R.P.s.includes('photo') || rdCrew('lookout') || R.alarm;
+  if (R.stage === 'job') { for (const p of R.guards) { if (p.dead || !known) continue; const [x, y] = toS(p.x, p.z); if (inR(x, y)) mmIcon(g, x, y, p.rg && p.rg.chief ? '#ffd23f' : '#ff9a2e', 'sq', 3); } if (known && !R.alarm) for (const c of R.cams) { const [x, y] = toS(c.x, c.z); if (inR(x, y)) mmIcon(g, x, y, R.loopT > 0 ? '#8a8fa8' : '#ff5a6e', 'di', 3); } }
+  if (R.car && !R.car.dead && player.veh !== R.car) { const [x, y] = edge(toS(R.car.x, R.car.z)); mmIcon(g, x, y, '#58c7ff', 'sq', 5, 'G'); } if (R.P.g === 'heli' && player.mode !== 'heli') { const [x, y] = edge(toS(PHELI.x, PHELI.z)); mmIcon(g, x, y, '#58c7ff', 'sq', 5, 'G'); }
+  if (R.hid && !R.hid.dead && !R.hidUsed) { const [x, y] = edge(toS(R.hid.x, R.hid.z)); mmIcon(g, x, y, '#c08cff', 'sq', 5, 'B'); }
+  for (const t of R.trunks) if (t.val && t.v !== player.veh && t.v !== R.car) { const [x, y] = edge(toS(t.v.x, t.v.z)); mmIcon(g, x, y, '#5fe07a', 'c', 4.5, '$'); }
+  for (const c of R.rivals) if (!c.dead) { const [x, y] = toS(c.x, c.z); if (inR(x, y)) mmIcon(g, x, y, '#ff3b4e', 'di', 3.5); }
+}
 
 /* ---- 85-net.js ---- */
 /* =====================================================================
@@ -18453,7 +19567,7 @@ function onPress(code) {
   else if (code === 'KeyY') { if (!partyKey()) raceKey(); }
   else if (code === 'KeyV' && player.mode === 'foot') openInv(); // your bag of stolen goods (39-steal.js) // yes to a party invite (85-party.js); else join a player race you're invited to, or start the one you host (85-race.js)
   else if (code === 'KeyQ' && NRACE.role && !run && !SC.h && !OPS.active && !CAMP.lvl) raceQuit();
-  else if (code === 'KeyQ') { if (SC.h) scoreFail('You called it off'); else if (run) endChallenge(false, 'You quit the challenge'); else if (OPS.active) opsEnd(false, 'You called off the mission'); else if (CAMP.lvl) campEnd(false, 'You called it off.'); else if (HEIST.active && HEIST.stage === 'goto') heistFail('You called it off'); }
+  else if (code === 'KeyQ') { if (SC.h) scoreFail('You called it off'); else if (RAID.on) { if (RAID.stage === 'go' || performance.now() - RAID.q < 3000) raidFail('You called it off'); else { RAID.q = performance.now(); toast('Press Q again to walk away from the job.', 3); } } else if (run) endChallenge(false, 'You quit the challenge'); else if (OPS.active) opsEnd(false, 'You called off the mission'); else if (CAMP.lvl) campEnd(false, 'You called it off.'); else if (HEIST.active && HEIST.stage === 'goto') heistFail('You called it off'); }
   else if (/^Digit[1-9]$/.test(code)) { const w = WEAPONS[+code.slice(5) - 1]; if (w && ownedWeapon(w.id)) equipWeapon(w.id); }
 }
 
@@ -18465,7 +19579,9 @@ function onPressMap() { state = 'map'; $('bigmap').hidden = false; drawBigMap();
 function findInteraction() {
   const px = player.x, pz = player.z, foot = player.mode === 'foot';
   if (player.ride) return rideInteraction();
-  if (HEIST.active && HEIST.active.site) { const it = nearestSiteItem(); if (it) return it.note ? { key: 'E', main: 'Read the note', sub: it.name, kind: 'note', obj: it } : it.keypad ? { key: 'E', main: 'Hack the computer', sub: 'Needs the 4-digit code', kind: 'keypad', obj: it } : { key: 'E', main: 'Hold E to ' + it.verb, sub: it.name + (it.value ? ' · ' + fmtMoney(it.value) : ''), kind: 'loot' }; }
+  if (RAID.on) { const r = raidInteraction(px, pz, foot); if (r) return r; } // a planned heist (84-raid.js)
+  else { const s = hpInteraction(px, pz, foot); if (s) return s; } // a setup job, or the planning board (84-heistplan.js)
+  if (HEIST.active && HEIST.active.site && !RAID.on) { const it = nearestSiteItem(); if (it) return it.note ? { key: 'E', main: 'Read the note', sub: it.name, kind: 'note', obj: it } : it.keypad ? { key: 'E', main: 'Hack the computer', sub: 'Needs the 4-digit code', kind: 'keypad', obj: it } : { key: 'E', main: 'Hold E to ' + it.verb, sub: it.name + (it.value ? ' · ' + fmtMoney(it.value) : ''), kind: 'loot' }; }
   { const sp = scoreInteraction(px, pz, foot); if (sp) return sp; }
   { const est = estateInteraction(px, pz, foot); if (est) return est; }
   if (planeNear()) return { key: 'F', main: 'Fly your ' + PPLANE.type.name, sub: 'Mouse steers · W throttle · S slows', kind: 'planeBoard' };
@@ -18486,7 +19602,7 @@ function findInteraction() {
   }
   { const st = stadiumInteraction(px, pz, foot); if (st) return st; } // the race stadium (99-lots-stadium.js)
   for (const b of BASES) if (Math.hypot(b.mx - px, b.mz - pz) < (foot ? 4 : 7) && player.mode !== 'plane') return { key: 'E', main: 'Open the mission board', sub: b.name + (OPS.active ? ' · finish your mission first' : ''), kind: 'ops', obj: b };
-  for (const s of LOC.safehouses) if (Math.hypot(s.mx - px, s.mz - pz) < (foot ? 4 : 7) && !HEIST.active && !SC.h && !OPS.active && !CAMP.lvl) return { key: 'E', main: 'Open the heist board', sub: s.name, kind: 'board', obj: s };
+  for (const s of LOC.safehouses) if (Math.hypot(s.mx - px, s.mz - pz) < (foot ? 4 : 7) && !HEIST.active && !SC.h && !OPS.active && !CAMP.lvl) return { key: 'E', main: 'Open the planning board', sub: 'Heists and big scores · ' + s.name, kind: 'board', obj: s };
   if (!run && !HEIST.active) { const ch = nearestChallenge(); if (ch && ch.rally) return { key: 'E', main: 'Start the Sandsea Rally', sub: 'Skydive in, find the buggy in the cave, race to the broken bridge · ' + fmtMoney(ch.reward.c) + (SAVE.best.rally_sand ? ' · Best ' + fmtTime(SAVE.best.rally_sand) : ''), kind: 'challenge', obj: ch }; if (ch) return { key: 'E', main: (ch.type === 'air' ? (player.mode === 'plane' ? 'Start ' : 'Fly a plane here to start ') : player.veh ? 'Start ' : 'Get a car to start ') + ch.name, sub: CH_LABEL[ch.type] + ' · ' + (ch.type === 'drift' ? 'Score ' + fmtNum(ch.target) + ' in ' + ch.time + 's' : ch.type === 'gp' ? GP_LAPS + ' laps vs 5 rivals, top 3 wins, 1st for gold' : ch.type === 'drag' ? 'Beat the rival over ' + DRAG_LEN + ' m' : 'Limit ' + fmtTime(ch.limit) + ', gold under ' + fmtTime(ch.gold)) + ' · ' + fmtMoney(ch.reward.c) + (SAVE.done[ch.id] ? ' (repeat: half)' : '') + (SAVE.best[ch.id] ? ' · Best ' + (ch.type === 'drift' ? fmtNum(SAVE.best[ch.id]) : fmtTime(SAVE.best[ch.id])) : ''), kind: 'challenge', obj: ch }; }
   { const hi = homeInteraction(px, pz, foot); if (hi) return hi; } // your garage, a house for sale (42-home.js)
   { const bi = bldInteraction(px, pz, foot); if (bi) return bi; } // a building's door (38-buildings.js)
@@ -18695,6 +19811,7 @@ function drawMinimap(t) {
   propMinimap(g, toS, edge, inR);
   sideJobMinimap(g, toS, inR, edge); // taxi fares waiting near you
   { const [x, y] = edge(toS(HANGAR.mx, HANGAR.mz)); mmIcon(g, x, y, '#58c7ff', 'sq', 5, 'P'); }
+  { const [x, y] = edge(toS(HQ.doorX, HQ.doorZ)); mmIcon(g, x, y, '#ffd23f', 'sq', 5, 'C'); } // the crew's hideout
   if (WANTED.level > 0) for (const h of HIDE.list) { const [x, y] = edge(toS(h.doorX, h.doorZ)); mmIcon(g, x, y, '#b26bff', 'sq', 5.5, 'H'); }
   if (personalCar && !personalCar.dead && player.veh !== personalCar) { const [x, y] = edge(toS(personalCar.x, personalCar.z)); mmIcon(g, x, y, '#ffffff', 'c', 3.5); }
   if (run && run.ch.cps && run.idx < run.ch.cps.length) { const c = run.ch.cps[run.idx]; const [x, y] = edge(toS(c.x, c.z)); g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 6 + Math.sin(t * 6) * 1.5, 0, TAU); g.stroke(); }
@@ -18704,8 +19821,9 @@ function drawMinimap(t) {
   for (const o of opsBlips()) { const [x, y] = edge(toS(o.x, o.z)); mmIcon(g, x, y, '#ff3b4e', 'di', 4); }
   for (const b of BASES) { const [x, y] = edge(toS(b.mx, b.mz)); mmIcon(g, x, y, '#9ccf4a', 'sq', 5, 'M'); }
   { const [x, y] = edge(toS(STADIUM.mx, STADIUM.mz)); mmIcon(g, x, y, '#ffffff', 'sq', 5, 'R'); }
-  for (const p of PEDS) { if (!p.cop || p.dead || p.soldier) continue; const [x, y] = toS(p.x, p.z); if (inR(x, y)) { g.fillStyle = blink ? '#3d6bff' : '#ff3b4e'; g.fillRect(x - 1.5, y - 1.5, 3, 3); } }
+  for (const p of PEDS) { if (!p.cop || p.dead || p.soldier || p.rg || p.rv) continue; const [x, y] = toS(p.x, p.z); if (inR(x, y)) { g.fillStyle = blink ? '#3d6bff' : '#ff3b4e'; g.fillRect(x - 1.5, y - 1.5, 3, 3); } }
   for (const h of HELIS) { if (h.dead) continue; const [x, y] = edge(toS(h.x, h.z)); mmIcon(g, x, y, blink ? '#ff3b4e' : '#3d6bff', 'di', 4.5); }
+  raidMinimap(g, toS, inR, edge); // a planned heist: guards, cameras, your cars (84-raid.js)
   for (const q of coopLookoutDots()) { const [x, y] = edge(toS(q.x, q.z)); mmIcon(g, x, y, '#ff9a2e', 'sq', 3); } // a co-op lookout sees the job's guards
   for (const r of NET.remotes.values()) { const [x, y] = edge(toS(r.x, r.z)), pty = partyHas(r.peer); mmIcon(g, x, y, pty ? PARTY_COLOR : r.st.color, pty ? 'di' : 'c', 5.5, (r.st.name[0] || '?').toUpperCase()); }
   g.restore();
@@ -18744,7 +19862,7 @@ function drawBigMap() {
   for (const o of opsBlips()) mmIcon(g, M(o.x), M(o.z), '#ff3b4e', 'di', 4);
   mmIcon(g, M(HANGAR.mx), M(HANGAR.mz), '#58c7ff', 'sq', 6.5, 'P'); g.fillStyle = '#fff'; g.font = '700 10px Overpass, sans-serif'; g.fillText('HANGAR', M(HANGAR.mx), M(HANGAR.mz) + 13);
   if (PPLANE.vis && PPLANE.vis.root.visible && player.mode !== 'plane' && Math.hypot(PPLANE.x - HANGAR.x, PPLANE.z - HANGAR.z) > 30) { mmIcon(g, M(PPLANE.x), M(PPLANE.z), '#ffffff', 'di', 5); g.fillText('YOUR PLANE', M(PPLANE.x), M(PPLANE.z) - 10); }
-  for (const h of HIDE.list) { const open = WANTED.level > 0; mmIcon(g, M(h.doorX), M(h.doorZ), open ? '#b26bff' : '#5d6077', 'sq', 6.5, 'H'); if (open) { g.fillStyle = '#e6d4ff'; g.font = '700 10px Overpass, sans-serif'; g.fillText(h.name.toUpperCase(), M(h.doorX), M(h.doorZ) + 13); } }
+  for (const h of HIDE.list) { if (h === HQ) { mmIcon(g, M(h.doorX), M(h.doorZ), '#ffd23f', 'sq', 7.5, 'C'); g.fillStyle = '#ffe9a0'; g.font = '700 10px Overpass, sans-serif'; g.fillText('CREW HIDEOUT', M(h.doorX), M(h.doorZ) + 15); continue; } const open = WANTED.level > 0; mmIcon(g, M(h.doorX), M(h.doorZ), open ? '#b26bff' : '#5d6077', 'sq', 6.5, 'H'); if (open) { g.fillStyle = '#e6d4ff'; g.font = '700 10px Overpass, sans-serif'; g.fillText(h.name.toUpperCase(), M(h.doorX), M(h.doorZ) + 13); } }
   for (const tg of [LOC.bank, LOC.jewelry]) { g.fillStyle = '#fff'; g.font = '700 10px Overpass, sans-serif'; g.fillText(tg === LOC.bank ? 'BANK' : 'JEWELER', M(tg.x), M(tg.z) + 12); }
   for (const [tg, label] of [[LOC.mansion, 'MANSION'], [LOC.plane, 'PLANE WRECK'], [LOC.container, 'CONTAINER'], [LOC.casino, 'CASINO']]) {
     g.fillStyle = '#c08cff'; g.beginPath(); g.arc(M(tg.x), M(tg.z), 4, 0, Math.PI * 2); g.fill();
@@ -18931,20 +20049,12 @@ $('shArmory').addEventListener('click', () => openArmory('guns'));
 /* =====================================================================
    Heist board, stats, screens
    ===================================================================== */
-function openBoard() {
-  state = 'board'; $('board').hidden = false; audioQuiet();
+function openBoard() { // the planning board (84-heistplan.js)
+  state = 'board'; $('board').hidden = false; $('board').classList.remove('detail'); audioQuiet();
   if (document.exitPointerLock && MOUSE.locked) document.exitPointerLock();
-  let h = scoreBoardHtml();
-  for (const hs of HEISTS) {
-    const lock = SAVE.level < hs.lvl, cd = heistCooldown(hs);
-    const status = lock ? '<span class="h-st" style="color:#ffb3bc">Unlocks at level ' + hs.lvl + '</span>' : cd ? '<span class="h-st" style="color:var(--ink-dim)">Lying low · ' + cd + ' min</span>' : '<span class="h-st" style="color:var(--heist)">Ready</span>';
-    h += '<button class="heist" data-heist="' + hs.id + '"' + (lock || cd ? ' disabled style="opacity:.6;cursor:not-allowed"' : '') + '><b>' + hs.name + '</b><span class="h-pay">' + (hs.site ? 'up to ' : '') + fmtMoney(hs.pay) + '</span><span class="h-d">' + hs.desc + '</span><span class="stars-sm">' + '★'.repeat(hs.wanted) + '</span>' + status + '</button>';
-  }
-  $('bList').innerHTML = h;
+  hpBoardShow();
 }
 function closeBoard() { $('board').hidden = true; if (state === 'board') state = 'play'; }
-$('bList').addEventListener('click', e => { const b = e.target.closest('[data-heist]'); if (!b || b.disabled) return; const hs = HEISTS.find(x => x.id === b.dataset.heist); if (hs) startHeist(hs); });
-$('bExit').addEventListener('click', closeBoard);
 let statsFrom = 'play';
 function openStats() {
   statsFrom = state; state = 'stats'; $('statsScr').hidden = false; $('pause').hidden = true;
@@ -21529,6 +22639,7 @@ function frame(now) {
   streetFrame(rdt, t, false); // street details, simple far-away cars, traffic lights (98-street.js)
   gfxFrame(rdt, t); // sky glow, water, reflections, tyre marks, grass (21-gfx.js)
   present(scene, camera); // glow, film colours, blur, and onto the screen (23-film.js)
+  hpAfterFrame(); // a photo for the planning board (84-heistplan.js)
 
   if (RT.on) raceHudFrame(rdt, t);
   else if (state !== 'title') {
