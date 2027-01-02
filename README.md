@@ -7,7 +7,7 @@ A free-to-play open-world driving and action game that runs in your browser. No 
 ## What's in it
 
 - A big open world with a city, suburbs, a desert, an island with an airport, a race track up in the hills, and military bases
-- Cars, bikes, ATVs, boats, jetskis, planes and a helicopter, with upgrades for every vehicle you own
+- Cars, motorbikes, ATVs, speedboats, a yacht, jetskis, propeller planes, jets and a helicopter, with upgrades for the cars, bikes and boats you own
 - Races, time trials, a Grand Prix, drag races, air races and a desert rally
 - Heists and big scores with guards, alarms, vaults and police chases
 - Side jobs like the taxi, plus a campaign
